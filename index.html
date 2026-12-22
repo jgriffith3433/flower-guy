@@ -30,8 +30,9 @@ html,body{margin:0;height:100%;background:#1e1f21}
 #load.ready #lp{color:#dde288;animation:nod 1.3s ease-in-out infinite alternate}
 @keyframes nod{to{transform:translateY(-6px)}}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Lilita+One&family=Nunito:wght@800&display=swap">
-<link rel="stylesheet" href="css/game.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="ff" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@700&family=Lilita+One&family=Nunito:wght@800&display=swap" media="print" onload="this.media='all';this.ok=1">
+<link rel="stylesheet" href="css/game.css?v=1">
 </head><body>
 <canvas id="c" role="img" aria-label="Flower Guy, a side-scrolling game"></canvas>
 <div id="hud" hidden>
@@ -56,11 +57,12 @@ html,body{margin:0;height:100%;background:#1e1f21}
  <p id="lp">0%</p><p id="lt">Waking the Director</p>
 </div>
 <script>
-/* loads the game's files and shows how far it has got */
+/* loads the game's files and shows how far it has got.
+   When a file changes, raise ?v= here and on the style sheet, so nobody gets half of an old version. */
 var LOAD={n:0,set:function(k,s){k=Math.max(LOAD.n,k);LOAD.n=k;document.getElementById('ls').style.strokeDashoffset=100-k*100;document.getElementById('l1').setAttribute('opacity',Math.max(0,Math.min(1,k*5-1.6)));document.getElementById('l2').setAttribute('opacity',Math.max(0,Math.min(1,k*5-2.8)));if(!LOAD.ok)document.getElementById('lp').textContent=Math.round(k*100)+'%';if(s)document.getElementById('lt').textContent=s},
  fail:function(){LOAD.ok=1;document.getElementById('lp').textContent='Tap to try again';document.getElementById('lt').textContent='Part of the set did not arrive.';document.getElementById('load').onclick=function(){location.reload()}}};
 (function(){var p='';for(var i=0;i<10;i++)p+='<path transform="rotate('+(i*36)+' 150 74) translate(150 74)" d="M0 0C-27-17-25-58-6-64Q0-60 6-64C25-58 27-17 0 0Z" fill="'+(i%2?'#ffb9cd':'#ff9fb8')+'" stroke="#fff" stroke-width="4"/>';document.getElementById('lf').innerHTML=p;
  var F=['util','save','script','audio','tracks','art','creatures','scenes','levels','world','story','draw','director','ui','main'],got=0;
- F.forEach(function(f){var s=document.createElement('script');s.src='js/'+f+'.js';s.async=false;s.onload=function(){LOAD.set(++got/F.length*.3)};s.onerror=LOAD.fail;document.body.appendChild(s)})})();
+ F.forEach(function(f){var s=document.createElement('script');s.src='js/'+f+'.js?v=1';s.async=false;s.onload=function(){LOAD.set(++got/F.length*.3)};s.onerror=LOAD.fail;document.body.appendChild(s)})})();
 </script>
 </body></html>

@@ -46,7 +46,7 @@ const Dir=(()=>{
     if(c.over&&!c.mute)c.n=c.s.length;
     while(c.n<Math.min(want,c.s.length)){const ch=c.s[c.n++];if(c.mute&&save.set.voice!='off'&&save.set.voice!='none'&&c.n%3==0&&/[a-z]/i.test(ch))Snd.mumble(ch.toLowerCase(),1)}
     let show=c.s.slice(0,Math.floor(c.n));if(c.cutoff&&!/[.!?]\s*$/.test(show))show=show.trimEnd()+'\u2014';if(txt.textContent!=show)txt.textContent=show;
-    const done=c.cutoff?cur.t>c.cutoff:c.mute?c.n>=c.s.length&&cur.t>c.s.length/30+.62+c.s.length*.017:c.over||cur.t>c.s.length/8+4;
+    const done=c.cutoff?cur.t>c.cutoff:c.mute?c.n>=c.s.length&&cur.t>c.s.length/30+.62+c.s.length*.017:c.over||cur.t>c.s.length/8+4||c.on&&cur.t-(c.st??cur.t)>c.s.length/9+1.8;
     if(done){const g=c.gap;cur.i++;cur.t=-g;if(cur.i>=cur.c.length||c.cutoff)finish()}
   }
   const api={say,line,step,

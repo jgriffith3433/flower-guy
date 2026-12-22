@@ -20,7 +20,7 @@ function sync(){for(const k in keys){const on=kb[k]||pad[k]||gp[k]?1:0;if(keys[k
 function letGo(){for(const o of[kb,pad,gp])for(const k in o)o[k]=0;stickX=padX=0;stick=null;fingers.clear();for(const k in keys)keys[k]=0;axis=0;jbuf=0;paint()}
 const MAP={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'jump',z:'jump',k:'jump',ArrowUp:'up',w:'up',x:'up',l:'up'};
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;wakeUp();const k=e.key.length==1?e.key.toLowerCase():e.key;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;wakeUp(e);const k=e.key.length==1?e.key.toLowerCase():e.key;
   if(k=='Escape'||k=='p'){if(mode=='play'){e.preventDefault();UI.pause()}else if(mode=='pause'){e.preventDefault();UI.resume()}return}
   if(mode=='prologue'&&(k==' '||k=='Enter')){e.preventDefault();if(!e.repeat)poke(innerWidth/2,innerHeight*.66);return}
   if(UI.shown&&/^Arrow/.test(k)){const b=[...$('pop').querySelectorAll('button:not([disabled]),input')],i=b.indexOf(document.activeElement);if(document.activeElement?.type=='range'&&/Left|Right/.test(k))return;e.preventDefault();b[(i+(/Right|Down/.test(k)?1:-1)+b.length)%b.length]?.focus();return}
@@ -59,7 +59,7 @@ function paint(){
 const point=e=>{pointer.x=e.clientX/innerWidth;pointer.y=e.clientY/innerHeight;pointer.at=t};
 addEventListener('pointerdown',e=>{
   if(e.pointerType!='mouse'&&!touchy()){document.body.classList.add('touch');measureSoon()}
-  wakeUp();point(e);if(e.target.closest?.('button,input,#pop,#load'))return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0});
+  wakeUp(e);point(e);if(e.target.closest?.('button,input,#pop,#load'))return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0});
   if(L?.hold&&mode=='play'){STORY[6].pressed();return}
   if(mode!='play'||e.pointerType=='mouse')return;if(cine){hurry();return}
   if(e.clientY<upper())return;
@@ -107,7 +107,12 @@ addEventListener('blur',()=>{letGo()});
 let tall=innerHeight>innerWidth;addEventListener('resize',()=>{const n=innerHeight>innerWidth;if(n!=tall&&mode=='play'&&touchy())setTimeout(()=>React.from('rotate',0,{gap:0,p:2}),700);tall=n});
 $('pz').onclick=()=>UI.pause();
 /* a browser only lets a page make sound after somebody touches it */
-let awake=0;function wakeUp(){Snd.start();if(!awake){awake=1;for(const k of['music','sfx'])Snd.volume(k,save.set[k]);Dir.wake()}}
+let awake=0,spoke=0;
+function wakeUp(e){Snd.start();if(!awake){awake=1;for(const k of['music','sfx'])Snd.volume(k,save.set[k])}if(!spoke&&e?.type!='pointerdown'){spoke=1;Dir.wake()}}
+/* phones only count a finished tap, so listen for those too (this also brings the sound back after a phone call) */
+for(const x of['touchend','click'])addEventListener(x,wakeUp,{capture:true,passive:true});
+/* a thumb that lands on the very edge of the screen should steer, not turn the page back */
+addEventListener('touchstart',e=>{if(mode=='play'&&e.cancelable&&!e.target.closest?.('button,input,#pop'))e.preventDefault()},{passive:false});
 
 /* ================= the very beginning ================= */
 function prologue(){
@@ -145,7 +150,8 @@ const lastSeen=save.stats.last||0;
 (async function boot(){
   save.stats.visits++;document.body.classList.toggle('swap',!!save.set.swap);if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
   titleI=titlePlace();const jobs=[...Snd.jobs(),...sceneJobs(save.intro?titleI:0),()=>{for(const k in FL)bloomSpr(k)},()=>{for(const k of KINDS[0])bloomSpr(k);petalSpr(save.fit,'#fff')}];
-  const fonts=Promise.race([Promise.all([document.fonts?.load('20px "Lilita One"'),document.fonts?.load('800 20px Nunito'),document.fonts?.load('700 20px "Courier Prime"')]).catch(()=>0),new Promise(r=>setTimeout(r,3000))]);
+  const ff=$('ff'),sheet=new Promise(r=>{if(!ff||ff.ok)r();else{ff.addEventListener('load',r);ff.addEventListener('error',r)}});
+  const fonts=Promise.race([sheet.then(()=>Promise.all(['20px "Lilita One"','800 20px Nunito','700 20px "Courier Prime"'].map(f=>document.fonts?.load(f)))).catch(()=>0),new Promise(r=>setTimeout(r,3000))]);
   let t0=performance.now();
   try{for(let i=0;i<jobs.length;i++){jobs[i]();if(performance.now()-t0>14||i==jobs.length-1){LOAD.set(.3+.66*(i+1)/jobs.length,LOADING[Math.min(LOADING.length-1,Math.floor(i/jobs.length*LOADING.length))]);await new Promise(r=>requestAnimationFrame(r));t0=performance.now()}}}
   catch(e){console.error(e);LOAD.fail();return}

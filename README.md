@@ -1,70 +1,43 @@
-# Flower Guy
+# Flower Guy: The Director's Cut
 
-**A GitHub game: a side-scroller you play right in your browser, hosted on GitHub Pages. Nothing to install.**
+**This is a game, and it is hosted right here on GitHub. You can play it in your browser, on a phone or a computer. There is nothing to install.**
 
-## [▶ Play Flower Guy](https://jgriffith3433.github.io/flower-guy/)
+### ▶ [Play Flower Guy](https://jgriffith3433.github.io/flower-guy/)
 
-[![Flower Guy runs, floats on his petals and collects hearts](images/gameplay.gif)](https://jgriffith3433.github.io/flower-guy/)
+[![Flower Guy. A flower with legs, a bee, a snail and a cactus with a megaphone, in front of seven different scenes.](images/preview.png)](https://jgriffith3433.github.io/flower-guy/)
 
-You are Flower Guy. Run through three living gardens (a morning meadow, sunset cliffs and a midnight garden), and the flowers bloom as you pass. Wake the bees, dodge the wasps and collect every heart.
+You are a flower with legs. Somebody called the Director is recording a commentary while you play. He can see everything you do, and he has notes.
 
-## Controls
+- **Seven scenes, and each one plays differently**: a meadow, a pond in the rain, windy cliffs, the dark underground, a film studio, a page that nobody finished drawing, and a lake at midnight.
+- **A small story in every scene**, with friends to meet along the way.
+- **Things to find**: 21 golden hearts, 7 deleted scenes, 24 kinds of flower, new petals to wear, and somebody hiding in the background.
+- **Music that grows** as you open more flowers.
+- **It saves by itself**, so you can close the page and carry on later.
 
-| Move | Computer | Phone or tablet |
-| --- | --- | --- |
-| Run | ← → or A D | Arrow buttons |
-| Jump | Space or Z | Jump |
-| Float | Keep holding jump | Keep holding Jump |
-| Stretch your neck | ↑, W or X | Stretch |
-| Pause | P or Esc | Pause |
+## How to play
 
-**On a phone:** it works upright or sideways. For full screen, use your browser's "Add to Home Screen" option.
+| | Phone or tablet | Keyboard | Game pad |
+|---|---|---|---|
+| Walk | Left thumb anywhere on the left, then lean | Arrow keys, or A and D | Left stick |
+| Jump, and hold to float | Tap or hold anywhere on the right | Space | A |
+| Stretch your neck, bite bells | Push the left thumb up, or press Stretch | Up arrow, or W | X or Y |
+| Pause | Button at the top right | Esc | Start |
 
-## Friends
+In Settings you can swap the thumbs, change how the Director talks, or turn on Perennial mode, where petals never fall off.
 
-- **Bees** sleep around the garden. Wake one and it follows you, fetches hearts and chases off wasps.
-- **Butterflies** lend you their wings for a few seconds. Hold jump to fly.
-- **Ladybugs** give you a petal back.
-- **Mushrooms** bounce you high into the air.
+Tip: on a phone, use "Add to Home Screen" to play it full screen.
 
-## Watch out for
+## How it is made
 
-- **Beetles** march along the ground. Land on them.
-- **Snails** hide when you land on them. Then kick the shell to bowl over other bugs.
-- **Wasps** hover in your way. Bop them with a stretched neck, or let a bee handle it.
-- **Spiders** drop down on threads.
-- **Brambles** are just sharp. Jump over them.
+Plain HTML, CSS and JavaScript. There are no libraries and no build step, and all the pictures and music are made by code while the game loads. GitHub Pages serves the files in this repository exactly as they are.
 
-## Hearts and petals
+| To change | Edit |
+|---|---|
+| Anything the Director says, and every other word | `js/script.js` |
+| The layout of the scenes | `js/levels.js` |
+| What happens in the story | `js/story.js` |
+| The scenery | `js/scenes.js` |
+| The music | `js/tracks.js` |
+| How he runs and jumps | `js/world.js` |
 
-- **Hearts** are your score. Grab them quickly, one after another, for a bonus.
-- **Golden hearts** are worth 10. Each level has three.
-- **Honeycomb blocks** hold hearts. Hit them with your head.
-- **Petals** are your health. You have five, and every 25 hearts grows one back.
-- **Checkpoints** are the hearts on vines. Lose all your petals and you go back to the last one.
-
-The flowers are daisies, poppies, tulips, cornflowers, buttercups, sunflowers, cosmos, lavender, foxgloves, bluebells, phlox and moonflowers.
-
-Your best scores and unlocked levels are saved in your own browser.
-
-## Run it on your computer
-
-Download this repository and open `index.html`. There is nothing to build.
-
-## Make your own level
-
-The whole game is one file, `index.html`, in plain HTML, CSS and JavaScript. Levels are short lists near the top of the script. For example:
-
-```js
-b.g(14);      // 14 tiles of ground
-b.h(5,5,5,1); // 5 hearts in an arc, 5 tiles along and 5 up
-b.e(8);       // a beetle, 8 tiles along
-b.bee(10,3);  // a sleeping bee
-b.gap(3);     // a 3-tile gap
-```
-
-The art is drawn in code and the sounds are generated in the browser. The only outside resource is one Google Font, with a fallback if it doesn't load.
-
-## Hosting
-
-GitHub Pages serves the `main` branch, so a change pushed there updates the live game.
+To try it on your own computer, download the repository and open `index.html`. When you change a file, raise the number after `?v=` in `index.html`, so that nobody gets half of an old version.

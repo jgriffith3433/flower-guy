@@ -189,7 +189,7 @@ const STORY=[
    L.pen={x:(k.x+Math.min(k.n,k.i))*T,y:(ROWS-1-k.y)*T+6+Math.sin(t*46)*7,a:.5+Math.sin(t*46)*.06};Snd.fx.scratch();
    if(k.i>=k.n){k.done=1;k.fin?.()}
   }
-  const d=L.duck;if(d&&!d.ready){d.drawn=Math.min(1,d.drawn+dt/1.9);Snd.fx.scratch();const a=d.drawn*TAU;L.pen={x:d.x+d.w/2+Math.cos(a-2.6)*d.w*.62,y:d.y+6+Math.sin(a-2.6)*36,a:.5};if(d.drawn>=1){d.ready=1;d.off=0;Snd.fx.croak()}}
+  const d=L.duck;if(d&&!d.ready){d.drawn=Math.min(1,d.drawn+dt/1.35);Snd.fx.scratch();const a=d.drawn*TAU;L.pen={x:d.x+d.w/2+Math.cos(a-2.6)*d.w*.62,y:d.y+6+Math.sin(a-2.6)*36,a:.5};if(d.drawn>=1){d.ready=1;d.off=0;Snd.fx.croak()}}
   /* the eraser */
   const e=L.er;if(e){
    if(e.on==1){e.v=Math.min(226,e.v+6*dt);const lag=P.x-e.x;e.x+=(e.v+(lag>9*T?150:lag>6*T?40:0))*dt;Snd.fx.rub();shake=Math.max(shake,.03);
@@ -208,7 +208,7 @@ const STORY=[
  cold(){if(St.cold)return;act(function*(){if(Four.b)Four.b.chill=1;Dir.line('four');yield 2.4;if(Four.b)Four.b.ride=1;St.cold=1;yield hush;Dir.line('four2')})},
  wrong(){const a=L.inks.find(k=>k.oops),f=L.inks.find(k=>k.id=='fix');if(f.done||f.go)return;f.held=1;a.go=1;a.w=.3;
   a.fin=()=>act(function*(){yield .35;Dir.line('wrong',{must:1});yield .5;for(let j=0;j<a.n;j++){setCell(a.x+j,a.y,0);puff((a.x+j+.5)*T,(ROWS-1-a.y)*T,'#f7a8b8',4,120);Snd.fx.rub();yield .1}f.held=0;f.go=1;f.w=.2})},
- duck(){if(St.duck)return;St.duck=1;this.makeDuck(0);act(function*(){yield 1.7;Dir.line('duck',{must:1});friend('duck')})},
+ duck(){if(St.duck)return;St.duck=1;this.makeDuck(0);act(function*(){yield 1.2;Dir.line('duck',{must:1});friend('duck')})},
  makeDuck(now){const[x,top]=L.duckAt,X=d=>(x+d)*T,Y=y=>(ROWS-y)*T,q=[[X(0),Y(top)],[X(8),Y(top+.8)],[X(17),Y(top-.6)],[X(27.6),Y(top-1)]],ls=[];let len=0;for(let k=1;k<q.length;k++){const d=Math.hypot(q[k][0]-q[k-1][0],q[k][1]-q[k-1][1]);ls.push(d);len+=d}
   const d=L.duck={k:'ride',who:'duck',x:q[0][0],y:q[0][1],x0:q[0][0],y0:q[0][1],w:T*3,dx:0,dy:0,v:165,len,u:0,go:0,off:now?0:1,ready:now,drawn:now,at(u){let e=u*len;for(let k=0;k<ls.length;k++){if(e<=ls[k]||k==ls.length-1){const f=e/ls[k],s=(1-Math.cos(f*Math.PI))/2;return[lerp(q[k][0],q[k+1][0],f),lerp(q[k][1],q[k+1][1],s)+Math.sin(t*3)*3]}e-=ls[k]}},reset(){d.u=0;d.go=0}};L.plats.push(d)},
  chase(){
