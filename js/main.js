@@ -122,6 +122,7 @@ function tapSeed(){if(!seed.ask||seed.n>=4)return;seed.n++;seed.tap=t;Snd.fx.hea
 /* ================= the clock ================= */
 let last=0,acc=0,slowT=0,ticks=0;
 function frame(n){
+  requestAnimationFrame(frame);
   const ms=last?Math.min(250,n-last):16;last=n;const dt=Math.min(.1,ms/1000);
   /* on a slow phone, trade a little sharpness for smoothness */
   if(mode=='play'&&ms<200){slowT=slowT*.97+ms*.03;if(slowT>23&&sharp>1){sharp-=.25;slowT=14}}
@@ -135,7 +136,6 @@ function frame(n){
     if(!(card&&card.out==null&&card.age>.34&&card.jobs))draw();else{base();g.textAlign='center';drawCard(g,sceneV,card)}
     UI.hud();
   }
-  requestAnimationFrame(frame);
 }
 
 /* ================= loading ================= */

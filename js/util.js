@@ -73,9 +73,12 @@ function soft(key,w,h,paint,amount=5,dens=.34,root='b'){
 let acts=[];
 const act=g=>{const a={g:g(),w:0};acts.push(a);return a};
 function stepActs(dt){
-  for(const a of acts){
-    if(typeof a.w=='function'){if(!a.w())continue}else{a.w-=dt;if(a.w>0)continue}
-    const r=a.g.next();if(r.done)a.done=1;else a.w=r.value??0;
+  const list=acts;
+  for(const a of list){
+    if(acts!=list)return;                                // we have gone somewhere else in the meantime
+    try{if(typeof a.w=='function'){if(!a.w())continue}else{a.w-=dt;if(a.w>0)continue}
+      const r=a.g.next();if(r.done)a.done=1;else a.w=r.value??0}
+    catch(e){console.error(e);a.done=1;lock=cine=0}      // one script tripping over must never stop the film
   }
   if(acts.some(a=>a.done))acts=acts.filter(a=>!a.done);
 }

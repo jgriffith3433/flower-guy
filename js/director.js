@@ -45,7 +45,7 @@ const Dir=(()=>{
     const want=c.cutoff?c.n:c.mute?cur.t*30:c.on?Math.max(c.at||0,(c.st??=cur.t,cur.t-c.st)*15.5):0;
     if(c.over&&!c.mute)c.n=c.s.length;
     while(c.n<Math.min(want,c.s.length)){const ch=c.s[c.n++];if(c.mute&&save.set.voice!='off'&&save.set.voice!='none'&&c.n%3==0&&/[a-z]/i.test(ch))Snd.mumble(ch.toLowerCase(),1)}
-    const show=c.s.slice(0,Math.floor(c.n))+(c.cutoff?'\u2014':'');if(txt.textContent!=show)txt.textContent=show;
+    let show=c.s.slice(0,Math.floor(c.n));if(c.cutoff&&!/[.!?]\s*$/.test(show))show=show.trimEnd()+'\u2014';if(txt.textContent!=show)txt.textContent=show;
     const done=c.cutoff?cur.t>c.cutoff:c.mute?c.n>=c.s.length&&cur.t>c.s.length/30+.62+c.s.length*.017:c.over||cur.t>c.s.length/8+4;
     if(done){const g=c.gap;cur.i++;cur.t=-g;if(cur.i>=cur.c.length||c.cutoff)finish()}
   }

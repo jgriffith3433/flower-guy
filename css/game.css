@@ -34,6 +34,9 @@ body.paper #hud{color:var(--ink);text-shadow:0 0 5px #fff}
 #cap b{display:block;font:700 13px "Courier Prime","Courier New",monospace;color:var(--lemon)}
 #capT{display:block;min-height:1.32em}
 body.under #capT{transform:scaleY(-1)}
+/* keep the subtitles away from buttons */
+body[data-pop=title] #cap{top:calc(14px + var(--t))!important;bottom:auto!important}
+body[data-pop=card] #cap,body[data-pop=credits] #cap{top:auto!important;bottom:calc(10px + var(--b))!important}
 
 /* ---------- thumbs ---------- */
 #stick,#acts{display:none;pointer-events:none}
@@ -62,7 +65,7 @@ body.cine #stick,body.cine #acts,body.cine #hud{opacity:0;transition:opacity .3s
 .b.go{background:var(--lemon);color:var(--ink);min-height:60px;padding:0 32px;font-size:26px}.b.go:hover{background:#ecf09c}
 .b[disabled]{opacity:.4;cursor:default}
 .card{background:var(--slate);border:4px solid #fff;border-radius:30px 26px 34px 24px;width:min(100%,900px);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 14px 0 #0000003a}
-.card header{display:flex;align-items:center;gap:12px;padding:14px 16px 12px 22px}
+.card header{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px 12px 22px}
 .card header h2{font-size:clamp(25px,5.4vmin,36px);flex:1}
 .x{width:46px;height:46px;border-radius:14px;background:var(--line);display:grid;place-items:center;flex:none}
 .scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 20px 22px;flex:1}
@@ -88,7 +91,7 @@ body.cine #stick,body.cine #acts,body.cine #hud{opacity:0;transition:opacity .3s
 .done .row{justify-content:flex-start;margin-top:16px}
 
 /* scrapbook */
-.tabs{display:flex;gap:7px;padding:0 18px 12px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs{flex:none;display:flex;gap:7px;padding:0 18px 12px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;min-height:44px;padding:0 15px;border-radius:13px;background:#22272c;color:var(--dim)}.tabs button[aria-selected=true]{background:var(--lemon);color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,216px),1fr));gap:12px}
 .it{background:#22272c;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center;min-height:92px;text-align:left}
@@ -114,6 +117,8 @@ input[type=range]{width:min(44vw,220px);height:44px;accent-color:var(--lemon);ba
 .out{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}.out .pola{width:min(42%,216px)}.out .pola:nth-child(even){transform:rotate(2.6deg)}
 
 @media(max-width:640px){
+ .scenes{gap:10px}.scene{grid-template:auto/minmax(0,40%) 1fr;align-items:center}.scene .pic{aspect-ratio:auto;height:100%;min-height:104px}.scene h3{font-size:18px}.scene .pic span{left:6px;top:6px;font-size:12px;padding:1px 7px}
+ .set .line{flex-wrap:wrap;gap:6px 14px}.set .line>span{flex:1 1 170px}
  .done{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px;padding:20px 16px}.done .pola{width:min(66%,236px)}.stats{justify-content:center;gap:2px 15px}.done .row,.done .finds{justify-content:center}
  .card{border-radius:24px 22px 28px 20px}.scroll{padding:2px 14px 18px}.tabs{padding:0 14px 11px}
 }

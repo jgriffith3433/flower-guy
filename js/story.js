@@ -241,8 +241,8 @@ const STORY=[
 
  /* ---------- let go ---------- */
  finale(){if(L.fin)return;L.fin=1;act(function*(){
-   Dir.line('mark',{must:1});L.markOn=t;yield ()=>Math.abs(P.x-L.mark)<20&&P.ground&&!lock;
-   film(1);P.vx=0;P.x=L.mark;P.face=1;Snd.fx.save();L.zoom=1.3;L.camK=1.6;L.cam={get x(){return L.mark-sceneV.w/2},get y(){return P.y-sceneV.top-sceneV.h*.6}};yield .8;Dir.line('last',{must:1});yield hush;yield .3;Dir.line('letgo',{must:1});yield hush;
+   Dir.line('mark',{must:1});L.markOn=t;yield ()=>Math.abs(P.x-L.mark)<44&&P.ground&&!lock;
+   film(1);P.vx=0;while(Math.abs(P.x-L.mark)>1){P.x+=cl(L.mark-P.x,-2.4,2.4);P.step+=.1;yield 1/60}P.face=1;Snd.fx.save();L.zoom=1.3;L.camK=1.6;L.cam={get x(){return L.mark-sceneV.w/2},get y(){return P.y-sceneV.top-sceneV.h*.6}};yield .8;Dir.line('last',{must:1});yield hush;yield .3;Dir.line('letgo',{must:1});yield hush;
    L.hold={t:0,no:0,said:0}})},
  holding(dt){const h=L.hold;if(h.done)return;h.t+=dt;Snd.grow(h.t>1?.01:.2);
   if(h.t>2.4&&!h.said){h.said=1;Dir.line('still',{must:1})}

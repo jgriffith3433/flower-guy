@@ -255,14 +255,14 @@ function pickups(dt){
   L.golds.forEach((h,k)=>{if(!h.got&&reach(h,46)){h.got=1;Run.gold[k]=1;gain(10,h.x,h.y);say(h.x,h.y-26,'Golden heart!',GOLD,1.4);puff(h.x,h.y,GOLD,18,320,1);Snd.fx.gold();jolt(.08);bank();ev('gold')}});
   const r=L.reel;if(r&&!r.got&&reach(r,48)){r.got=1;Run.reel=1;say(r.x,r.y-30,'Deleted scene!',LEM,1.6);puff(r.x,r.y,LEM,16,300);Snd.fx.reel();bank();ev('reel')}
   for(const b of L.ladies)if(!b.got&&Math.abs(b.x-P.x)<38&&reach(b,46)){b.got=t;friend('dot');if(P.pet<MAXP){P.pet++;say(b.x,b.y-44,'Petal back!',PINK);Snd.fx.power()}else{gain(5,b.x,b.y);say(b.x,b.y-44,'+5',PINK);Snd.fx.comb()}}
-  for(const b of L.flies){b.off-=dt;if(b.off<=0&&reach(b,46)){b.off=9;P.fly=4.5;friend('flutter');say(b.x,b.y-34,'Hold jump to fly!',GOLD,1.5);puff(b.x,b.y,'#ffb347',14);Snd.fx.power();ev('butterfly')}}
+  for(const b of L.flies){b.off-=dt;if(b.off<=0&&reach(b,46)){b.off=6.5;P.fly=5;friend('flutter');say(b.x,b.y-34,'Hold jump to fly!',GOLD,1.5);puff(b.x,b.y,'#ffb347',14);Snd.fx.power();ev('butterfly')}}
   /* flowers open as you pass */
   for(const f of L.decor){const d=f.x-P.x;if(Math.abs(d)>150){f.push*=.9;if(f.on&&f.b<1)f.b=1;continue}
     if(!f.on&&Math.abs(d)<95&&Math.abs(f.y-P.y)<T*4&&mode=='play'){f.on=1;Run.blooms++;save.stats.blooms++;save.flowers[f.k]??=Date.now();puff(f.x,f.y-FL[f.k].h*f.s,FL[f.k].lamp?'#ffd36b':'#fff3a8',3,70);Snd.fx.bloom();ev('bloom')}
     const w=Math.abs(d)<34&&Math.abs(f.y-P.y)<20?Math.sign(P.vx)*9:0;f.push+=(w-f.push)*Math.min(1,dt*8);if(f.on&&f.b<1)f.b=Math.min(1,f.b+dt*2.6)}
   for(const h of L.thorns)if(P.x+12>h.x+6&&P.x-12<h.x+T-6&&P.y>h.y-20&&P.y-P.h<h.y)hurt('thorn',h.x+T/2);
   for(const s of L.springs){s.z+=(0-s.z)*Math.min(1,dt*9);if(Math.abs(s.x-P.x)<38&&P.vy>=0&&P.y>s.y-30&&P.y<=s.y+5&&(P.vy>60||P.ground)){jump(s.v);P.boost=1;s.z=1;s.k=='frog'?Snd.fx.croak():Snd.fx.spring();puff(s.x,s.y-20,s.k=='glow'?'#8affd8':'#ffffff',6,160);ev('spring',s.k)}}
-  L.flags.forEach((f,k)=>{if(!f.on&&P.x>f.x-12&&P.x<f.x+120&&Math.abs(P.y-f.y)<T*5){f.on=1;Run.mark=Math.max(Run.mark,k+1);say(f.x,f.y-136,'Marked!',LEM,1.3);puff(f.x,f.y-100,PINK,12,240,1);Snd.fx.save();saveMark()}});
+  L.flags.forEach((f,k)=>{if(!f.on&&P.x>f.x-12&&P.x<f.x+120&&Math.abs(P.y-f.y)<T*9){f.on=1;Run.mark=Math.max(Run.mark,k+1);say(f.x,f.y-136,'Marked!',LEM,1.3);puff(f.x,f.y-100,PINK,12,240,1);Snd.fx.save();saveMark()}});
   for(const h of L.hooks)h.z=Math.max(0,h.z-dt*2);
   for(const c of L.cues)if(!c.done&&(c.left?P.x<c.x:P.x>c.x)&&(c.lo==null||P.y<c.lo)&&(c.hi==null||P.y>c.hi)&&(!c.on||c.on())){c.done=1;if(c.id&&Run.said[c.id])continue;if(c.id&&!c.again)Run.said[c.id]=1;typeof c.f=='function'?c.f():typeof Dir!='undefined'&&Dir.line(c.id,{must:c.must,x:c.x,on:c.on})}
   if(L.goal&&P.x>L.goal&&!L.goalShut&&Math.abs(P.y-L.goalY)<T*4)wrapScene();
@@ -329,7 +329,7 @@ function step(dt){
 }
 function camera(dt){
   const v=sceneV,k=Math.min(1,dt*(L?.camK||6));if(!P)return;
-  cam.look+=((P.face*v.w*.1+cl(P.vx/285,-1,1)*v.w*.05)-cam.look)*Math.min(1,dt*2.4);
+  cam.look+=((P.face*v.w*.1+cl(P.vx/285,-1,1)*v.w*.05)*(v.w<640?1.4:1)-cam.look)*Math.min(1,dt*2.4);
   const fx=L.cam?.x??P.x+cam.look-v.w*.44;cam.x+=(cl(fx,0,Math.max(0,L.w-v.w))-cam.x)*k;
   /* up and down: follow the ground he stands on, not every little jump */
   if(P.ground||P.hook||P.swim||P.fly>0)cam.base+=(P.y-cam.base)*Math.min(1,dt*(P.hook||P.fly>0?6:4));
