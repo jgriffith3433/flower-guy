@@ -62,7 +62,7 @@ const STORY=[
  turn(){
   const h=prop('harold');if(St.turned)return;St.turned=1;
   act(function*(){
-   film(1);Snd.grow(.05);yield 1.1;L.cam={x:h.x-sceneV.w*.52,y:Math.min(cam.y,h.y-h.tall-190-sceneV.top)};yield 1.2;
+   film(1);Snd.grow(.05);yield 1.1;L.cam={x:h.x-sceneV.w*.52,y:Math.min(cam.y,h.y-h.tall-250-sceneV.top)};yield 1.2;
    for(let k=0;k<1;k+=1/70){h.turn=lerp(-1,1,smooth(k));if(near(h.turn,0,.03))Snd.fx.bloom();yield 1/30}h.turn=1;friend('harold');
    Snd.fx.gold();puff(h.x,h.y-h.tall,GOLD,40,420);Dir.line('turn');yield hush;yield .3;yield*speak({get say(){return h.say},set say(v){h.say=v},set sayT(v){h.sayT=v},set talk(v){}},BUBBLES.harold);
    L.cam=null;Snd.grow(1);Dir.line('turn2');yield .8;film(0)});
@@ -120,7 +120,7 @@ const STORY=[
   const B=L.boss;if(St.boss)return;const c=L.cues.find(c=>c.boss)||L.cues.filter(c=>c.f&&Math.abs(c.x-(B.x+3*T))<2)[0];if(c)c.boss=1;
   Object.assign(B,{on:1,hp:3,st:'intro',tm:0,x0:B.x+B.w*.56,hx:B.x+B.w*.56,hy:-420,nose:0,hurt:0,say:null,hands:[{s:-1,x:B.x+B.w*.3,y:-300},{s:1,x:B.x+B.w*.8,y:-300}],turn:0,bags:[]});
   B.plat={k:'hand',x:0,y:0,x0:0,y0:0,w:150,dx:0,dy:0,off:1};L.plats=L.plats.filter(m=>m.k!='hand');L.plats.push(B.plat);
-  B.high=B.floor-8.5*T;B.low=B.floor-6.7*T;L.camAt=11.1;L.hard=0;
+  B.high=B.floor-8*T;B.low=B.floor-6.5*T;L.camAt=11.1;L.hard=0;
   const who={get say(){return B.say},set say(v){B.say=v;B.sayT=t},set sayT(v){},set talk(v){B.talk=v},get hurry(){return B.hurry},set hurry(v){B.hurry=v}};B.who=who;
   act(function*(){
    if(!St.metBoss){St.metBoss=1;film(1);Snd.track(null,0,.6);yield .6;Snd.fx.boom();shake=.3;Dir.line('boss',{must:1});B.st='enter';yield hush;Snd.track('boss',.1,.1);yield*speak(who,BUBBLES.weed);film(0);B.st='idle';B.tm=0;Dir.line('bosshint')}
@@ -242,7 +242,7 @@ const STORY=[
  /* ---------- let go ---------- */
  finale(){if(L.fin)return;L.fin=1;act(function*(){
    Dir.line('mark',{must:1});L.markOn=t;yield ()=>Math.abs(P.x-L.mark)<20&&P.ground&&!lock;
-   film(1);P.vx=0;P.x=L.mark;P.face=1;Snd.fx.save();L.zoom=1.3;yield .8;Dir.line('last',{must:1});yield hush;yield .3;Dir.line('letgo',{must:1});yield hush;
+   film(1);P.vx=0;P.x=L.mark;P.face=1;Snd.fx.save();L.zoom=1.3;L.camK=1.6;L.cam={get x(){return L.mark-sceneV.w/2},get y(){return P.y-sceneV.top-sceneV.h*.6}};yield .8;Dir.line('last',{must:1});yield hush;yield .3;Dir.line('letgo',{must:1});yield hush;
    L.hold={t:0,no:0,said:0}})},
  holding(dt){const h=L.hold;if(h.done)return;h.t+=dt;Snd.grow(h.t>1?.01:.2);
   if(h.t>2.4&&!h.said){h.said=1;Dir.line('still',{must:1})}
@@ -261,14 +261,14 @@ const STORY=[
    for(let k=0;k<1;k+=1/60){L.star.bloom=k;if(k>.3&&!L.star.s){L.star.s=1;Snd.fx.gold();flash=.4}yield 1/40}L.star.bloom=1;puff(L.star.x,L.star.y-70,'#fff6e0',30,300);save.flowers.queen??=Date.now();friend('director');save.trueEnd=Date.now();persist();
    yield .8;Dir.line('t4',{must:1});yield hush;yield 1;Dir.line('t5',{must:1});yield hush;yield 1.6}
   else{Dir.line('found',{must:1,n:spotTotal()});yield hush;yield 1.2}
-  Dir.line('cut',{must:1});yield hush;yield .3;const v=lvs(6);v.done=1;v.best=Math.max(v.best,Run.hearts);v.bloom=Math.max(v.bloom,Math.min(1,Run.blooms/L.decor.length));v.time=v.time?Math.min(v.time,Math.round(Run.time)):Math.round(Run.time);if(!Run.cuts)v.clean=1;bank();save.done=save.done||Date.now();save.cur=null;persist(1);ev('done');slate(()=>UI.credits());
+  Dir.line('cut',{must:1});yield hush;yield .3;const v=lvs(6);v.done=1;v.best=Math.max(v.best,Run.hearts);v.bloom=Math.max(v.bloom,Math.min(1,Run.blooms/L.decor.length));v.time=v.time?Math.min(v.time,Math.round(Run.time)):Math.round(Run.time);if(!Run.cuts)v.clean=1;bank();save.done=save.done||Date.now();save.cur=null;persist(1);ev('done');slate(()=>UI.credits(),0,'That\u2019s a wrap');
  },
  /* everybody he has met comes to see */
  cast(){
   const k=cl(sceneV.w/900,.56,1.1),half=sceneV.w/2+90,g=P.y,add=(who,to,o={})=>L.pals.push({who,to:P.x+to*k,x:P.x+(o.from??sgn(to))*half,y:g,t:-(o.wait||0),v:o.v||190,j:o.j??14,f:1,...o});L.pals=[];
   add('weed',-262,{wait:.6,v:150,j:5,back:1});add('harold',268,{wait:1,v:130,j:0,back:1});
   add('franklin',-150,{wait:.2,j:26});add('josephine',-92,{wait:.5,j:26});add('temp',92,{wait:.4});add('maybe',146,{wait:.9,j:8});add('keith',204,{wait:1.6,v:9999,j:0});
-  add('potatoes',-205,{wait:1.2,fly:1});add('duchess',240,{wait:2,fly:1,v:240});add('dot',52,{wait:2.4,j:10});add('carol',330,{wait:1.8,v:9999,j:0});add('duck',-340,{wait:1.4,v:60,j:0,from:-1});add('worm',-300,{wait:2.2,v:9999,j:0});
+  add('potatoes',-205,{wait:1.2,fly:1});add('duchess',-14,{wait:2,fly:1,v:240,from:1});add('dot',52,{wait:2.4,j:10});add('carol',330,{wait:1.8,v:9999,j:0});add('duck',-340,{wait:1.4,v:60,j:0,from:-1});add('worm',-300,{wait:2.2,v:9999,j:0});
   add('gary',-48,{wait:.1,v:(half+48*k)/8.4,j:0,from:-1,front:1});
  },
  gather(dt){for(const p of L.pals){p.t+=dt;if(p.t<0)continue;const d=p.to-p.x;if(Math.abs(d)>3){p.x+=sgn(d)*Math.min(Math.abs(d),p.v*dt);p.f=sgn(d);p.hop=p.fly?0:Math.abs(Math.sin(p.t*7))*p.j}else{p.f=p.x<P.x?1:-1;p.hop=p.fly?0:Math.max(0,Math.sin(t*3+p.to))*p.j*.7}}

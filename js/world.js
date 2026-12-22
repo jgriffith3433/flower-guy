@@ -90,7 +90,7 @@ function cut(by){
 }
 /* the clapperboard: closes over the screen, does the work, opens again */
 let clapper=null;
-function slate(work,quick){clapper={t:0,work,quick}}
+function slate(work,quick,words){clapper={t:0,work,quick,words}}
 function stepClapper(dt){
   const c=clapper;c.t+=dt;const shut=c.quick?.3:.5,open=c.quick?.62:1.25;
   if(!c.done&&c.t>=shut){c.done=1;if(!c.quick)Snd.fx.slate();c.work();camera(9)}
@@ -264,7 +264,7 @@ function pickups(dt){
   for(const s of L.springs){s.z+=(0-s.z)*Math.min(1,dt*9);if(Math.abs(s.x-P.x)<38&&P.vy>=0&&P.y>s.y-30&&P.y<=s.y+5&&(P.vy>60||P.ground)){jump(s.v);P.boost=1;s.z=1;s.k=='frog'?Snd.fx.croak():Snd.fx.spring();puff(s.x,s.y-20,s.k=='glow'?'#8affd8':'#ffffff',6,160);ev('spring',s.k)}}
   L.flags.forEach((f,k)=>{if(!f.on&&P.x>f.x-12&&P.x<f.x+120&&Math.abs(P.y-f.y)<T*5){f.on=1;Run.mark=Math.max(Run.mark,k+1);say(f.x,f.y-136,'Marked!',LEM,1.3);puff(f.x,f.y-100,PINK,12,240,1);Snd.fx.save();saveMark()}});
   for(const h of L.hooks)h.z=Math.max(0,h.z-dt*2);
-  for(const c of L.cues)if(!c.done&&(c.left?P.x<c.x:P.x>c.x)&&(c.lo==null||P.y<c.lo)&&(c.hi==null||P.y>c.hi)&&(!c.on||c.on())){c.done=1;if(c.id&&Run.said[c.id])continue;if(c.id&&!c.again)Run.said[c.id]=1;typeof c.f=='function'?c.f():typeof Dir!='undefined'&&Dir.line(c.id,{must:c.must})}
+  for(const c of L.cues)if(!c.done&&(c.left?P.x<c.x:P.x>c.x)&&(c.lo==null||P.y<c.lo)&&(c.hi==null||P.y>c.hi)&&(!c.on||c.on())){c.done=1;if(c.id&&Run.said[c.id])continue;if(c.id&&!c.again)Run.said[c.id]=1;typeof c.f=='function'?c.f():typeof Dir!='undefined'&&Dir.line(c.id,{must:c.must,x:c.x,on:c.on})}
   if(L.goal&&P.x>L.goal&&!L.goalShut&&Math.abs(P.y-L.goalY)<T*4)wrapScene();
 }
 const friend=k=>{if(!save.friends[k]){save.friends[k]=Date.now();persist();ev('friend',k)}};
@@ -328,12 +328,13 @@ function step(dt){
   stepActs(dt);camera(dt);
 }
 function camera(dt){
-  const v=sceneV,k=Math.min(1,dt*6);if(!P)return;
+  const v=sceneV,k=Math.min(1,dt*(L?.camK||6));if(!P)return;
   cam.look+=((P.face*v.w*.1+cl(P.vx/285,-1,1)*v.w*.05)-cam.look)*Math.min(1,dt*2.4);
   const fx=L.cam?.x??P.x+cam.look-v.w*.44;cam.x+=(cl(fx,0,Math.max(0,L.w-v.w))-cam.x)*k;
   /* up and down: follow the ground he stands on, not every little jump */
   if(P.ground||P.hook||P.swim||P.fly>0)cam.base+=(P.y-cam.base)*Math.min(1,dt*(P.hook||P.fly>0?6:4));
   const see=v.h+v.top;/* how far below the base line we can see */
   if(P.y<cam.base-3.2*T-P.n*.4)cam.base+=(P.y+3.2*T+P.n*.4-cam.base)*Math.min(1,dt*7);if(P.y>cam.base+.9*T)cam.base+=(P.y-.9*T-cam.base)*Math.min(1,dt*12);
-  const want=Math.max(L.camMin??-1e9,Math.min(L.camMax??0,cam.base-(L.camAt??9.4)*T));cam.y+=((L.cam?.y??want)-cam.y)*Math.min(1,dt*8);
+  const want=Math.max(L.camMin??-1e9,Math.min(L.camMax??0,cam.base-(L.camAt??9.4)*T)),face=P.y-P.h-34-v.top;
+  cam.y+=((L.cam?.y??Math.min(want,face-P.n))-cam.y)*Math.min(1,dt*(L.camK||8));if(!L.cam&&cam.y>face)cam.y=face;          // never lose his face off the top
 }

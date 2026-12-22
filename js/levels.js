@@ -6,7 +6,7 @@
    the left end of the last piece:  h(4,5,3) is three hearts, 4 along and 5 up. */
 function build(i){
   const L={i,x:0,s:0,h:0,col:[],used:{},shown:{},hearts:[],golds:[],reel:null,foes:[],thorns:[],springs:[],plats:[],hooks:[],flags:[],hints:[],ladies:[],flies:[],npcs:[],props:[],winds:[],cues:[],decor:[],slick:[],rings:[],water:0,start:[3.5*T,10*T],goal:0,goalY:0,side:0,inks:[]};
-  const X=dx=>(L.s+dx)*T,Y=y=>(ROWS-y)*T,set=(x,y,v)=>{if(y>=0)(L.col[x]??=[])[y]=v};
+  const X=dx=>(L.s+dx)*T,Y=y=>(ROWS-y)*T,set=(x,y,v)=>{x=Math.round(x);if(y>=0)(L.col[x]??=[])[y]=v};
   const foe=(kind,dx,y,o={})=>{const f={kind,x:X(dx+.5),y,r:20,vx:0,ph:dx*1.7,...o};f.home={...f};L.foes.push(f);return f};
   const plat=(k,dx,top,w,o={})=>{const m={k,x:X(dx),y:Y(top),x0:X(dx),y0:Y(top),w:w*T,dx:0,dy:0,ph:dx,...o};L.plats.push(m);return m};
   const b={L,X,Y,

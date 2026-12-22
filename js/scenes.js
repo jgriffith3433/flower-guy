@@ -203,7 +203,7 @@ const sceneJobs=i=>[...PLACE[i].jobs(),...PLACE[i].front.map((f,k)=>()=>soft('bg
 function dropScene(i){forget('bg'+i);forget('w'+i)}
 /* the out-of-focus things nearest the camera */
 function drawFront(q,i,hush=1){
-  const v=sceneV,F=PLACE[i].front,bottom=v.top+v.h;
+  const v=sceneV,F=PLACE[i].front,bottom=v.top+v.h;if(i==3)hush*=cl((cam.y+v.top-(ROWS-L.dark)*T)/170,0,1);if(hush<.02)return;      // no roots in the open air
   F.forEach((f,k)=>{const c=cache.get('bg'+i+'front'+k);if(!c)return;const p=f[1],gap=(f[0]=='t'?620:760)+k*170,off=cam.x*p;
     for(let n=Math.floor((off-400)/gap);n*gap-off<v.w+100;n++){const r=rnd(n*7+k*31+i*3);if(r<.18)continue;const x=n*gap+r*260-off,s=.8+rnd(n+k)*.5;
       if(x+c.w*s<0||x>v.w)continue;q.globalAlpha=(f[0]=='t'?.82:.88)*hush;

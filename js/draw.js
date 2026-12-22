@@ -252,9 +252,9 @@ const lamp=()=>spr('lamp',64,64,q=>{q.fillStyle=rad(q,32,32,32,'#ffffff','#fffff
 function drawDark(q,v){
   const top=(ROWS-L.dark)*T-cam.y,D=4;if(top>v.top+v.h)return;
   const c=canvasOf('dark',v.w/D,v.h/D),r=c.getContext('2d'),l=lamp();r.setTransform(1,0,0,1,0,0);r.globalCompositeOperation='source-over';r.clearRect(0,0,c.width,c.height);r.setTransform(1/D,0,0,1/D,0,-v.top/D);
-  r.fillStyle=lin(r,top-10,top+300,'#0a060e00','#0a060ea0','#0a060eda');r.fillRect(0,Math.max(v.top,top-10),v.w,v.h+20);
+  r.fillStyle=lin(r,top-10,top+300,'#0a060e00','#0a060e94','#0a060ec8');r.fillRect(0,Math.max(v.top,top-10),v.w,v.h+20);
   r.globalCompositeOperation='destination-out';const lit=(x,y,s,a=1)=>{x-=cam.x;y-=cam.y;if(x<-s||x>v.w+s||y<v.top-s||y>v.top+v.h+s)return;r.globalAlpha=a;r.drawImage(l,x-s,y-s,s*2,s*2)};
-  const fl=calm?1:1+Math.sin(t*7)*.012+Math.sin(t*3.1)*.02;lit(P.x,P.y-60-P.n*.5,235*fl);
+  const fl=calm?1:1+Math.sin(t*7)*.012+Math.sin(t*3.1)*.02;lit(P.x,P.y-60-P.n*.5,262*fl);
   for(const f of L.decor)if(f.b>.05&&FL[f.k].lamp)lit(f.x,f.y-14,150*f.b,.85);
   for(const s of L.springs)lit(s.x,s.y-30,170,.8);for(const h of L.hooks)lit(h.x,h.y,130,.7);for(const h of L.golds)if(!h.got)lit(h.x,h.y,110,.6);if(L.reel&&!L.reel.got)lit(L.reel.x,L.reel.y,100,.6);for(const f of L.flags)lit(f.x,f.y-90,f.on?190:70,f.on?.85:.4);for(const h of L.hearts)if(!h.got)lit(h.x,h.y,34,.55);
   const m=npc('maybe');if(m)lit(m.x,m.y-20,m.follow?130:170,.85);if(Four.b)lit(Four.b.x,Four.b.y,80,.5);for(const p of L.plats)if(p.who=='worm')lit(p.x+p.w*.4,p.y+10,190,.75);for(const p of L.props)if(p.k=='nursery')for(let i=-3;i<4;i++)lit(p.x+i*60,p.y-60,120,.4);
@@ -352,14 +352,14 @@ function drawPal(q,p){
   if(p.t<0)return;const y=p.y-(p.hop||0),k=smooth(p.t*1.2);
   switch(p.who){
    case'weed':q.save();q.translate(p.x,y-110*k);q.scale(.62,.62);q.drawImage(weedHead(),-180,-170,360,330);for(const s of[-1,1]){q.fillStyle='#1d2126';el(q,s*40+(P.x-p.x>0?7:-7),-20,10,12)}q.fillStyle=RED;el(q,0,24,22,20);q.fillStyle='#ffffff90';el(q,-7,17,6,5);q.restore();break;
-   case'harold':harold(q,p.x,y+(1-k)*220,1,215);break;
+   case'harold':q.save();q.translate(p.x,y+(1-k)*220);q.scale(.78,.78);harold(q,0,0,1,238);q.restore();break;
    case'franklin':frog(q,{x:p.x,y,tie:1,s:1.15,d:p.f});break;
    case'josephine':frog(q,{x:p.x,y,pearls:1,s:1.1,d:p.f,c:['#dfe58a','#9fb044','#5f7422']});break;
    case'temp':temp(q,{x:p.x,y,tree:1,f:p.f,lx:p.f*1.4});break;
    case'maybe':line(q,'#5fae4a',5,p.x,y,p.x+2,y-34,p.x,y-62*k);q.save();q.translate(p.x,y-68*k);q.scale(1.6*k,1.6*k);q.drawImage(bloomSpr('dandelion'),-42,-42,84,84);q.restore();if(k>.8){eyeball(q,p.x-7,y-71,4.4,p.f,0);eyeball(q,p.x+7,y-71,4.4,p.f,0);line(q,'#7a4a0a',2,p.x-5,y-62,p.x,y-58,p.x+5,y-62)}break;
    case'keith':q.save();q.translate(p.to,y-18);mole(q,{up:k,w:0});q.restore();break;
    case'potatoes':for(let i=0;i<3;i++)bee(q,{x:p.x+i*34,y:y-150-i*22+Math.sin(t*3+i)*12,on:1,pot:i+1,s:1.2,f:p.f,rot:Math.sin(t*3+i)*.2});break;
-   case'duchess':duchess(q,{x:p.x-70,y:y-230+Math.sin(t*1.4)*18,w:130});break;
+   case'duchess':duchess(q,{x:p.x-70,y:y-262+Math.sin(t*1.4)*12,w:130});break;
    case'dot':ladybug(q,{x:p.x,y});break;
    case'carol':{const c=(t%3.4)/1.5;if(c<1)carol(q,p.to-c*160,L.water+60-Math.sin(c*Math.PI)*230,-Math.PI/2-c*Math.PI,.4,1)}break;
    case'duck':duck(q,{x:p.x-60,y:L.water-14+Math.sin(t*2)*3,w:120,tint:1,drawn:1});break;
@@ -401,7 +401,7 @@ function jaws(q,v,k,words){
 }
 function drawJaws(q,v,c){
   const shut=c.quick?.3:.5,open=c.quick?.62:1.25,k=c.t<shut?smooth(c.t/shut):c.t<open-.3?1:smooth((open-c.t)/.3);
-  jaws(q,v,k,(q,h)=>{if(c.quick)return;const s=Math.min(1,v.w/560);q.textAlign='center';q.fillStyle='#f4f1e6';q.font='800 '+26*s+'px '+TYPE;q.fillText('SCENE '+(Run.i+1),v.w/2,100);lettering(q,'Take '+Run.takes,v.w/2,100+76*s,68*s,LEM,'#000')});
+  jaws(q,v,k,(q,h)=>{if(c.quick)return;const s=Math.min(1,v.w/560);q.textAlign='center';q.fillStyle='#f4f1e6';q.font='800 '+26*s+'px '+TYPE;q.fillText(c.words?'SCENES 1 TO 7':'SCENE '+(Run.i+1),v.w/2,100);lettering(q,c.words||'Take '+Run.takes,v.w/2,100+76*s,68*s,LEM,'#000')});
 }
 /* the card before each scene, while the scenery is being painted */
 let card=null;

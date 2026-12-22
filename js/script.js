@@ -183,7 +183,7 @@ const LINES=[
  over:'And back. Did your stomach go? Mine went.',
  s1:()=>'You\u2019ve jumped '+save.stats.jumps.toLocaleString('en')+' times. That was your '+(touchy()?'thumb':'finger')+'. Nobody ever thanks the '+(touchy()?'thumb':'finger')+'.',
  s2:()=>'You\u2019ve opened '+save.stats.blooms.toLocaleString('en')+' flowers. You didn\u2019t have to. The doors open either way.',
- s3:()=>'You stood still for '+spoken(save.stats.still)+', all together. I liked those bits.',
+ s3:()=>save.stats.still<4?'You never stood still. Not once. It\u2019s all right. I did some for you.':'You stood still for '+spoken(save.stats.still)+', all together. I liked those bits.',
  s4:()=>{const n=save.stats.falls+save.stats.takes;return n?'You fell '+plural(n,'time')+'. You got up '+plural(n,'time')+'. I did the sums twice.':'You never fell. Not once. I\u2019m a little worried about you.'},
  mark:'That\u2019s your mark. Stand there.',
  last:'There\u2019s one more thing to press.|And it\u2019s nothing.',

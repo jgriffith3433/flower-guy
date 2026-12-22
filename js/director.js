@@ -15,7 +15,7 @@ const Dir=(()=>{
   const aloud=()=>save.set.voice=='speak'&&voice&&failed<2;
   /* long lines are broken at the ends of sentences so that each subtitle is easy to read */
   function split(s){const out=[];for(const[i,part]of s.split('|').entries()){if(!part.trim()){if(out.length)out[out.length-1].gap+=.7;continue}
-    let l='';for(const m of part.trim().match(/[^.!?]+[.!?]*\s*/g)||[part]){if(l&&(l+m).length>84){out.push({s:l.trim(),gap:.06});l=m}else l+=m}out.push({s:l.trim(),gap:.42})}
+    let l='';for(const m of part.trim().match(/[^.!?]+[.!?]*\s*/g)||[part]){if(l&&(l+m).length>(innerHeight>innerWidth?64:84)){out.push({s:l.trim(),gap:.06});l=m}else l+=m}out.push({s:l.trim(),gap:.42})}
     return out}
   function utter(c){
     const u=new SpeechSynthesisUtterance(c.s.replace(/\u2019/g,"'").replace(/[\u201C\u201D]/g,'').replace(/Four\?/,'four?'));u.voice=voice;u.lang=voice.lang;u.rate=1.02;u.pitch=.94;u.volume=1;
@@ -27,14 +27,17 @@ const Dir=(()=>{
     if(!s)return;if(save.set.voice=='none'&&!o.must)return;
     const n={...o,p:o.p??2,at:t,c:split(s)};
     if(cur){if(n.p>cur.p||(n.must&&cur.p<2)){silence();begin(n);return}
-      if(n.p<2)return;q.push(n);if(q.length>3){const k=q.findIndex(x=>!x.must);if(k>=0)q.splice(k,1)}return}
+      if(n.p<2)return;
+      /* the player has moved on, or something is happening: break off in the middle of a sentence, like people do */
+      if(cur.x!=null&&!cur.must&&!cur.c[cur.i]?.cutoff&&(n.x==null||Math.abs(n.x-cur.x)>12*T)){api.chop();q=[n];return}
+      q.push(n);if(q.length>3){const k=q.findIndex(x=>!x.must);if(k>=0)q.splice(k,1)}return}
     if(q.length&&n.p<2)return;q.length?q.push(n):begin(n);
   }
   function silence(){if(cur?.c[cur.i]?.spoken)try{synth.cancel()}catch{}cur=null}
   /* one line from the script of the scene that is playing */
   function line(id,o={}){let s=LINES[Run.i]?.[id];if(typeof s=='function')s=s(o.n);say(s,{p:2,...o})}
   function step(dt){
-    if(!cur){quiet+=dt;while(q.length){const n=q.shift();if(n.must||t-n.at<7){begin(n);break}}if(!cur&&quiet>.5&&!box.hidden)box.hidden=true;return}
+    if(!cur){quiet+=dt;while(q.length){const n=q.shift();if(n.must||t-n.at<7&&!(n.x!=null&&P&&Math.abs(P.x-n.x)>15*T)&&!(n.on&&!n.on())){begin(n);break}}if(!cur&&quiet>.5&&!box.hidden)box.hidden=true;return}
     const c=cur.c[cur.i];cur.t+=dt;if(cur.t<0)return;
     if(!c.go){c.go=1;c.at=0;c.n=0;if(aloud())utter(c);else c.mute=1;if(!ducked&&save.set.voice!='off'){ducked=true;Snd.duck(true)}}
     if(c.spoken&&!c.on&&cur.t>1.6){failed++;try{synth.cancel()}catch{}c.spoken=0;c.mute=1;cur.t=0}
@@ -46,7 +49,7 @@ const Dir=(()=>{
     const done=c.cutoff?cur.t>c.cutoff:c.mute?c.n>=c.s.length&&cur.t>c.s.length/30+.62+c.s.length*.017:c.over||cur.t>c.s.length/8+4;
     if(done){const g=c.gap;cur.i++;cur.t=-g;if(cur.i>=cur.c.length||c.cutoff)finish()}
   }
-  return{say,line,step,
+  const api={say,line,step,
     quiet:()=>!cur&&!q.length,free:s=>!cur&&!q.length&&quiet>s,
     skip(){if(!cur)return;const c=cur.c[cur.i];if(c?.spoken)try{synth.cancel()}catch{}cur.i++;cur.t=-.08;if(cur.i>=cur.c.length)finish()},
     hush(){silence();q=[];finish();box.hidden=true},
@@ -55,6 +58,7 @@ const Dir=(()=>{
     wake(){/* phones only let a page speak after it has spoken once during a tap */if(!synth)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch{}cast()},
     recast(){if(!voices.length)return null;const i=(voices.indexOf(voice)+1)%voices.length;voice=voices[i];save.set.voiceName=voice.name;failed=0;persist();return voice.name.replace(/\s*\(.*|Microsoft |Google | Online.*/g,'').trim()},
     get can(){return !!voices.length},get busy(){return !!cur}};
+  return api;
 })();
 
 /* ================= what he notices ================= */
