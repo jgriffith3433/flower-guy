@@ -76,7 +76,7 @@ const React={
     switch(name){
      case'jump':this.jumps.push(t);if(this.jumps.length>7)this.jumps.shift();if(i==0&&!Run.said.jumped&&S.jumps<4&&Dir.free(1))this.line('jumped',.3);
        if(this.jumps.length>6&&t-this.jumps[0]<5&&Math.abs(P.x-this.jx)<T*3)this.from('jumpy',0,{gap:3});if(this.jumps.length<2||t-this.jumps[this.jumps.length-2]>2)this.jx=P.x;this.count('jumps',S.jumps);if(S.jumps>=1000)award('thumb');break;
-     case'bloom':if(i==0&&!Run.said.bloom&&Run.blooms>3)this.line('bloom',.5);this.count('blooms',S.blooms);break;
+     case'bloom':if(i==0&&!Run.said.bloom&&P.x>L.start[0]+7*T&&Dir.free(.4))this.line('bloom',.3);this.count('blooms',S.blooms);break;
      case'overgap':this.line('gapdone');break;
      case'fall':if(S.falls>=10)award('stunts');if(d>=3&&this.from('samehole',0,{gap:1}))break;this.from('fall',0,{gap:1.5,chance:S.falls>8?.5:1});break;
      case'take':setTimeout(()=>{if(mode=='play')React.from('take',Run.takes,{gap:.5,chance:Run.cuts>5?.55:1})},900);break;

@@ -71,7 +71,7 @@ b=>{
  b.g(23);b.prop('board',5,{s:['NOTHING','THIS WAY']});b.reel(1.2,2.4);b.say(11,'left',{left:1});b.hint(18.5,6.2,'walk');
  b.g(11);b.h(1,2,6);b.say(-1,'hearts');b.hint(9.2,6.6,'jump');b.say(6,'leap',{on:()=>!Run.said.jumped});
  b.g(5,3);b.h(1,5.4,3,.6);
- b.g(6,4);b.h(1,4,3);b.say(1,'gap');b.hint(4.6,9.4,'float');
+ b.g(6,4);b.c(0);b.h(1,4,3);b.say(1,'gap');b.hint(4.6,9.4,'float');
  b.gap(6);b.h(0,6.4,6,1.2);
  b.g(16,3);b.on(1,()=>ev('overgap'));b.npc('gary',6,{f:1});b.say(3,'gary');b.e(12);b.say(8.4,'beetle');b.h(10,6.4,4,.7);
  b.g(13,3);b.say(1,'stretch');b.hint(3.6,8.8,'stretch');b.col(4,5,2);b.col(6,5,2);b.q(8,7);b.q(9,7);b.col(11,5,2);
@@ -151,7 +151,7 @@ b=>{
  tun(25,4,7);b.say(.6,'mole');b.mole(5,0);b.mole(10,1.6);b.mole(15,.7);b.mole(20,2.3);b.h(3,4,4);b.h(8,6.6,3,.6);b.h(13,6.6,3,.6);b.h(18,6.6,3,.6);
  tun(17,4,12);b.say(1,'wait');b.say(7,'nursery');b.prop('nursery',8);b.k(14.6,12.4);b.hook(12,9.4);
  b.g(9,4);b.say(-1.5,'shaft');b.on(1.2,()=>STORY[3].shaft());b.col(6,9,5);b.col(6,16,5);
- b.g(30,TOP);b.npc('gary',19,{f:1,end:1});b.say(16.6,'garyend');b.goal(24);
+ b.g(30,TOP);b.c(2);b.npc('gary',19,{f:1,end:1});b.say(16.6,'garyend');b.goal(24);
 },
 /* ================= 5. THE STUDIO: every jump changes the set ================= */
 (b,L)=>{

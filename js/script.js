@@ -119,6 +119,7 @@ const LINES=[
  shaft:'That\u2019s daylight, up there.',
  stand:'Go on. Stand by her.',
  rise:'Hold on to something. You haven\u2019t got hands.|Just think about holding on.',
+ back:'You fell back in the hole.|She\u2019s sending the leaf down.',
  dandy:'She\u2019s a dandelion.||Some people would call that a weed.|Nobody tell her.',
  garyend:'Gary. Obviously.',
  finish:'Cut. That\u2019s a flower. I\u2019ve decided. It\u2019s my game.'

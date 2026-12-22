@@ -91,7 +91,9 @@ function drawTiles(q,v,i){
   for(let x=a;x<=b;x++){const c=L.col[x];if(!c||!c.length)continue;const m=Math.min(c.length-1,hi);
     for(let y=m;y>=lo;y--){const k=c[y];if(!k)continue;const X=x*T,Y=(ROWS-1-y)*T;
       if(k==1){
-        if(!y){q.fillStyle=i==4?'#101114':LOOK[i].dirt;q.fillRect(X,Y,T+1,bot-Y)}
+        if(!y){q.fillStyle=i==4?'#101114':LOOK[i].dirt;q.fillRect(X,Y,T+1,bot-Y);
+          /* tall screens can see further down */
+          if(!L.paper)for(let n=1,Y2=Y+T;Y2<bot-40;n++,Y2+=T){q.drawImage(soil(i,((x*7-n*3)%11+11)%11),X,Y2,T+.6,T+.6);q.fillStyle='rgba(0,0,0,'+Math.min(.62,.22+n*.09)+')';q.fillRect(X,Y2,T+.6,T+.6)}}
         q.drawImage(soil(i,(x*7+y*3)%11),X,Y,T+.6,T+.6);
         if(c[y+1]==1){const d=c[y+2]==1?c[y+3]==1?.22:.14:.07;q.fillStyle='rgba(0,0,0,'+d+')';q.fillRect(X,Y,T+.6,T+.6)}
         for(const s of[-1,1])if(cell(x+s,ROWS-1-y)!=1){q.fillStyle=s<0?'#ffffff1c':'#00000026';q.fillRect(s<0?X:X+T-6,Y,6,T+.6)}
@@ -151,7 +153,7 @@ const shroomSpr=gl=>spr('shroom'+gl,84,66,q=>{q.translate(42,62);q.fillStyle=lin
 const HOOKC=[['#c9a6ff','#7a4fd0'],['#ff9ac8','#c43a80'],['#ffd27a','#d9742a'],['#8affdc','#1f9a80'],['#ff8a98','#c22a40'],['#ffffff','#e6e9ee'],['#dfe8ff','#8296e8']];
 function drawHook(q,h,i){
   const[a,b]=HOOKC[i],sw=calm?0:Math.sin(t*1.6+h.x)*.07+Math.sin(t*30)*h.z*.2;q.save();q.translate(h.x,h.y);if(i==3||i==6)stamp(q,glow(a,70),0,6);
-  line(q,i==4?'#c8b48a':i==5?'#4a5058':i==6?'#cfdcff70':'#5f8f4a',i==4?3:2.6,0,-900,0,-24);q.rotate(sw);
+  line(q,i==4?'#c8b48a':i==5?'#4a5058':i==6?'#cfdcff70':'#5f8f4a',i==4?3:2.6,0,L.dark?Math.max(-900,(ROWS-L.dark+1)*T-h.y):-900,0,-24);q.rotate(sw);
   const near_=Math.abs(P.x-h.x)<150&&P.y-P.h-h.y<250;if(near_){q.strokeStyle='#ffffff';q.globalAlpha=.35+.3*Math.sin(t*6);q.lineWidth=2.5;q.beginPath();q.arc(0,4,34+Math.sin(t*6)*3,0,TAU);q.stroke();q.globalAlpha=1}
   if(i==5){q.fillStyle='#fffef8';q.strokeStyle='#4a5058';q.lineWidth=2.4}else q.fillStyle=lin(q,-24,24,a,b);
   q.beginPath();q.moveTo(-6,-26);q.bezierCurveTo(-24,-14,-17,8,-26,20);q.quadraticCurveTo(-17,16,-13,25);q.quadraticCurveTo(-5,17,0,26);q.quadraticCurveTo(5,17,13,25);q.quadraticCurveTo(17,16,26,20);q.bezierCurveTo(17,8,24,-14,6,-26);q.closePath();q.fill();if(i==5)q.stroke();
@@ -252,7 +254,7 @@ const lamp=()=>spr('lamp',64,64,q=>{q.fillStyle=rad(q,32,32,32,'#ffffff','#fffff
 function drawDark(q,v){
   const top=(ROWS-L.dark)*T-cam.y,D=4;if(top>v.top+v.h)return;
   const c=canvasOf('dark',v.w/D,v.h/D),r=c.getContext('2d'),l=lamp();r.setTransform(1,0,0,1,0,0);r.globalCompositeOperation='source-over';r.clearRect(0,0,c.width,c.height);r.setTransform(1/D,0,0,1/D,0,-v.top/D);
-  r.fillStyle=lin(r,top-10,top+300,'#0a060e00','#0a060e94','#0a060ec8');r.fillRect(0,Math.max(v.top,top-10),v.w,v.h+20);
+  r.fillStyle=lin(r,top-10,top+300,'#0a060e00','#0a060e8c','#0a060ebc');r.fillRect(0,Math.max(v.top,top-10),v.w,v.h+20);
   r.globalCompositeOperation='destination-out';const lit=(x,y,s,a=1)=>{x-=cam.x;y-=cam.y;if(x<-s||x>v.w+s||y<v.top-s||y>v.top+v.h+s)return;r.globalAlpha=a;r.drawImage(l,x-s,y-s,s*2,s*2)};
   const fl=calm?1:1+Math.sin(t*7)*.012+Math.sin(t*3.1)*.02;lit(P.x,P.y-60-P.n*.5,262*fl);
   for(const f of L.decor)if(f.b>.05&&FL[f.k].lamp)lit(f.x,f.y-14,150*f.b,.85);
@@ -453,7 +455,7 @@ function drawPrologue(q,v){
   q.fillStyle='#0c0b0d';q.fillRect(0,v.top,v.w,v.h);const x=v.w/2,gy=v.top+v.h*.66,u=Math.min(1.25,v.w/420,v.h/640);
   seed.k+=(seed.n-seed.k)*.06;const k=seed.k,grow=cl(k-1,0,2)/2;
   q.fillStyle=(()=>{const e=q.createRadialGradient(x,gy-120*u,20,x,gy-90*u,430*u);e.addColorStop(0,'#ffeebc'+(k>.1?'58':'30'));e.addColorStop(.55,'#ffeebc14');e.addColorStop(1,'#ffeebc00');return e})();q.fillRect(0,v.top,v.w,v.h);
-  q.fillStyle=lin(q,gy,gy+260,'#5a3a28','#2a1a16','#0c0b0d');q.beginPath();q.moveTo(0,gy+8);for(let i=0;i<=v.w;i+=16)q.lineTo(i,gy+Math.sin(i*.03)*3);q.lineTo(v.w,v.top+v.h);q.lineTo(0,v.top+v.h);q.fill();for(let i=0;i<60;i++){q.fillStyle=i%3?'#6b4836':'#00000030';el(q,rnd(i)*v.w,gy+16+rnd(i*3)*v.h*.3,2+rnd(i*5)*5,2+rnd(i*7)*3)}
+  q.fillStyle=lin(q,gy,gy+260,'#5a3a28','#2a1a16','#0c0b0d');q.beginPath();q.moveTo(0,gy+8);for(let i=0;i<=v.w+16;i+=16)q.lineTo(i,gy+Math.sin(i*.03)*3);q.lineTo(v.w+16,v.top+v.h);q.lineTo(0,v.top+v.h);q.fill();for(let i=0;i<60;i++){q.fillStyle=i%3?'#6b4836':'#00000030';el(q,rnd(i)*v.w,gy+16+rnd(i*3)*v.h*.3,2+rnd(i*5)*5,2+rnd(i*7)*3)}
   q.save();q.translate(x,gy);q.scale(u,u);const hit=Math.max(0,1-(t-seed.tap)*3);
   /* roots, then a stem, then a bud, then him */
   if(k>.4){q.lineCap='round';for(let i=0;i<5;i++){const L_=cl(k-.4,0,1)*(60+i*14),a=(i-2)*.5;line(q,'#d8b890',3-i%2,0,44,Math.sin(a)*L_*.4,50+L_*.5,Math.sin(a)*L_,50+Math.cos(a)*L_)}}

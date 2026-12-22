@@ -80,11 +80,20 @@ const STORY=[
   if(St.maybe)return;const m=npc('maybe');
   act(function*(){film(1);Dir.line('maybe');yield 1.2;m.f=-1;yield*speak(m,BUBBLES.maybe);St.maybe=1;friend('maybe');m.follow=30;puff(m.x,m.y-30,RED,8,180,1);film(0);Dir.line('follow')});
  },
+ /* the leaf that Maybe grows. Once she is up there, it comes back down for anyone who falls in again */
+ leaf(top){
+  const x=L.w-(30+9-5.4)*T,y0=(ROWS-4)*T-4,y1=(ROWS-24)*T-2;
+  const r=L.rise={k:'rise',x,x0:x,y:top?y1:y0,y0,w:T*3,dx:0,dy:0,go:0,v:0,off:top?0:1,step(r,dt,on){
+   if(St.up){const low=P.y>(ROWS-15)*T&&P.x>r.x0-7*T&&P.x<r.x0+9*T;
+    if(low&&!on&&r.go!=1&&r.y<y0){if(r.go!=-1){r.go=-1;Dir.line('back')}}else if(on&&r.go!=1&&r.y>y1+4){r.go=1;r.v=40}
+    else if(!on&&!r.go&&r.y>=y0-1&&P.ground&&Math.abs(P.y-y0)<12&&P.x>r.x+26&&P.x<r.x+r.w-26){P.y=r.y-1;P.vy=0;P.ground=0}}      // a step up onto the leaf
+   if(r.go==1){r.v=Math.min(St.up?260:178,r.v+90*dt);r.y=Math.max(y1,r.y-r.v*dt);Snd.fx.rise((y0-r.y)/(y0-y1));if(r.y<=y1&&St.up)r.go=0}
+   else if(r.go==-1){r.y=Math.min(y0,r.y+330*dt);if(r.y>=y0)r.go=0}}};
+  L.plats.push(r);return r;
+ },
  shaft(){
   if(St.up)return;const m=npc('maybe'),x=L.w-(30+9-5.4)*T,floor=(ROWS-4)*T;
-  const r=L.rise={k:'rise',x,x0:x,y:floor-4,y0:floor-4,w:T*3,dx:0,dy:0,go:0,v:0,off:1,step(r,dt){
-   if(r.go){r.v=Math.min(178,r.v+90*dt);r.y=Math.max((ROWS-24)*T-2,r.y-r.v*dt);Snd.fx.rise((r.y0-r.y)/(r.y0-(ROWS-24)*T))}}};
-  L.plats.push(r);
+  const r=this.leaf();
   act(function*(){
    m.follow=0;m.fear=1;while(!wander(m,x+r.w*.72,1/30,150)){m.hop=Math.abs(Math.sin(t*9))*9;yield 1/30}m.hop=0;m.y=floor;m.f=-1;
    yield*speak(m,BUBBLES.maybe2);Dir.line('stand');
@@ -94,7 +103,7 @@ const STORY=[
    lock=0;St.up=1;const s=STORY[3];s.grown(m,1);film(1);yield .9;yield*speak(m,BUBBLES.maybe3);Dir.line('dandy');yield hush;yield .2;puff(m.x,m.y-70,GOLD,24,300);yield*speak(m,BUBBLES.maybe4);film(0)});
  },
  grown(m,now){m.follow=0;m.grow=1;m.at=t;m.f=1;m.x=L.w-(30+9-5.4)*T+T*2.4;m.y=(ROWS-24)*T;if(now)save.flowers.dandelion??=Date.now();
-  if(!L.rise)L.plats.push(L.rise={k:'rise',x:L.w-(30+9-5.4)*T,y0:(ROWS-4)*T-4,y:(ROWS-24)*T-2,w:T*3,dx:0,dy:0})}
+  if(!L.rise)this.leaf(1);L.rise.go=0}
 },
 /* ================= 5. the boss we cut ================= */
 {
@@ -159,7 +168,7 @@ const STORY=[
 /* ================= 6. the one I didn't finish ================= */
 {
  begin(cur){
-  const w=Math.ceil(L.x*4),c=L.mask=document.createElement('canvas');c.width=w;c.height=34*4;L.maskY=-20;/* one mask pixel is 12 world pixels; the top row is 20 tiles above the base view */
+  const w=Math.ceil(L.x*4),c=L.mask=document.createElement('canvas');c.width=w;c.height=42*4;L.maskY=-22;/* one mask pixel is 12 world pixels; the top row is 22 tiles above the base view */
   for(const k of L.inks)if((k.x+k.n)*T<P.x+T)this.finishInk(k);
   if(Run.mark){const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,P.x/12,c.height)}
   if(St.cold&&!St.warm&&Four.b)Four.b.ride=1;if(St.duck)this.makeDuck(1);if(St.warm)L.dawn=1;
@@ -192,7 +201,8 @@ const STORY=[
  },
  respawn(full){
   if(Four.b&&St.cold&&!St.warm)Four.b.ride=1;
-  if(L.er&&full){for(const x in L.keep)L.col[x]=L.keep[x];for(const h of L.hearts)if(h.got==2)h.got=0;L.er=null;L.hard=0;for(const k of L.inks)if(k.x*T>P.x&&k.at!=null&&!k.oops){for(let j=0;j<k.n;j++)setCell(k.x+j,k.y,0);k.i=0;k.go=k.done=0}for(const c of L.cues)if(c.chase)c.done=0;Snd.track('paper',.5,.4)}
+  if(L.keep&&full){for(const x in L.keep)L.col[x]=L.keep[x];L.keep=null;for(const h of L.hearts)if(h.got==2)h.got=0}
+  if(L.er&&full&&!St.safe){L.er=null;L.hard=0;for(const k of L.inks)if(k.x*T>P.x&&k.at!=null&&!k.oops){for(let j=0;j<k.n;j++)setCell(k.x+j,k.y,0);k.i=0;k.go=k.done=0}for(const c of L.cues)if(c.chase)c.done=0;Snd.track('paper',.5,.4)}
   if(L.duck){L.duck.u=0;L.duck.go=0}
  },
  cold(){if(St.cold)return;act(function*(){if(Four.b)Four.b.chill=1;Dir.line('four');yield 2.4;if(Four.b)Four.b.ride=1;St.cold=1;yield hush;Dir.line('four2')})},
@@ -212,10 +222,11 @@ const STORY=[
 /* ================= 7. the mirror ================= */
 {
  begin(cur){
-  L.echo=[];L.flip=St.under?1:0;L.flipTo=L.flip;L.stars=[];if(!cur)act(function*(){yield 1.4;Dir.line('start')});
+  L.echo=[];L.stars=[];this.wayUp();if(!cur)act(function*(){yield 1.4;Dir.line('start')});
   L.nosafe=x=>false;if(cur&&P.x>L.w-52*T)P.x=L.w-50*T;
  },
- respawn(){L.echo=[];L.away=null},
+ wayUp(){St.under=P.x>L.ring[1]&&P.x<L.ring2[0]?1:0;L.flip=L.flipTo=St.under},
+ respawn(){L.echo=[];L.away=null;this.wayUp()},
  step(dt){
   L.flip+=(L.flipTo-L.flip)*Math.min(1,dt*5);if(Math.abs(L.flip-L.flipTo)<.002)L.flip=L.flipTo;
   /* the reflection does what you did, a moment later */

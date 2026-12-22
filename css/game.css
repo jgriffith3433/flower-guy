@@ -54,6 +54,7 @@ body.swap #aj{right:auto;left:calc(20px + var(--l))}body.swap #as{right:auto;lef
 body.cine #stick,body.cine #acts,body.cine #hud{opacity:0;transition:opacity .3s}
 
 /* ---------- menus ---------- */
+.skip{position:fixed;z-index:5;top:calc(12px + var(--t));right:calc(12px + var(--r));min-height:44px!important;font-size:16px!important;opacity:.72}
 #pop{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:calc(14px + var(--t)) calc(14px + var(--r)) calc(14px + var(--b)) calc(14px + var(--l));background:#14161a9e}
 #pop.title{background:linear-gradient(#0000 46%,#14161ad0 88%);align-items:end;padding-bottom:calc(4.5vh + var(--b))}
 .menu{display:grid;justify-items:center;gap:12px;text-align:center;width:100%}

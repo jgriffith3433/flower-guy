@@ -60,7 +60,7 @@ function foeDraw(q,f){
   if(f.kind=='snail'){snail(q,{...f,y:f.y+18});return}
   q.save();q.translate(f.x,f.y);const d=Math.sign(f.vx||(P?P.x:0)-f.x)||1;
   if(f.kind=='spider'){
-    line(q,'#ffffff90',1.4,0,-900,0,-12);
+    line(q,'#ffffff90',1.4,0,L?.dark?Math.max(-900,(ROWS-L.dark+1)*T-f.y):-900,0,-12);
     for(const s of[-1,1])for(let i=0;i<4;i++){const a=-.9+i*.5,w=Math.sin(t*5+i)*2;line(q,'#2d2230',2.6,s*9,-2+i*3,s*(22+i),-20+i*9+w,s*(27-i*2),a*8+10+i*5+w)}
     q.fillStyle=rad(q,-5,-7,24,'#8a6494','#44304f','#231727');el(q,0,-3,18,16);q.fillStyle='#d8b4e2';poly(q,0,-14,5,-8,0,-2,-5,-8);q.fill();
     q.fillStyle='#382640';el(q,0,9,11,8.5);eyeball(q,-4.5,7,3.4,.5,1,'#c01f2e');eyeball(q,4.5,7,3.4,.5,1,'#c01f2e');line(q,'#1a1020',2,-9,2,-2,5);line(q,'#1a1020',2,9,2,2,5);
