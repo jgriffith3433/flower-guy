@@ -202,6 +202,8 @@ function drawHero(q){
   const p=pose(),idle=P.still;p.bite=!!P.hook||P.hookT>.2;
   for(const h of L.hearts)if(!h.got&&Math.abs(h.x-P.x-P.face*60)<60&&Math.abs(h.y-(P.y-P.h-P.n))<60)p.happy=1;
   if(idle>1.2||cine){p.lx=0;p.ly=.1}else{p.lx=P.face*0+cl(P.vx/500,-.4,.6);p.ly=cl(P.vy/900,-.8,.8)}
+  /* he looks at whatever you are pointing at */
+  const w=t-pointer.look;if(w<2.4&&!cine){const k=cl((2.4-w)*2,0,1),py=L.flip>.5?1-pointer.y:pointer.y;p.lx=lerp(p.lx,cl((pointer.x*sceneV.w+cam.x-P.x)/170,-1.3,1.3),k);p.ly=lerp(p.ly,cl((py*sceneV.h+sceneV.top+cam.y-P.y+P.h*.75+P.n)/170,-1.1,1.1),k)}
   if(idle>6&&idle<9&&idle%3<1.4)p.wave=1;p.sit=idle>20?smooth((idle-20)*2):0;if(P.force)Object.assign(p,P.force);if(idle>45)p.shut=2;
   if(L.i==4&&L.boss?.on==1&&L.boss.st!='down')p.wow=P.ground&&Math.abs(P.vx)<20?1:0;
   if(P.swim){q.save();q.beginPath();q.rect(P.x-200,P.y-400,400,L.water+8-P.y+400);q.clip();guy(q,p);q.restore();q.globalAlpha=.4;guy(q,p);q.globalAlpha=1}else guy(q,p);
@@ -416,15 +418,21 @@ function drawCard(q,v,c){
 
 /* ================= pictures of the player's own disasters ================= */
 function takeSnap(s){
-  if(!P||!L)return;const list=save.shots[L.i]??=[];const n=list.filter(x=>x.k!='win'&&x.k!='bloom').length;if(s.kind!='win'&&s.kind!='bloom'&&n>=3){if(Math.random()<.65)return;list.splice(list.findIndex(x=>x.k!='win'&&x.k!='bloom'),1)}
+  if(!P||!L)return;if(s.kind=='end'||s.kind=='bloom')keepStill();const list=save.shots[L.i]??=[];const n=list.filter(x=>x.k!='win'&&x.k!='bloom').length;if(s.kind!='win'&&s.kind!='bloom'&&n>=3){if(Math.random()<.65)return;list.splice(list.findIndex(x=>x.k!='win'&&x.k!='bloom'),1)}
   const c=document.createElement('canvas');c.width=192;c.height=132;const ww=360*Z*DP,hh=ww*132/192,x=cl((P.x-cam.x)*Z*DP-ww/2,0,Math.max(0,W-ww)),y=cl((P.y-60-cam.y-sceneV.top)*Z*DP-hh/2,0,Math.max(0,H-hh));
   try{c.getContext('2d').drawImage(cv,x,y,Math.min(ww,W),Math.min(hh,H),0,0,192,132);list.push({k:s.kind,by:s.by,n:Run.takes,u:c.toDataURL('image/jpeg',.62)});persist()}catch{}
+}
+/* the last frame of a scene, kept large enough to share */
+let lastShot=null;
+function keepStill(){
+  const c=lastShot??=document.createElement('canvas');c.width=1080;c.height=760;const ww=Math.min(W,640*Z*DP),hh=ww*760/1080,x=cl((P.x-cam.x)*Z*DP-ww*.42,0,Math.max(0,W-ww)),y=cl((P.y-cam.y-sceneV.top)*Z*DP-hh*.72,0,Math.max(0,H-hh));
+  try{c.getContext('2d').drawImage(cv,x,y,ww,Math.min(hh,H),0,0,1080,760);lastShot.i=L.i;lastShot.take=Run.takes}catch{}
 }
 const snapNow=kind=>{snapQ={in:0,kind}};
 
 /* ================= the title garden, which grows as he does ================= */
 const titlePlace=()=>{const h=new Date().getHours();return h>=20||h<6?6:h>=17?2:0};
-const pointer={x:.5,y:.4,at:-9};
+const pointer={x:.5,y:.4,at:-9,look:-9};
 let titleI=0;
 function drawTitle(q,v){
   const li=titleI;cam.x=calm?300:300+t*9;cam.y=0;PLACE[li].sky(q);PLACE[li].back(q);HAZE[li]?.(q,v);

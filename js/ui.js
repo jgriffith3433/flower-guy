@@ -31,13 +31,20 @@ const UI=(()=>{
   const later=[];                              // nothing pops up over a scene that somebody is watching
   function toast(s,small){if(cine&&mode=='play'){later.push([s,small]);return}const e=el('div',{},small?el('small',{},small):null,el('b',{},s));$('toast').append(e);setTimeout(()=>e.remove(),3400);while($('toast').children.length>3)$('toast').firstChild.remove()}
 
+  /* full screen, where the browser has one to give */
+  const wide=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  function bigScreen(){
+    const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches&&!wide())return null;
+    const b=btn(wide()?'Small screen':'Full screen',()=>{const p=wide()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):f.call(d,{navigationUI:'hide'});p?.catch?.(()=>{});setTimeout(()=>{b.textContent=wide()?'Small screen':'Full screen'},350)});return b;
+  }
+
   /* ---------- title ---------- */
   let greeted=0;
   function title(){
     mode='title';cine=lock=0;acts=[];Dir.hush();ready(titleI=titlePlace());Snd.track('title',.35);Snd.place(SCENES[titleI].amb);const c=save.cur;
     open('title',el('div.menu',{},el('h1',{},'Flower Guy'),el('div.sub.type',{},save.done?'The Director\u2019s Cut':'The Director\u2019s Cut'),
       btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():go(Math.min(7,save.open)-1),'b.go'),
-      el('div.row',{},btn('Scenes',scenes),btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)))));
+      el('div.row',{},btn('Scenes',scenes),btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)),bigScreen())));
     if(!greeted){greeted=1;if(save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(backLine(Date.now()-lastSeen),{p:2}),900)}
   }
   /* make sure the scenery for a place exists, and put the others away */
@@ -103,14 +110,37 @@ const UI=(()=>{
   const saveNow=()=>{if(save.cur&&Run&&save.cur.i==Run.i){save.cur.time=Math.round(Run.time);save.cur.gold=Run.gold;save.cur.reel=Run.reel;save.cur.spot=Run.spot}persist(1)};
   function leave(){slate(()=>{L=null;P=null;title()},1)}
 
+  /* ---------- a photograph to send to somebody ---------- */
+  function photo(){
+    const c=document.createElement('canvas'),w=c.width=1080,h=c.height=1350,q=c.getContext('2d'),i=lastShot?.i??6,last=i==6&&save.done,v=lvs(i);
+    q.fillStyle=lin(q,0,h,...SKY[i].slice(0,2));q.fillRect(0,0,w,h);q.fillStyle='#00000024';q.fillRect(0,0,w,h);
+    q.save();q.translate(w/2,560);q.rotate(-.026);q.shadowColor='#0008';q.shadowBlur=44;q.shadowOffsetY=18;q.fillStyle='#fbfaf4';rrect(q,-486,-506,972,1010,14);q.fill();q.shadowColor='#0000';
+    if(lastShot)q.drawImage(lastShot,-450,-470,900,640);
+    q.textAlign='center';q.fillStyle='#1e1f21';let z=66;const name=last?'I finished Flower Guy':SCENES[i].name;do{q.font=z+'px '+BIG;z-=2}while(q.measureText(name).width>880);q.fillText(name,0,258);
+    q.font='700 32px '+TYPE;q.fillStyle='#8a3a4a';q.fillText('SCENE '+(i+1)+', TAKE '+(lastShot?.take||1),0,306);
+    q.font='800 34px '+BODY;q.fillStyle='#1e1f21';const words=('\u201C'+(last?'That was you. The whole time.':quote)+'\u201D').split(' '),lines=[''];for(const s of words){const n=lines[lines.length-1]+(lines[lines.length-1]?' ':'')+s;if(q.measureText(n).width>800)lines.push(s);else lines[lines.length-1]=n}
+    lines.slice(0,3).forEach((s,k)=>q.fillText(s,0,366+k*44));q.font='700 26px '+TYPE;q.fillStyle='#6b7078';q.fillText('THE DIRECTOR',0,366+Math.min(3,lines.length)*44+2);q.restore();
+    q.save();q.translate(150,1318);q.scale(2.05,2.05);guy(q,{x:0,y:0,vx:0,vy:0,face:1,sq:0,step:0,n:0,pet:5,spin:0,ground:1,ouch:0,happy:1,fly:0,fit:save.fit,out:'#fff',h:88,lx:.4});q.restore();
+    q.textAlign='left';lettering(q,'Flower Guy',290,1206,74,'#fff');q.textAlign='left';q.font='800 33px '+BODY;q.lineWidth=8;q.lineJoin='round';q.strokeStyle='#1e1f21';for(const[s,y,col]of[[v.best+' hearts, '+Math.round(v.bloom*100)+'% in bloom',1262,'#dde288'],['Play: '+PAGE.replace(/https?:\/\/|\/$/g,''),1308,'#fff']]){q.strokeText(s,290,y);q.fillStyle=col;q.fillText(s,290,y)}
+    return c;
+  }
+  let quote='And, cut. Lovely.';
+  async function sharePhoto(){
+      /* made on the spot rather than with toBlob, because a phone only allows sharing straight after a tap */
+      const bin=atob(photo().toDataURL('image/jpeg',.92).split(',')[1]),raw=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)raw[i]=bin.charCodeAt(i);const f=new Blob([raw],{type:'image/jpeg'});
+      const file=new File([f],'flower-guy.jpg',{type:'image/jpeg'}),text=(save.done&&lastShot?.i==6?shareText():'A flower with legs, and a Director with notes.')+' '+PAGE;
+      if(navigator.canShare?.({files:[file]})&&touchy())try{await navigator.share({files:[file],text});return}catch(x){if(x.name=='AbortError')return}
+      const u=URL.createObjectURL(f),v=el('div.photo',{role:'dialog','aria-label':'Your photo',onclick:x=>{if(x.target==v){v.remove();URL.revokeObjectURL(u)}}},el('img',{src:u,alt:'Your photo'}),el('div.row',{},el('a.b.go',{href:u,download:'flower-guy.jpg'},'Save it'),btn('Close',()=>{v.remove();URL.revokeObjectURL(u)})));document.body.append(v);
+  }
+
   /* ---------- end of a scene ---------- */
   function finish(){setTimeout(()=>{snapNow('end')},120);setTimeout(()=>{if(mode=='win')Dir.line('finish',{must:1})},500);setTimeout(()=>{if(mode=='win')results()},2500)}
   function verdict(b){if(b>=.995)return'Every flower in the scene. Every single one.';if(!Run.cuts&&!Run.hits)return'One take, not a scratch. I didn\u2019t even sit down.';if(!Run.cuts)return'One take. We\u2019re ahead of schedule. We\u2019ve never been ahead of schedule.';if(Run.takes<4)return'Take '+Run.takes+'. That\u2019s the one we\u2019ll use.';return Run.takes+' takes. You know what they call that? Wanting to.'}
   function results(){
-    const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';
+    quote=verdict(L.decor.length?Run.blooms/L.decor.length:1);const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';
     open('',el('div.card',{style:'width:min(100%,780px)'},el('div.done',{},el('div.pola',{},sh?el('img',{src:sh.u,alt:'The moment the scene ended'}):null,'Scene '+(i+1)+', take '+Run.takes),
       el('div',{},el('h2',{},'Cut. Print it.'),el('p.say',{},verdict(b)),el('div.stats',{},stat(Run.hearts,Run.newBest?'hearts, a best':'hearts'),stat(Math.round(b*100)+'%','in bloom'),stat(clock(Run.time),'on film'),stat(Run.takes,Run.takes==1?'take':'takes')),finds(v,i),
-        el('div.row',{},i<6?btn('Next scene',()=>go(i+1),'b.go'):btn('Title',leave,'b.go'),btn('Again',()=>go(i)),btn('Menu',leave))))));
+        el('div.row',{},i<6?btn('Next scene',()=>go(i+1),'b.go'):btn('Title',leave,'b.go'),btn('Photo',sharePhoto),btn('Again',()=>go(i)),btn('Menu',leave))))));
     if(b>=.995)React.from('allbloom',0,{gap:0,p:2});else if(!Run.hits)React.from('clean',0,{gap:3});
   }
 
@@ -123,7 +153,7 @@ const UI=(()=>{
     const roll=el('div.roll',{},el('div',{},el('h1',{},'Flower Guy'),el('p.type',{},'The Director\u2019s Cut')),el('div',{},el('h2',{},'Cast'),el('dl',{},cast.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]))),
       out.length?el('div',{},el('h2',{},'Outtakes'),el('div.out',{},out.slice(0,14).map(s=>el('div.pola',{},el('img',{src:s.u,alt:''}),plaque(s))))):el('div',{},el('h2',{},'Outtakes'),el('p',{},'There weren\u2019t any. The Director checked twice.')),
       el('div',{},el('h2',{},'Your part in it'),el('dl',{},[['Flowers opened',S.blooms.toLocaleString('en')],['Hearts',S.hearts.toLocaleString('en')],['Jumps',S.jumps.toLocaleString('en')],['Bells bitten',S.bites],['Falls',S.falls+S.takes],['Times you got up',S.falls+S.takes],['Stood still, just looking',spoken(S.still)],['Time on set',spoken(S.time)],['Found the Director',spotTotal()+' of 7']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},String(b))]))),
-      el('p',{},'No flowers were harmed. Several were startled.'),el('div',{},el('h2',{},'Thank you for looking.'),el('div.row',{style:'margin-top:20px'},btn('Tell somebody',share,'b.go'),btn('Back to the garden',()=>{slate(title,1)}))));
+      el('p',{},'No flowers were harmed. Several were startled.'),el('div',{},el('h2',{},'Thank you for looking.'),el('div.row',{style:'margin-top:20px'},btn('Tell somebody',share,'b.go'),lastShot?btn('Photo',sharePhoto):null,btn('Back to the garden',()=>{slate(title,1)}))));
     open('credits',roll);let hold=0;pop.onwheel=pop.ontouchstart=pop.onpointerdown=()=>{hold=performance.now()+2600};const t0=performance.now();let last=t0;
     (function crawl(n){if(mode!='credits'){pop.onwheel=pop.ontouchstart=pop.onpointerdown=null;return}const d=Math.min(60,n-last||0);last=n;if(n>hold&&!calm)creep+=d*.052;else creep=pop.scrollTop;if(n>hold)pop.scrollTop=creep;requestAnimationFrame(crawl)})(t0);
     setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1})}},calm?9000:42000);

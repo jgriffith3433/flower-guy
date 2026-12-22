@@ -258,7 +258,7 @@ function pickups(dt){
   for(const b of L.flies){b.off-=dt;if(b.off<=0&&reach(b,46)){b.off=6.5;P.fly=5;friend('flutter');say(b.x,b.y-34,'Hold jump to fly!',GOLD,1.5);puff(b.x,b.y,'#ffb347',14);Snd.fx.power();ev('butterfly')}}
   /* flowers open as you pass */
   for(const f of L.decor){const d=f.x-P.x;if(Math.abs(d)>150){f.push*=.9;if(f.on&&f.b<1)f.b=1;continue}
-    if(!f.on&&Math.abs(d)<95&&Math.abs(f.y-P.y)<T*4&&mode=='play'){f.on=1;Run.blooms++;save.stats.blooms++;save.flowers[f.k]??=Date.now();puff(f.x,f.y-FL[f.k].h*f.s,FL[f.k].lamp?'#ffd36b':'#fff3a8',3,70);Snd.fx.bloom();ev('bloom')}
+    if(!f.on&&Math.abs(d)<95&&Math.abs(f.y-P.y)<T*4&&mode=='play')openFlower(f)
     const w=Math.abs(d)<34&&Math.abs(f.y-P.y)<20?Math.sign(P.vx)*9:0;f.push+=(w-f.push)*Math.min(1,dt*8);if(f.on&&f.b<1)f.b=Math.min(1,f.b+dt*2.6)}
   for(const h of L.thorns)if(P.x+12>h.x+6&&P.x-12<h.x+T-6&&P.y>h.y-20&&P.y-P.h<h.y)hurt('thorn',h.x+T/2);
   for(const s of L.springs){s.z+=(0-s.z)*Math.min(1,dt*9);if(Math.abs(s.x-P.x)<38&&P.vy>=0&&P.y>s.y-30&&P.y<=s.y+5&&(P.vy>60||P.ground)){jump(s.v);P.boost=1;s.z=1;s.k=='frog'?Snd.fx.croak():Snd.fx.spring();puff(s.x,s.y-20,s.k=='glow'?'#8affd8':'#ffffff',6,160);ev('spring',s.k)}}
@@ -267,6 +267,7 @@ function pickups(dt){
   for(const c of L.cues)if(!c.done&&(c.left?P.x<c.x:P.x>c.x)&&(c.lo==null||P.y<c.lo)&&(c.hi==null||P.y>c.hi)&&(!c.on||c.on())){c.done=1;if(c.id&&Run.said[c.id])continue;if(c.id&&!c.again)Run.said[c.id]=1;typeof c.f=='function'?c.f():typeof Dir!='undefined'&&Dir.line(c.id,{must:c.must,x:c.x,on:c.on})}
   if(L.goal&&P.x>L.goal&&!L.goalShut&&Math.abs(P.y-L.goalY)<T*4)wrapScene();
 }
+function openFlower(f){f.on=1;Run.blooms++;save.stats.blooms++;save.flowers[f.k]??=Date.now();puff(f.x,f.y-FL[f.k].h*f.s,FL[f.k].lamp?'#ffd36b':'#fff3a8',3,70);Snd.fx.bloom();ev('bloom')}
 const friend=k=>{if(!save.friends[k]){save.friends[k]=Date.now();persist();ev('friend',k)}};
 /* collectibles count the moment they are picked up, even if the scene is never finished */
 function bank(){const v=lvs(Run.i);Run.gold.forEach((g,k)=>{if(g)v.gold[k]=1});if(Run.reel)v.reel=1;if(Run.spot)v.spot=1;persist()}

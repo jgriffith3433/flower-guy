@@ -9,7 +9,7 @@ const Dir=(()=>{
   const WISH=[/daniel.*(enhanced|premium)/i,/arthur/i,/(ryan|thomas|christopher|andrew|brian|guy|davis|steffan|roger).*natural/i,/natural/i,/google uk english male/i,/daniel/i,/(enhanced|premium)/i,/oliver|aaron|alex|tom\b|evan|nathan/i,/google us english/i,/google/i,/\bmale\b/i,/george|david|mark|james/i];
   function cast(){
     voices=(synth?.getVoices?.()||[]).filter(v=>/^en/i.test(v.lang)&&!NOVELTY.test(v.name));
-    voice=voices.find(v=>v.name==save.set.voiceName);if(voice)return;for(const w of WISH){voice=voices.find(v=>w.test(v.name));if(voice)return}voice=voices[0]||null;
+    voice=voices.find(v=>v.name==save.set.voiceName);if(voice)return;for(const w of WISH){voice=voices.find(v=>w.test(v.name));if(voice)return}voice=voices.find(v=>/en.GB/i.test(v.lang))||voices.find(v=>/en.US/i.test(v.lang))||voices[0]||null;
   }
   if(synth){cast();synth.addEventListener?.('voiceschanged',cast)}
   const aloud=()=>save.set.voice=='speak'&&voice&&failed<2;
@@ -97,6 +97,8 @@ const React={
      case'win':{award('newcomer');if(!Run.cuts)award('onetake');if(d.bloom>=.995)award('bloom');checkPetals();break}
      case'done':award('wrap');checkPetals();break;
      case'poke':S.pokes++;this.from('poke',0,{gap:.5});break;
+     case'fingerbloom':this.from('fingerbloom',0,{gap:.6});break;
+     case'sky':this.sky=(this.sky||0)+1;if(this.sky>4)this.from('sky',0,{gap:.6});break;
      case'pokegary':this.from('pokegary',0,{gap:.5});break;
     }
   },
@@ -116,6 +118,8 @@ const React={
     if(Run.far-P.x/T>18&&d<0)this.from('back',0,{gap:4});
     if(Run.i==0&&P.x>L.w*.5&&S.still<2&&Run.time<75&&!Run.mark)this.from('rush',0,{gap:3});
     if(Snd.level>.55&&Run.i<3)this.from('hum',0,{gap:6});
+    /* pointing at things for a while */
+    this.looked=t-pointer.look<.3?(this.looked||0)+dt:Math.max(0,(this.looked||0)-dt*.3);if(this.looked>2.2&&this.play>12&&this.from('look',0,{gap:4}))this.looked=-40;
     /* the person holding it */
     this.count('minutes',this.play/60);if(S.time>1800)award('overtime');
     if(this.play>34&&!this.once.hour&&Dir.free(6)){this.once.hour=1;Dir.say(hourLine(),{p:1})}

@@ -59,7 +59,7 @@ function paint(){
 const point=e=>{pointer.x=e.clientX/innerWidth;pointer.y=e.clientY/innerHeight;pointer.at=t};
 addEventListener('pointerdown',e=>{
   if(e.pointerType!='mouse'&&!touchy()){document.body.classList.add('touch');measureSoon()}
-  wakeUp(e);point(e);if(e.target.closest?.('button,input,#pop,#load'))return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0});
+  wakeUp(e);point(e);if(e.target.closest?.('button,input,#pop,#load'))return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0,free:e.pointerType=='mouse'||e.clientY<upper()});if(e.pointerType=='mouse'||e.clientY<upper())pointer.look=t;
   if(L?.hold&&mode=='play'){STORY[6].pressed();return}
   if(mode!='play'||e.pointerType=='mouse')return;if(cine){hurry();return}
   if(e.clientY<upper())return;
@@ -68,26 +68,31 @@ addEventListener('pointerdown',e=>{
   thumbs();
 },{passive:false});
 addEventListener('pointermove',e=>{
-  point(e);const p=taps.get(e.pointerId);if(p)p.far=Math.max(p.far,Math.hypot(e.clientX-p.x,e.clientY-p.y));
+  point(e);const p=taps.get(e.pointerId);if(e.pointerType=='mouse'||p?.free)pointer.look=t;if(p)p.far=Math.max(p.far,Math.hypot(e.clientX-p.x,e.clientY-p.y));
   if(Run?.i==1&&L?.lens&&(e.pointerType!='mouse'||e.buttons&1))STORY[1].wipe(e.clientX,e.clientY);
   if(stick?.id==e.pointerId){steer(e);thumbs()}else if(fingers.has(e.pointerId)){aim(e,fingers.get(e.pointerId));thumbs()}
 });
 const lift=e=>{
   const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(stick?.id==e.pointerId){stick=null;stickX=0;pad.up1=0;thumbs()}if(fingers.delete(e.pointerId))thumbs();
-  if(p&&e.type=='pointerup'&&p.far<14&&performance.now()-p.t<420)poke(e.clientX,e.clientY);
+  if(p&&e.type=='pointerup'&&p.far<14&&performance.now()-p.t<420)poke(e.clientX,e.clientY,p.free);
 };
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 for(const x of['contextmenu','dblclick','gesturestart'])addEventListener(x,e=>e.preventDefault());
 addEventListener('touchmove',e=>{if(!e.target.closest?.('.scroll,.done,.tabs,#pop.credits,input'))e.preventDefault()},{passive:false});
 
 /* touching things that aren't buttons */
-function poke(x,y){
+function poke(x,y,free){
   if(mode=='prologue'){tapSeed();return}
   if(mode=='title'){if(Math.hypot(x-innerWidth/2,y-innerHeight*(innerHeight>innerWidth?.42:.4))<Math.min(innerWidth,innerHeight)*.24){faceLook.poke=t;Snd.fx.heart(Math.random()*8|0);React.on('poke')}return}
   if(mode!='play'||!P)return;
   if(spotAt&&Math.hypot(x-spotAt.x,y-spotAt.y)<spotAt.r&&L.found==null){L.found=t;Run.spot=1;bank();friend('director');Snd.fx.shut();const w=[(x/Z)+cam.x,(y/Z)+sceneV.top+cam.y];say(w[0],w[1]-60,Run.i==5?'!':'Found the Director!',LEM,1.8);ev('spot');return}
   const wx=x/Z+cam.x,wy=y/Z+sceneV.top+cam.y;if(Math.hypot(wx-P.x,wy-(P.y-80-P.n))<58){P.happy=1;P.sq=.25;puff(P.x,P.y-100,PINK,5,150,1);Snd.fx.heart(4);ev('poke');return}
   for(const n of L.npcs)if(n.k=='gary'&&Math.hypot(wx-n.x,wy-n.y+20)<60){friend('gary');ev('pokegary');say(n.x,n.y-60,'...');return}
+  /* a flower will open for a finger too */
+  let near_=null,far=44;for(const f of L.decor){const d=Math.hypot(wx-f.x,wy-f.y+FL[f.k].h*f.s*.8);if(d<far){far=d;near_=f}}
+  if(near_){near_.push=(wx<near_.x?1:-1)*14;if(near_.on)Snd.fx.heart(3);else{openFlower(near_);ev('fingerbloom')}return}
+  /* and the sky turns out to be an instrument: higher up is higher */
+  if(free){Snd.fx.heart(Math.round(cl(1-y/innerHeight,0,1)*10));puff(wx,wy,pick([PINK,GOLD,LEM]),5,150,1);ev('sky')}
 }
 
 /* game pads */
