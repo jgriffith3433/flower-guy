@@ -21,8 +21,8 @@ const UI=(()=>{
   /* ---------- counters ---------- */
   let seenHud='';
   function hud(){
-    const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('under',!!(L?.flip>.5));if(!on)return;
-    const k=[P.pet,Run.hearts,Run.gold,Run.reel,Run.takes,save.fit].join();if(k==seenHud)return;seenHud=k;
+    const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('under',!!(L?.flip>.5));document.body.classList.toggle('paper',!!L?.paper);if(!on)return;
+    const k=[Run.i,P.pet,Run.hearts,Run.gold,Run.reel,Run.takes,save.fit,innerWidth<350].join();if(k==seenHud)return;seenHud=k;
     const c=$('pet').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,76);const s=petalSpr(save.fit,'#fff');for(let i=0;i<MAXP;i++){c.save();c.translate(25+i*45,72);c.scale(.2,.27);c.globalAlpha=i<P.pet?1:.22;c.drawImage(s,-130,-258,260,270);c.restore()}
     $('cnt').innerHTML=HEARTSVG(RED,25)+Run.hearts;$('gold').innerHTML=Run.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f2199',19)).join('')+(Run.reel?REELSVG(1,20):'');
     $('take').textContent='SC '+(Run.i+1)+(innerWidth<350?'':'  TK '+Run.takes);

@@ -104,6 +104,8 @@ const LINES=[
 { /* 4. underground */
  start:'Scene four. See that hole? Normally I\u2019d tell you not to fall in the hole.',
  fall:'This is the part of a flower that nobody photographs.',
+ over:'You jumped over it.|There\u2019s a whole level down there. I dug it by hand.',
+ over2:'That\u2019s as far as the surface goes. I put some boxes there, in case of people like you.',
  dark:'It\u2019s dark because I ran out of sky. Stay near the things that glow.',
  bulbs:'Those light up when you touch them. They\u2019re bulbs.|I\u2019m not sorry.',
  maybe:'Hello. Who\u2019s this?',

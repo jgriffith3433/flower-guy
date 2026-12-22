@@ -9,7 +9,8 @@ let axis=0,jbuf=0;                   // the analog stick (-1 to 1), and a jump p
 let lock=0,cine=0,stop=0;            // controls off, widescreen bars on, a tiny freeze on impact
 let bits=[],pops=[],shake=0,flash=0;
 const START=3,G=2200,RUN=285,JUMP=830,FLING=1000,NECK=125;
-const ev=(name,data)=>{if(typeof React!='undefined')React.on(name,data)};
+let SIM=0;                           // set by the automated play tests while they think ahead
+const ev=(name,data)=>{if(!SIM&&typeof React!='undefined')React.on(name,data)};
 const dirNow=()=>lock?0:axis||(keys.right?1:0)-(keys.left?1:0);
 const jumpHeld=()=>!lock&&keys.jump,upHeld=()=>!lock&&keys.up;
 function press(k,on){
@@ -53,17 +54,19 @@ function saveMark(quiet){
 }
 
 /* ================= small effects ================= */
-function puff(x,y,c,n,sp=220,kind=0){if(L?.quietBits)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=R(0,TAU),s=R(.3,1)*sp;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,l:R(.35,.8),c,r:R(5,10),a,k:kind,g:520})}if(bits.length>240)bits.splice(0,bits.length-240)}
-const say=(x,y,s,c='#fff',l=1)=>pops.push({x,y,s,c,l});
+function puff(x,y,c,n,sp=220,kind=0){if(SIM)return;if(L?.quietBits)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=R(0,TAU),s=R(.3,1)*sp;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,l:R(.35,.8),c,r:R(5,10),a,k:kind,g:520})}if(bits.length>240)bits.splice(0,bits.length-240)}
+const say=(x,y,s,c='#fff',l=1)=>{if(!SIM)pops.push({x,y,s,c,l})};
 function gain(n,x,y){
+  if(SIM)return;
   Run.hearts+=n;Run.since+=n;save.stats.hearts+=n;P.happy=.35;
   if(Run.since>=25&&P.pet<MAXP){Run.since=0;P.pet++;say(P.x,P.y-140,'Petal back!',PINK);Snd.fx.power();ev('regrow')}
 }
-const jolt=(n,s=.05)=>{if(save.set.shake)shake=Math.max(shake,n);stop=Math.max(stop,s)};
+const jolt=(n,s=.05)=>{if(SIM)return;if(save.set.shake)shake=Math.max(shake,n);stop=Math.max(stop,s)};
 
 /* ================= being hurt, falling, and take two ================= */
 function hurt(by,x){
   if(P.inv>0||mode!='play'||lock)return;
+  if(SIM){P.bad=(P.bad||0)+1;P.inv=.8;P.vy=-480;P.vx=-P.face*270;P.ouch=.6;P.hook=null;return}
   Run.hits++;save.stats.hits++;P.inv=1.5;P.ouch=.6;P.hook=null;P.fly=0;P.vy=-480;P.vx=(x!=null?(P.x<x?-1:1):-P.face)*270;P.boost=0;P.plat=null;
   if(!save.set.perennial)P.pet--;
   jolt(.25,.07);puff(P.x,P.y-80,PINK,12);Snd.fx.hurt();navigator.vibrate?.(45);snapSoon('hit',by);
@@ -71,6 +74,7 @@ function hurt(by,x){
 }
 /* fell off the bottom of the world */
 function fell(){
+  if(SIM){P.dead=1;return}
   if(P.fell||mode!='play')return;P.fell=1;save.stats.falls++;
   const k=Math.round(P.sx/T/3);Run.holes[k]=(Run.holes[k]||0)+1;
   if(!save.set.perennial)P.pet--;Snd.fx.lose();navigator.vibrate?.(60);
@@ -79,13 +83,14 @@ function fell(){
 }
 /* out of petals: the clapperboard comes down and we go again from the last mark */
 function cut(by){
+  if(SIM){P.dead=1;return}
   if(P.cut)return;P.cut=1;Run.cuts++;Run.takes++;save.stats.takes++;lvs(Run.i).takes++;Snd.fx.lose();snapSoon('cut',by);
   slate(()=>{const m=markAt(),f=newPlayer(m[0],m[1]);f.fit=save.fit;Object.assign(P,f);P.inv=1.5;P.cut=0;Run.since=0;
     for(const e of L.foes)resetFoe(e);for(const m of L.plats)m.reset?.();trail.length=0;STORY[Run.i]?.respawn?.(1);Four.home();cam.base=P.y;saveMark(1);ev('take',Run.takes)});
 }
 /* the clapperboard: closes over the screen, does the work, opens again */
 let clapper=null;
-function slate(work,quick){clapper={t:0,work,quick,n:Run.takes}}
+function slate(work,quick){clapper={t:0,work,quick}}
 function stepClapper(dt){
   const c=clapper;c.t+=dt;const shut=c.quick?.3:.5,open=c.quick?.62:1.25;
   if(!c.done&&c.t>=shut){c.done=1;if(!c.quick)Snd.fx.slate();c.work();camera(9)}
@@ -104,12 +109,12 @@ function stepPlayer(dt){
   for(const w of L.winds)if(P.x>w.x&&P.x<w.x+w.w&&P.y-40>w.y&&P.y-40<w.y+w.h){if(w.vx)wx=w.vx;if(w.vy)wy=w.vy}
   P.drift-=dt;if(P.ouch<.35&&!(P.drift>0))P.vx+=(d*top+(P.glide?wx:P.ground?wx*.12:wx*.4)-P.vx)*Math.min(1,dt*(P.ground?(P.slick?(d?3.2:1.5):14):9));
   if(jbuf>0&&(P.ground||P.coy>0||P.swim)){
-    jbuf=0;save.stats.jumps++;Snd.fx.jump();puff(P.x,P.y,'#ffffff',4,90);jump(P.swim?760:JUMP);P.swim=0;
+    jbuf=0;if(!SIM)save.stats.jumps++;Snd.fx.jump();puff(P.x,P.y,'#ffffff',4,90);jump(P.swim?760:JUMP);P.swim=0;
     if(L.flips){L.side^=1;Run.flips++;Snd.fx.flip()}L.yes=1;ev('jump');
   }
   if(!held&&P.vy<-300&&!P.boost)P.vy+=4200*dt;
   if(P.fly>0&&held&&!P.boost){P.vy+=((P.y<cam.y+2.4*T?0:-300)-P.vy)*Math.min(1,dt*7)-G*dt;P.ground=0}
-  P.glide=held&&P.vy>-60&&!P.ground&&!P.swim&&P.y<ROWS*T+20;
+  P.glide=held&&P.vy>(wy!=null?wy-30:-60)&&!P.ground&&!P.swim&&P.y<ROWS*T+20;
   if(P.glide&&wy!=null){P.vy+=(wy-P.vy)*Math.min(1,dt*5)-900*dt}
   if(P.swim){P.vy+=((L.water+34-P.y)*9-P.vy*3.2)*dt*3.2}
   else P.vy=Math.min(P.vy+(P.glide?900:G)*dt,P.glide?115:900);
@@ -151,10 +156,10 @@ function water(dt,vy){
     P.swim=0;P.inv=0;const c={x:P.x,t:0,who:1};L.carol=c;splash(P.x);jump(1120);P.boost=1;P.vx=0;P.ouch=.5;P.inv=1.2;P.vx=cl((P.sx-P.x)*.9,-420,420);
     if(!save.set.perennial)P.pet--;Snd.fx.hurt();jolt(.2);snapSoon('hit','carol');if(P.pet<=0)cut('carol');ev('carol')}}
 }
-const splash=x=>{Snd.fx.splash();for(let i=0;i<16;i++)bits.push({x:x+R(-18,18),y:L.water,vx:R(-150,150),vy:R(-420,-120),l:R(.4,.8),c:L.mirror?'#cfdcff':'#d8f0ee',r:R(4,9),a:0,k:2,g:1100});L.rings?.push({x,t:0})};
+const splash=x=>{if(SIM)return;Snd.fx.splash();for(let i=0;i<16;i++)bits.push({x:x+R(-18,18),y:L.water,vx:R(-150,150),vy:R(-420,-120),l:R(.4,.8),c:L.mirror?'#cfdcff':'#d8f0ee',r:R(4,9),a:0,k:2,g:1100});L.rings?.push({x,t:0})};
 /* knock on a block with his head */
 function bonk(tx,ty){
-  if(cell(tx,ty)!=3)return;const y=ROWS-1-ty;L.col[tx][y]=2;(L.used[tx]??={})[y]=1;
+  if(SIM||cell(tx,ty)!=3)return;const y=ROWS-1-ty;L.col[tx][y]=2;(L.used[tx]??={})[y]=1;
   const X=(tx+.5)*T,Y=ty*T;gain(5,X,Y);say(X,Y-10,'+5',PINK);puff(X,Y,RED,9,300,1);Snd.fx.comb();jolt(.1);
 }
 function move(dt){
@@ -330,5 +335,5 @@ function camera(dt){
   if(P.ground||P.hook||P.swim||P.fly>0)cam.base+=(P.y-cam.base)*Math.min(1,dt*(P.hook||P.fly>0?6:4));
   const see=v.h+v.top;/* how far below the base line we can see */
   if(P.y<cam.base-3.2*T-P.n*.4)cam.base+=(P.y+3.2*T+P.n*.4-cam.base)*Math.min(1,dt*7);if(P.y>cam.base+.9*T)cam.base+=(P.y-.9*T-cam.base)*Math.min(1,dt*12);
-  const want=Math.min(L.camMax??0,cam.base-(L.camAt??9.4)*T);cam.y+=((L.cam?.y??want)-cam.y)*Math.min(1,dt*8);
+  const want=Math.max(L.camMin??-1e9,Math.min(L.camMax??0,cam.base-(L.camAt??9.4)*T));cam.y+=((L.cam?.y??want)-cam.y)*Math.min(1,dt*8);
 }

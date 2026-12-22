@@ -50,7 +50,7 @@ function drawScene(v){
   for(const h of L.hooks)if(seen(h.x))drawHook(q,h,i);
   for(const b of L.ladies)if(seen(b.x))ladybug(q,b);for(const b of L.flies)if(seen(b.x))butterfly(q,b);
   for(const h of L.hearts)if(!h.got&&seen(h.x)){const b=calm?0:Math.sin(t*3.5+h.x*.02);heart(q,h.x,h.y+b*4,.95+b*.05,RED)}
-  L.golds.forEach((h,k)=>{if(h.got||!seen(h.x))return;const b=Math.sin(t*3+k),had=save.lv[i]?.gold[k];stamp(q,glow('#ffd84a',62),h.x,h.y);q.globalAlpha=had?.45:1;heart(q,h.x,h.y+b*4,1.5,GOLD);q.globalAlpha=1});
+  L.golds.forEach((h,k)=>{if(h.got||!seen(h.x))return;const see=h.ghost?cl(1.5-Math.hypot(h.x-P.x,h.y-P.y+90)/110,0,.7):1;if(see<=0)return;q.globalAlpha=see;goldHeart(q,h,k,i)});
   if(L.reel&&!L.reel.got&&seen(L.reel.x))drawReel(q,L.reel.x,L.reel.y+Math.sin(t*2)*4,1,save.lv[i]?.reel);
   for(const f of L.foes)if(!f.dead&&seen(f.x,40))f.kind=='pike'?drawPike(q,f):f.kind=='bag'?(f.skin?rock(q,f):sandbag(q,f)):foeDraw(q,f.bossy?{...f}:f);
   for(const n of L.npcs)if(seen(n.x,140))drawNpc(q,n);
@@ -65,7 +65,7 @@ function drawScene(v){
   STORYART[i]?.air?.(q,v);
   q.save();q.translate(sx,sy);
   for(const h of L.hints)if(seen(h.x,60)&&Math.abs(h.x-P.x)<620)drawHint(q,h);
-  for(const n of[...L.npcs,...L.props])if(n.say&&seen(n.x,300))bubble(q,n.x,n.y-(n.tall?n.tall+130:n.top||78),n.say,t-n.sayT,n.k=='maybe'?1.1:1);
+  for(const n of[...L.npcs,...L.props])if(n.say&&seen(n.x,300))bubble(q,n.x,n.y-(n.tall?n.tall+130:n.top||{franklin:136,josephine:96,maybe:66,temp:66}[n.k]||78),n.say,t-n.sayT,n.k=='maybe'?1.1:1);
   STORYART[i]?.words?.(q,v);
   for(const p of pops){q.globalAlpha=Math.min(1,p.l*3);lettering(q,p.s,cl(p.x,cam.x+90,cam.x+v.w-90),p.y,27,p.c)}q.globalAlpha=1;
   q.restore();
@@ -104,6 +104,7 @@ function drawTiles(q,v,i){
   for(const[x,X,Y]of drips)q.drawImage(drip(i,x%5),X,Y-1,T,64);
   for(const[x,X,Y]of tops)q.drawImage(L.edge&&x<L.edge?cardTurf(x%3):turf(L.dark&&Y<(ROWS-L.dark+1)*T?0:i,x%5),X-6,Y-22,T+12,56);
 }
+const goldHeart=(q,h,k,i)=>{const a=q.globalAlpha;stamp(q,glow('#ffd84a',62),h.x,h.y);q.globalAlpha=a*(save.lv[i]?.gold[k]?.45:1);heart(q,h.x,h.y+Math.sin(t*3+k)*4,1.5,GOLD);q.globalAlpha=1};
 const ghostTile=(q,X,Y)=>{q.fillStyle='#dfe8ff';rrect(q,X-.5,Y,T+1,14,3);q.fill();q.fillStyle='#8fa8ff80';q.fillRect(X,Y+10,T,4)};
 /* a few blades in front of his feet */
 function drawTufts(q,v,i){const a=Math.max(1,Math.floor(cam.x/T)-1),b=Math.min(L.x-2,Math.ceil((cam.x+v.w)/T)+1);
@@ -218,7 +219,7 @@ function drawHint(q,h){const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.sav
 /* ---------- the Director, in the background, where he thinks nobody can see ---------- */
 let spotAt=null;
 function drawSpot(q,v,S){
-  spotAt=null;if(S.mirror)return;const x=v.w*.62+(S.at*T-v.w*.44)*S.p-cam.x*S.p,y=S.y();if(x<-90||x>v.w+90)return;
+  spotAt=null;if(S.mirror)return;const x=S.world?S.at*T-cam.x:v.w*.62+(S.at*T-v.w*.44)*S.p-cam.x*S.p,y=S.y();if(x<-90||x>v.w+90)return;
   const f=L.found,k=f!=null?t-f:-1,o={lx:cl((P.x-cam.x-x)/200,-1,1),shut:(t+3)%4.1<.12};
   if(k>=0){o.wave=k<2.6;o.wow=k<.5;o.talk=k<4&&!hush();o.happy=1;if(S.behind)o.behind=0}
   q.save();q.translate(x,y);S.draw(q,o);q.restore();if(S.ink&&!(L.dawn>.5)){/* on the unfinished page, he shows through the paper */L.spotInk=[x,y,o]}
@@ -251,12 +252,13 @@ const lamp=()=>spr('lamp',64,64,q=>{q.fillStyle=rad(q,32,32,32,'#ffffff','#fffff
 function drawDark(q,v){
   const top=(ROWS-L.dark)*T-cam.y,D=4;if(top>v.top+v.h)return;
   const c=canvasOf('dark',v.w/D,v.h/D),r=c.getContext('2d'),l=lamp();r.setTransform(1,0,0,1,0,0);r.globalCompositeOperation='source-over';r.clearRect(0,0,c.width,c.height);r.setTransform(1/D,0,0,1/D,0,-v.top/D);
-  r.fillStyle=lin(r,top-10,top+300,'#0a060e00','#0a060eb8','#0a060ef0');r.fillRect(0,Math.max(v.top,top-10),v.w,v.h+20);
+  r.fillStyle=lin(r,top-10,top+300,'#0a060e00','#0a060ea0','#0a060eda');r.fillRect(0,Math.max(v.top,top-10),v.w,v.h+20);
   r.globalCompositeOperation='destination-out';const lit=(x,y,s,a=1)=>{x-=cam.x;y-=cam.y;if(x<-s||x>v.w+s||y<v.top-s||y>v.top+v.h+s)return;r.globalAlpha=a;r.drawImage(l,x-s,y-s,s*2,s*2)};
   const fl=calm?1:1+Math.sin(t*7)*.012+Math.sin(t*3.1)*.02;lit(P.x,P.y-60-P.n*.5,235*fl);
   for(const f of L.decor)if(f.b>.05&&FL[f.k].lamp)lit(f.x,f.y-14,150*f.b,.85);
   for(const s of L.springs)lit(s.x,s.y-30,170,.8);for(const h of L.hooks)lit(h.x,h.y,130,.7);for(const h of L.golds)if(!h.got)lit(h.x,h.y,110,.6);if(L.reel&&!L.reel.got)lit(L.reel.x,L.reel.y,100,.6);for(const f of L.flags)lit(f.x,f.y-90,f.on?190:70,f.on?.85:.4);for(const h of L.hearts)if(!h.got)lit(h.x,h.y,34,.55);
   const m=npc('maybe');if(m)lit(m.x,m.y-20,m.follow?130:170,.85);if(Four.b)lit(Four.b.x,Four.b.y,80,.5);for(const p of L.plats)if(p.who=='worm')lit(p.x+p.w*.4,p.y+10,190,.75);for(const p of L.props)if(p.k=='nursery')for(let i=-3;i<4;i++)lit(p.x+i*60,p.y-60,120,.4);
+  if(spotAt)lit(spotAt.x/Z+cam.x,spotAt.y/Z+v.top+cam.y,150,.8);                   // somebody has left a lamp on
   /* daylight down the two shafts */
   for(const[a,b]of L.shafts??=[[12*T,18*T],[L.w-39*T,L.w-30*T]]){const x=a-cam.x,w=b-a;if(x>v.w||x+w<0)continue;r.globalAlpha=.8;r.fillStyle=lin(r,top,top+16*T,'#ffffff','#ffffffb0','#ffffff30');poly(r,x,top-20,x+w,top-20,x+w+60,v.top+v.h+20,x-60,v.top+v.h+20);r.fill()}
   r.globalAlpha=1;q.drawImage(c,0,v.top,v.w,v.h);
@@ -268,7 +270,7 @@ function drawPaper(q,v){
   const D=3,al=.95*(1-smooth(L.dawn||0));if(al<.02)return;const c=canvasOf('paper',v.w/D,v.h/D),r=c.getContext('2d');r.setTransform(1,0,0,1,0,0);r.globalCompositeOperation='source-over';r.globalAlpha=1;r.clearRect(0,0,c.width,c.height);r.fillStyle='#fbfaf4';r.fillRect(0,0,c.width,c.height);
   r.globalCompositeOperation='destination-out';r.drawImage(L.mask,cam.x/12,(cam.y+v.top-L.maskY*T)/12,v.w/12,v.h/12,0,0,c.width,c.height);
   q.globalAlpha=al;q.drawImage(c,0,v.top,v.w,v.h);q.globalAlpha=(1-smooth(L.dawn||0))*.42;pan(q,cache.get('bg5ink'),.3,190);
-  if(L.spotInk){const[x,y,o]=L.spotInk;q.globalAlpha=(1-smooth(L.dawn||0))*.95;q.save();q.translate(x,y);PLACE[5].spot.draw(q,o);q.restore();L.spotInk=null}
+  if(L.spotInk){const[x,y,o]=L.spotInk;q.globalAlpha=(1-smooth(L.dawn||0))*.95;if(![0,-30].some(d=>solid(Math.floor((x+cam.x)/T),Math.floor((y+d+cam.y)/T)))){q.save();q.translate(x,y);PLACE[5].spot.draw(q,o);q.restore()}L.spotInk=null}
   q.globalAlpha=1;
 }
 
@@ -295,7 +297,7 @@ const PROP={
    if(i==5&&spare.mon){const m=spare.mon;q.drawImage(m,0,m.height*.15,m.width,m.width*42/58,-29,-25,58,42)}
    else{line(q,'#4a5058',1.6,-29,12,29,12);if(i==0){q.beginPath();q.ellipse(0,6,4,6,0,0,TAU);q.stroke()}else if(i==1){q.save();q.translate(0,10);q.scale(.2,.2);guy(q,{x:0,y:0,vx:0,vy:0,face:1,sq:0,step:0,n:0,pet:5,spin:0,ground:1,ouch:0,happy:0,fly:0,out:'#4a5058',fit:'paper'});q.restore()}else if(i==2){q.save();q.translate(-6,12);q.scale(.34,.34);frog(q,{x:0,y:0});q.restore()}else if(i==3){q.save();q.translate(0,-2);q.scale(.12,.12);q.drawImage(haroldSpr(1),-170,-170);q.restore()}else{q.save();q.translate(2,12);q.scale(.5,.5);maybe(q,{x:0,y:0,noglow:1});q.restore()}}
    q.restore();q.fillStyle='#4a5058';q.font='800 7px '+TYPE;q.textAlign='center';q.fillText(['A SEED','HIM','FROGS','HAROLD','MAYBE','YOU, NOW'][i],0,26);q.fillStyle='#e2475a';el(q,0,-27,2.6,2.6);q.restore()}q.restore()},
- frame(q,p){const s=shotList(),a=s.length?s[p.n%s.length]:null,im=a&&p.n<Math.max(s.length,1)?photo(a.u):null;q.save();q.translate(p.x,p.y);line(q,'#3a3c5c',9,-70,0,-70,-190);line(q,'#3a3c5c',9,70,0,70,-190);line(q,'#3a3c5c',8,-84,-188,84,-188);line(q,'#cfdcff80',2,-50,-188,-50,-168);line(q,'#cfdcff80',2,50,-188,50,-168);q.rotate(calm?0:Math.sin(t*.7+p.x)*.012);
+ frame(q,p){p={...p,y:p.y-22};const s=shotList(),a=s.length?s[p.n%s.length]:null,im=a&&p.n<Math.max(s.length,1)?photo(a.u):null;q.save();q.translate(p.x,p.y);line(q,'#3a3c5c',9,-70,24,-70,-190);line(q,'#3a3c5c',9,70,24,70,-190);line(q,'#3a3c5c',8,-84,-188,84,-188);line(q,'#cfdcff80',2,-50,-188,-50,-168);line(q,'#cfdcff80',2,50,-188,50,-168);q.rotate(calm?0:Math.sin(t*.7+p.x)*.012);
   q.fillStyle=lin(q,-170,-70,'#ffe9a0','#c9932f','#8a5f1a');rrect(q,-76,-170,152,112,6);q.fill();q.fillStyle='#1b2146';q.fillRect(-64,-158,128,88);if(im?.complete&&im.naturalWidth)q.drawImage(im,-64,-158,128,88);else{q.fillStyle='#8fa3d8';q.font='800 11px '+TYPE;q.textAlign='center';q.fillText('NO FALL',0,-118);q.fillText('TO SHOW',0,-104)}
   q.fillStyle='#ffe9b8';rrect(q,-62,-52,124,25,3);q.fill();q.fillStyle='#3a2a10';q.font='800 9.5px '+TYPE;q.textAlign='center';q.fillText(a&&im?SCENES[a.i].slug.split('. ')[1]+', TAKE '+a.n:'RESERVED',0,-41);q.fillText(a&&im?plaque(a):'FOR YOU',0,-31);q.restore()}
 };
@@ -338,6 +340,7 @@ const STORYART=[
  /* only true in the water: the missing steps, the one who does what you did, and somebody in a chair */
  inMirror(q,v){
   const a=Math.max(0,Math.floor(cam.x/T)-1),b=Math.ceil((cam.x+v.w)/T)+1;for(let x=a;x<=b;x++){const c=L.col[x];if(c)for(let y=0;y<c.length;y++)if(c[y]==6)ghostTile(q,x*T,(ROWS-1-y)*T)}
+  L.golds.forEach((h,k)=>{if(h.ghost&&!h.got)goldHeart(q,h,k,6)});
   const S=PLACE[6].spot,X=S.at*T,k=L.found!=null?t-L.found:-1;if(Math.abs(X-cam.x-v.w/2)<v.w){let Y=(ROWS-7)*T;const c=L.col[Math.floor(X/T)];if(c?.length)Y=(ROWS-c.length)*T;q.save();q.translate(X,Y);S.draw(q,{wave:k>=0&&k<3,happy:k>=0,lx:cl((P.x-X)/200,-1,1)});q.restore();
    const wy=L.water-cam.y,sy=wy+(L.water-(Y-46)),up=L.flip>.5;spotAt={x:(X-cam.x)*Z,y:up?innerHeight-(sy-v.top)*Z:(sy-v.top)*Z,r:Math.max(48,64*Z)}}
   const e=L.away||L.echo[Math.max(0,L.echo.length-(L.pals||L.hold?2:22))];if(e&&!P.fell)guy(q,{...P,...e,out:'#fff',fit:save.fit,wave:e.wave,inv:0});if(Four.b)bee(q,Four.b)},
@@ -433,7 +436,7 @@ function drawTitle(q,v){
   put('franklin',-.62,(x,y)=>frog(q,{x,y,tie:1,s:.95}));put('josephine',-.5,(x,y)=>frog(q,{x,y,pearls:1,s:.9,d:-1,c:['#dfe58a','#9fb044','#5f7422']}));put('temp',.5,(x,y)=>temp(q,{x,y,tree:save.done}));put('maybe',.62,(x,y)=>{line(q,'#5fae4a',5,x,y,x,y-50);q.drawImage(bloomSpr('dandelion'),x-50,y-104,100,100)});
   put('gary',-.36,(x,y)=>snail(q,{x:x+Math.sin(t*.05)*30,y,gary:1,d:1}));if(save.trueEnd){q.save();q.translate(cx+w*.36,gy+2);q.scale(1.25,1.25);director(q,{bloom:1,happy:1,lx:-1});q.restore()}
   if(mode!='credits'){
-    const s=Math.min(v.h/1180,v.w/720)*(v.h>v.w?1:1.02),X=cx,Y=v.top+v.h*(v.h>v.w?.4:.39),b=calm?0:Math.sin(t*1.8)*8;
+    const s=Math.min(v.h/1240,v.w/720),X=cx,Y=v.top+v.h*(v.h>v.w?.39:.345),b=calm?0:Math.sin(t*1.8)*8;
     q.save();q.translate(X,Y);q.scale(s,s);q.translate(-372,-505);
     q.beginPath();q.moveTo(298,570+b);q.lineTo(290,628+b);q.bezierCurveTo(335,700,362,765,362,830);q.bezierCurveTo(362,900,318,950,262,995);q.lineTo(150,1500);q.lineTo(700,1500);q.lineTo(575,995);q.lineTo(457,882);q.lineTo(510,768);q.lineTo(395,763);q.lineTo(395,622+b);q.lineTo(450,570+b);q.closePath();q.lineJoin='miter';q.strokeStyle='#fff';q.lineWidth=26;q.stroke();q.fillStyle=SAGE;q.fill();
     q.translate(0,b);const px=(pointer.x*v.w-X)/v.w*2.4,py=(v.top+pointer.y*v.h-Y)/v.h*2.4,look=t-pointer.at<6;faceLook.x+=((look?cl(px,-1,1):Math.sin(t*.5)*.4)-faceLook.x)*.12;faceLook.y+=((look?cl(py,-1,1):0)-faceLook.y)*.12;

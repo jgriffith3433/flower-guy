@@ -177,7 +177,7 @@ const Snd=(()=>{
     s.connect(g);g.connect(sfx);if(o.r){const e=ac.createGain();e.gain.value=o.r;g.connect(e);e.connect(rev)}s.start(n);s.stop(n+o.d+.03);
   }
   const wet=(v=.35)=>{const g=ac.createGain();g.gain.value=1;g.connect(sfx);const e=ac.createGain();e.gain.value=v;g.connect(e);e.connect(rev);setTimeout(()=>g.disconnect(),5000);return g};
-  const every=(k,s)=>{const n=now();if(n-(lastAt[k]||-9)<s)return false;lastAt[k]=n;return true};
+  const every=(k,s)=>{if(!on())return false;const n=now();if(n-(lastAt[k]||-9)<s)return false;lastAt[k]=n;return true};
   const drum=(n,v,rate=1,at=0)=>{if(on())hit(n,now()+at,v,sfx,rate)};
   const F={
     jump(){syn({f:270,f2:540,d:.13,v:.09});drum('shk',.08,.6)},

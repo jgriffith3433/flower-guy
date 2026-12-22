@@ -100,7 +100,7 @@ b=>{
  b.gap(3);b.g(10,7);b.h(1,7,4);b.hook(7,12.2);b.k(7,16.4);b.sn(3);
  b.gap(3);b.path(4,[-1,8.6],[2.4,5]);
  b.g(14,3);b.sn(4);b.sn(9);b.q(6,7);b.q(7,7);b.c(12);
- b.gap(38);b.say(-1.8,'dragon');b.ride('duchess',.5,3.4,3,172,[0,0],[9,3.2],[18,.4],[27,3.8],[34,.2]);b.sp(8.6,12,4.6);b.sp(18,10.4,5);b.f(26,8.6,.8);b.path(24,[2,6],[9,9.8],[18,6],[27,10.2],[33,6]);
+ b.gap(38);b.say(-1.8,'dragon');b.ride('duchess',.5,3.4,3,172,[0,0],[9,3.2],[18,.4],[27,3.8],[34,.2]);b.sp(8.6,12,4.6);b.sp(18,10.4,5);b.f(26,8.6,.8);b.path(24,[2,6],[9,9.8],[18,6],[27,10.2],[33,6]);b.k(13.4,11.6);
  b.g(12,3);b.c(1);b.on(4,()=>STORY[1].lens());b.h(3,3,6);
  b.gap(19);b.say(-1.4,'pike');b.pad(1);b.pike(4.4,0);b.pad(5.8);b.pike(9.2,1.4);b.pad(10.6);b.pike(13.8,.5);b.pad(15.2);b.h(4,5.4,2);b.h(8.8,5.4,2);b.h(13.4,5.4,2);b.reel(9.4,9.2);
  b.g(6,3);b.lady(2);b.sn(4);
@@ -134,11 +134,12 @@ b=>{
 /* ================= 4. UNDER THE MEADOW: find your way by what glows ================= */
 (b,L)=>{
  const TOP=24,tun=(n,fl,room)=>{b.g(n,fl);b.roof(0,fl+room,n,TOP-fl-room)},pit=(n,y)=>{b.gap(n);b.roof(0,y,n,TOP-y)};
- L.dark=TOP;L.flora=(x,y)=>y>=TOP?KINDS[0]:null;L.thin=x=>.52;
+ L.dark=TOP;L.flora=(x,y)=>y>=TOP?KINDS[0]:null;L.thin=x=>.52;L.bare=(x,y)=>y>=TOP&&x>30&&x<L.x-32;
  b.at(3,TOP);
  b.g(12,TOP);b.h(5,TOP,4);b.prop('board',7,{s:['PLEASE','JUMP IN']});
  b.g(6,11);b.col(2.6,13,8);
- tun(13,11,7);b.say(-1,'fall');b.say(5,'dark');b.e(10);b.h(3,11,5);
+ tun(13,11,7);b.b(12,TOP,1,7);b.prop('board',9,{s:['SURFACE','CLOSED'],y:TOP});b.say(1,'over',{lo:b.Y(20)});b.say(10.4,'over2',{lo:b.Y(20)});
+ b.say(-1,'fall',{hi:b.Y(20)});b.say(5,'dark',{hi:b.Y(20)});b.e(10);b.h(3,11,5);
  tun(6,9,8);b.h(1,11.4,4,.7);
  tun(16,9,8);b.npc('maybe',9,{id:'maybe'});b.on(5.4,()=>STORY[3].meet());b.say(-3,'bulbs');
  pit(6,17);b.p(2,9,2);b.h(2,11,2);
@@ -193,21 +194,21 @@ b=>{
 },
 /* ================= 7. THE MIRROR: trust the reflection ================= */
 (b,L)=>{
- b.L.water=b.Y(5.7);L.mirror=1;L.camAt=7.2;L.camMax=0;b.at(4,7);
+ b.L.water=b.Y(5.7);L.mirror=1;L.camAt=5.4;L.camMin=-58;b.at(4,7);     // the camera stays low, so the reflection is always in view
  b.g(20,7);b.say(10,'steps');b.h(8,7,5);
  b.gap(11);b.ghost(1,7,2);b.ghost(5,8,2);b.ghost(8,7,2);b.h(1,8,2);b.h(5,9,2);b.h(8,8,2);
  b.g(16,7);b.c(1);b.prop('frame',5,{n:0});b.prop('frame',11,{n:1});b.on(2,()=>STORY[6].frames());b.h(4,7,8);
- b.gap(17);b.ghost(1,8,2);b.ghost(4,10,2);b.ghost(8,11,2);b.ghost(11,9,2);b.ghost(14,8,2);b.f(7,14.4,1.2);b.h(1,9.4,2);b.h(4,11.4,2);b.h(8,12.4,2);b.h(11,10.4,2);b.k(8.5,17.6);
+ b.gap(17);b.ghost(1,8,2);b.ghost(4,9,2);b.ghost(7,10,2);b.ghost(11,9,1);b.ghost(14,8,2);b.f(9.4,13.6,1.2);b.h(4,10,2);b.h(14,9,2);b.k(7.5,16.4);
  b.g(14,7);b.prop('frame',4,{n:2});b.prop('frame',10,{n:3});b.e(8);b.lady(12);
  b.g(6,9);b.c(3);
- b.gap(10);b.hook(4,14.4);b.ghost(6.4|0,14,3);b.h(6.4,15,2);b.f(3,17,1,{dive:1});
- b.g(13,12);b.on(3,()=>STORY[6].stopHere());b.prop('frame',6,{n:4});b.h(8,12,4);
- b.gap(27);b.ghost(1,12,2);b.ghost(4,13.0,1);b.ghost(6,14,2);b.ghost(9,12,2);b.ghost(12,10,2);b.ghost(15,11,1);b.ghost(17,13,2);b.ghost(20,11,2);b.ghost(23,9,3);b.L.lead=[L.s,L.s+27];b.h(6,15.4,2);b.h(12,11.4,2);b.h(17,14.4,2);b.h(23,10.4,3);b.reel(18,18.4);b.f(13.4,14.4,1.2);
+ b.gap(10);b.hook(3.6,13.7);b.ghost(6,10,3);b.h(6.5,11,2);b.f(2.6,16,1,{dive:1});
+ b.g(13,9);b.on(3,()=>STORY[6].stopHere());b.prop('frame',6,{n:4});b.h(8,9,4);
+ b.gap(27);b.ghost(1,9,2);b.ghost(4,10,2);b.ghost(8,9,1);b.ghost(10,8,2);b.ghost(14,9,1);b.ghost(16,10,2);b.ghost(20,9,2);b.ghost(23,8,3);b.L.lead=[L.s,L.s+27];b.h(4,11,2);b.h(16,11,2);b.h(23,9.4,3);b.reel(16.5,16.8);b.f(12.4,13.4,1.2);
  b.g(12,7);b.c(1);b.prop('frame',5,{n:5});b.say(6.4,'ring');
  b.gap(6);b.L.ring=[b.X(1.6),b.X(4.6),L.x];
  b.g(12,7);b.h(3,7,5);b.e(8);b.gap(4);b.h(0,9,4,1);b.g(9,8);b.t(5);b.gap(5);b.m(.6,8,2);b.h(0,10.4,5,1);b.g(9,8);b.k(4.5,14.4);
  b.gap(6);b.L.ring2=[b.X(1.6),b.X(4.6),L.x];
- b.g(12,7);b.c(2);b.say(4,'s1');b.g(9,8);b.say(3,'s2');b.h(1,8,6);b.gap(3);b.g(12,7);b.say(3,'s3');b.e(9);b.gap(4);b.ghost(1,8,2);b.g(12,7);b.say(4,'s4');b.h(3,7,6);
+ b.g(12,7);b.c(2);b.say(4,'s1');b.g(9,8);b.say(3,'s2');b.h(1,8,6);b.gap(3);b.g(12,7);b.say(3,'s3');b.e(9);b.gap(8);b.ghost(1,8,2);b.ghost(5,9,2);b.k(3.5,12.4);b.L.golds[2].ghost=1;b.h(1,9,2);b.h(5,10,2);b.g(12,7);b.say(4,'s4');b.h(3,7,6);
  b.gap(3);b.g(52,7);b.c(2);L.mark=b.X(26);b.on(17,()=>STORY[6].finale());
 }
 ];

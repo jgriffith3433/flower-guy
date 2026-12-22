@@ -43,7 +43,7 @@ function snail(q,f){
   const sk=f.sketch,skin=sk?'#fbfaf4':lin(q,-16,0,G?'#d9cfae':'#e6c89a',G?'#9a8f6a':'#a98052'),ink='#4a5058';
   if(!f.shell){
     q.fillStyle=skin;q.beginPath();q.moveTo(-28,0);q.quadraticCurveTo(-20,-9,0,-9);q.quadraticCurveTo(13,-9,15,-21);q.quadraticCurveTo(22,-30,29,-21);q.quadraticCurveTo(31,-4,20,0);q.closePath();q.fill();if(sk){q.strokeStyle=ink;q.lineWidth=2;q.stroke()}
-    for(const x of[20,27]){const w=Math.sin(t*3+x)*(G?.5:1);line(q,sk?ink:G?'#b8ad88':'#c9a372',sk?1.8:2.6,x,-22,x+3,-34+w);q.fillStyle='#2b1c12';el(q,x+3,-35+w,2.7,2.7)}
+    for(const x of[20,27]){const w=Math.sin(t*3+x)*(G?.5:1);line(q,sk?ink:G?'#cfc49c':'#c9a372',sk?1.8:3.4,x,-22,x+3,-34+w);q.fillStyle='#2b1c12';el(q,x+3,-35+w,2.7,2.7)}
     if(G){line(q,sk?ink:'#5c4a2a',1.6,24,-14,28,-14);if(!sk){q.fillStyle='#e2475a';rrect(q,12.5,-14,12,5,2.5);q.fill();q.beginPath();q.moveTo(14,-11);q.lineTo(8,-3+Math.sin(t*2)*1);q.lineTo(14,-1);q.lineTo(17,-10);q.fill()}}
     else{line(q,'#5c3d22',1.7,24,-13,26,-16,29,-14);line(q,'#5c3d22',1.8,20,-25,27,-22)}
   }

@@ -236,7 +236,7 @@ const STORY=[
    Object.assign(L.away,{path:p,i:0,u:0,d:1.1,vx:0});film(0);Dir.line('follow')})},
  /* jumped into the ring */
  portal(){
-  const r=[L.ring,L.ring2].find(r=>P.x>r[0]-30&&P.x<r[1]+30);if(!r)return false;const down=r==L.ring;St.under=down?1:0;L.flipTo=down?1:0;L.away=null;L.echo=[];
+  const r=[L.ring,L.ring2].find(r=>P.x>r[0]-30&&P.x<r[1]+30);if(!r)return false;if(SIM){P.x=(r[2]+2)*T;P.y=groundUnder(P.x,-20*T);P.vy=0;P.ground=1;return true}const down=r==L.ring;St.under=down?1:0;L.flipTo=down?1:0;L.away=null;L.echo=[];
   P.x=(r[0]+r[1])/2;P.y=L.water+18;P.vy=-1080;P.boost=1;P.vx=235;P.drift=.95;P.ouch=0;P.swim=0;P.n=0;P.sx=(r[2]+1.5)*T;P.sy=groundUnder(P.sx,-20*T)??P.sy;flash=.7;Snd.fx.power();Snd.grow(down?.5:.9);act(function*(){yield .8;Dir.line(down?'under':'over',{must:1})});return true},
 
  /* ---------- let go ---------- */

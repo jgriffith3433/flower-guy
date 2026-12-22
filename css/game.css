@@ -13,6 +13,7 @@ h1,h2,h3,.big{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;
 
 /* ---------- on screen while playing ---------- */
 #hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:calc(10px + var(--t)) calc(12px + var(--r)) 0 calc(14px + var(--l));pointer-events:none;font-size:23px;text-shadow:0 2px 0 #1e1f2199}
+body.paper #hud{color:var(--ink);text-shadow:0 0 5px #fff}
 #hud canvas{height:36px;width:auto;flex:none}
 #hud span{display:flex;align-items:center;gap:5px;white-space:nowrap;font-family:"Lilita One","Arial Black",sans-serif;font-weight:400}
 #hud svg{display:block;flex:none}
