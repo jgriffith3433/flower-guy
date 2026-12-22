@@ -38,6 +38,7 @@ body.paper #hud{color:var(--ink);text-shadow:0 0 5px #fff}
 body.under #capT{transform:scaleY(-1)}
 /* keep the subtitles away from buttons */
 body[data-pop=title] #cap{top:calc(14px + var(--t))!important;bottom:auto!important}
+body[data-pop=card] #toast{z-index:3}
 body[data-pop=card] #cap,body[data-pop=credits] #cap{top:auto!important;bottom:calc(10px + var(--b))!important}
 
 /* ---------- thumbs ---------- */

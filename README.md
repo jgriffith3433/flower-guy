@@ -6,13 +6,17 @@
 
 [![Flower Guy. A flower with legs, a bee, a snail and a cactus with a megaphone, in front of seven different scenes.](images/preview.png)](https://jgriffith3433.github.io/flower-guy/)
 
-![A few seconds from each of the seven scenes.](images/gameplay.gif)
+![A few seconds of the game: the audition, the new moves, a page of the sketchbook, a boss made of weeds, and a leap off the end of a page.](images/gameplay.gif)
 
 You are a flower with legs. Somebody called the Director is recording a commentary while you play. He can see everything you do, and he has notes.
 
+- **An audition** that teaches you everything in two minutes, on a dark stage, with nothing that can hurt you.
 - **Seven scenes, and each one plays differently**: a meadow, a pond in the rain, windy cliffs, the dark underground, a film studio, a page that nobody finished drawing, and a lake at midnight.
-- **A small story in every scene**, with friends to meet along the way.
-- **Things to find**: 21 golden hearts, 7 deleted scenes, 24 kinds of flower, new petals to wear, and somebody hiding in the background.
+- **Six new moves**. A friend teaches you one at the end of each scene: a push in mid-air, planting yourself, running until you catch the sunset, a very long float, climbing walls, and a pencil that catches you when you fall.
+- **Gary's Greenhouse**, where hearts grow into eight upgrades that last.
+- **The Director's sketchbook**: eight animated pages that tell you where all of this came from.
+- **Things to go back for**: 7 lost postcards behind the new moves, 21 golden hearts, 7 deleted scenes, 24 kinds of flower, new petals to wear, and somebody hiding in the background.
+- **It's kind**. Fall into the same hole three times and somebody draws a bridge over it.
 - **Music that grows** as you open more flowers.
 - **It saves by itself**, so you can close the page and carry on later.
 
@@ -23,6 +27,7 @@ You are a flower with legs. Somebody called the Director is recording a commenta
 | Walk | Left thumb anywhere on the left, then lean | Arrow keys, or A and D | Left stick |
 | Jump, and hold to float | Tap or hold anywhere on the right | Space | A |
 | Stretch your neck, bite bells | Push the left thumb up, or press Stretch | Up arrow, or W | X or Y |
+| Plant yourself, once you have learned it | In the air, pull the left thumb straight down | In the air, down arrow, or S | In the air, stick down |
 | Pause | Button at the top right | Esc | Start |
 
 In Settings you can swap the thumbs, change how the Director talks, or turn on Perennial mode, where petals never fall off.
@@ -41,6 +46,10 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 | The scenery | `js/scenes.js` |
 | The music | `js/tracks.js` |
 | How he runs and jumps | `js/world.js` |
+| What the moves and the upgrades do | `js/gifts.js` |
+| The audition | `js/audition.js` |
+| The greenhouse | `js/greenhouse.js` |
+| The sketchbook | `js/sketchbook.js` |
 
 ### Testing
 
@@ -48,7 +57,7 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 node test/run.js
 ```
 
-This plays the whole game without a browser in about two seconds. It replays recorded performances of every scene, collects every golden heart and deleted scene, reloads from every save point, and tries the touch controls. If you change a scene so that a recording no longer works, it works out a new one by itself. To check a single scene, add its number, as in `node test/run.js 3`.
+This plays the whole game without a browser in about three seconds. It replays recorded performances of every scene, collects every golden heart, deleted scene and postcard, reads the whole sketchbook, reloads from every save point, falls into every hole, and tries the touch controls. If you change a scene so that a recording no longer works, it works out a new one by itself. To check a single scene, add its number, as in `node test/run.js 3`.
 
 `node test/feel.js` plays every scene like a clumsy person and shows how many petals each one costs, and where. It is the quickest way to see whether a scene is fair.
 
