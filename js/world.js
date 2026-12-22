@@ -27,12 +27,12 @@ function press(k,on){
 
 /* ---------- the grid. ty counts down from the top of the base view and can be negative. ---------- */
 const cell=(tx,ty)=>L.col[tx]?.[ROWS-1-ty]||0;
-const solid=(tx,ty)=>{if(tx<0||tx>=L.x)return 1;const c=cell(tx,ty);return c&&c!=4&&c!=6&&!(c==5&&P?.smashed)};
+const solid=(tx,ty)=>{if(tx<0||tx>=L.x)return 1;const c=cell(tx,ty);return c&&c!=4&&c!=6&&!(c==5&&P?.smashed)&&!(c==8&&P?.hay)};
 const setCell=(tx,y,v)=>{(L.col[tx]??=[])[y]=v};
 const groundUnder=(x,y)=>{for(let ty=Math.floor(y/T);ty<ROWS+1;ty++)if(cell(Math.floor(x/T),ty))return ty*T;return null};
 
 /* ================= starting a scene ================= */
-function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,pet:maxPet(),inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,fit:save.fit}}
+function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,pet:maxPet(),inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,carry:null,fit:save.fit}}
 function loadScene(i,cur){
   dropWorld();Aud.clear();L=build(i);
   Run={i,mark:0,hearts:0,since:0,gold:[0,0,0],reel:0,spot:0,blooms:0,time:0,takes:1,cuts:0,hits:0,bops:0,chain:0,chainT:0,chainMax:0,flips:0,far:0,holes:{},said:{}};
@@ -90,7 +90,7 @@ function fell(){
 /* somebody draws a line under him, just in time, and it throws him back to where he last stood */
 function caught(){
   Run.net--;const y=P.y-6,far=L.leap&&P.x>L.leap[0],x1=far?L.leap[1]:P.sx,y1=far?L.leap[2]:P.sy,rise=Math.max(3*T,y-y1+2.6*T),v=Math.sqrt(2*G*rise),air=v/G+Math.sqrt(2*2.6*T/G);
-  L.nets.push({x:P.x,y,t:0});P.y=y;P.vy=-v;P.ground=0;P.plant=0;P.glide=0;P.boost=1;P.boosted=0;P.vx=(x1-P.x)/air;P.drift=air*.98;P.inv=Math.max(P.inv,air);P.sq=-.4;P.air=.2;P.hx=P.x;if(far){P.sx=x1;P.sy=y1}
+  L.nets.push({x:P.x,y,t:0});P.y=y;P.vy=-v;P.ground=0;P.plant=0;P.glide=0;P.boost=1;P.boosted=0;P.carry={x:x1,t:air};P.drift=air;P.inv=Math.max(P.inv,air);P.sq=-.4;P.air=.2;P.hx=P.x;if(far){P.sx=x1;P.sy=y1}
   Snd.fx.scratch();Snd.fx.spring();puff(P.x,y,'#3b4149',8,200);jolt(.12,.05);ev('caught')
 }
 /* out of petals: the clapperboard comes down and we go again from the last mark */
@@ -118,13 +118,13 @@ function landing(){
 }
 function stepPlayer(dt){
   P.inv-=dt;P.ouch-=dt;P.happy-=dt;P.coy-=dt;P.fly-=dt;P.hookT-=dt;P.wallT-=dt;P.planted-=dt;jbuf-=dt;
-  const d=dirNow(),held=jumpHeld(),down=downHeld();
+  const d=dirNow(),held=jumpHeld(),down=downHeld(),blank=L.leap&&!St.leapt&&P.x>L.leap[0]&&P.x<L.leap[1];      // past the end of the page nobody has drawn any air
   if(Math.abs(d)>.15&&!P.hook&&!(P.drift>0))P.face=sgn(d);
   if(P.hook){hanging(dt,d);return}
   /* golden hour: keep running, and he catches the light */
   if(has('sun')){
     const go=Math.abs(d)>.8&&Math.abs(P.vx)>RUN*.72&&sgn(d)==sgn(P.vx)&&!upHeld()&&!P.slick&&!P.plant;
-    if(!go)P.sunT=Math.max(0,P.sunT-dt*(P.ground?5:2));else if(P.ground)P.sunT=Math.min(1.2,P.sunT+dt);
+    if(!go)P.sunT=Math.max(0,P.sunT-dt*(P.ground?5:2));else P.sunT=Math.min(1.2,P.sunT+dt*(P.ground?1:.5));
     const k=P.sunT>.85?1:0;if(k&&P.sun<.02)ev('sunrun');P.sun+=(k-P.sun)*Math.min(1,dt*(k?3:8));if(P.sun<.01&&!k)P.sun=0;
   }
   /* a wall is something to hold on to */
@@ -137,6 +137,8 @@ function stepPlayer(dt){
   let wx=0,wy=null;
   for(const w of L.winds)if(P.x>w.x&&P.x<w.x+w.w&&P.y-40>w.y&&P.y-40<w.y+w.h){if(w.vx)wx=w.vx;if(w.vy)wy=w.vy}
   P.drift-=dt;if(P.ouch<.35&&!(P.drift>0)&&!P.plant)P.vx+=(d*top+(P.glide?wx:P.ground?wx*.12:wx*.4)-P.vx)*Math.min(1,dt*(P.ground?(P.slick?(d?3.2:1.5):14):9));
+  /* on the way back to solid ground: steer round whatever is in between */
+  if(P.carry){const c=P.carry;c.t-=dt;P.vx=cl((c.x-P.x)/Math.max(c.t,.14),-620,620);if(c.t<-.2||P.ground&&P.air==0&&c.t<.2)P.carry=null}
   if(jbuf>0){
     if(P.ground||P.coy>0||P.swim){
       const big=P.planted>0&&!P.swim;                       // straight out of planting himself: up like a frog
@@ -144,7 +146,7 @@ function stepPlayer(dt){
       if(L.flips){L.side^=1;Run.flips++;Snd.fx.flip()}L.yes=1;ev('jump');
     }else if(P.wallT>0){
       jbuf=0;if(!SIM)save.stats.jumps++;jump(820);P.boost=1;P.vx=-P.wallS*230;P.drift=.12;P.wallT=0;P.wall=0;Snd.fx.jump();puff(P.x+P.wallS*16,P.y-20,'#8fd05a',6,120);ev('jump');ev('climb');
-    }else if(has('boost')&&!P.boosted&&!(P.fly>0)&&!P.plant&&P.air>.05&&!landing()){
+    }else if(has('boost')&&!blank&&!P.boosted&&!(P.fly>0)&&!P.plant&&P.air>.05&&!landing()){
       jbuf=0;P.boosted=1;P.vy=-pushV();P.boost=0;P.glide=0;P.sq=-.25;P.sx=P.sx;Snd.fx.boost();puff(P.x,P.y+8,GOLD,10,170);if(Four.b&&!SIM)Four.b.lift=.42;L.yes=1;ev('boost');
     }
   }
@@ -153,7 +155,7 @@ function stepPlayer(dt){
   P.downWas=down;if(P.plant){P.plant+=dt;P.vx*=Math.pow(.02,dt)}
   if(!held&&P.vy<-300&&!P.boost)P.vy+=4200*dt;
   if(P.fly>0&&held&&!P.boost){P.vy+=((P.y<cam.y+2.4*T?0:-300)-P.vy)*Math.min(1,dt*7)-G*dt;P.ground=0}
-  P.glide=held&&!P.plant&&!P.wall&&P.vy>(wy!=null?wy-30:-60)&&!P.ground&&!P.swim&&P.y<ROWS*T+20;
+  P.glide=held&&!blank&&!P.plant&&!P.wall&&P.vy>(wy!=null?wy-30:-60)&&!P.ground&&!P.swim&&P.y<ROWS*T+20;
   if(P.glide&&wy!=null){P.vy+=(wy-P.vy)*Math.min(1,dt*5)-900*dt}
   if(P.swim){P.vy+=((L.water+34-P.y)*9-P.vy*3.2)*dt*3.2}
   else if(P.plant>.13)P.vy=1400;
@@ -162,7 +164,7 @@ function stepPlayer(dt){
   P.flap=held;P.spin+=dt*(P.plant?34:P.glide?16:P.ground?Math.abs(P.vx)/200:1.5);
   const vy0=P.vy;move(dt);if(P.ground&&P.plant)planted();
   if(P.ground){
-    if(P.air>.9)ev('landed',{air:P.air,dist:Math.abs(P.x-(P.hx??P.x))/T});
+    P.carry=null;if(P.air>.9)ev('landed',{air:P.air,dist:Math.abs(P.x-(P.hx??P.x))/T});
     P.coy=.1;P.step+=Math.abs(P.vx)*dt/22;P.air=0;P.flings=0;P.boosted=0;
     if(P.slick&&Math.abs(P.vx)>120&&Math.random()<dt*14)puff(P.x,P.y,'#ffffff',1,60);
   }else P.air+=dt;
@@ -183,6 +185,11 @@ function planted(){
 function smash(tx,ty){
   const y=ROWS-1-ty;if(L.col[tx]?.[y]!=5)return;L.col[tx][y]=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])smash(tx+a,ty+b);            // the whole floor goes at once
   const X=(tx+.5)*T,Y=(ty+.5)*T;for(let i=0;i<9;i++)bits.push({x:X+R(-18,18),y:Y+R(-14,14),vx:R(-230,230),vy:R(-420,-60),l:R(.5,.9),c:pick(['#b98a58','#8a6238','#6b4a2c']),r:R(8,15),a:R(0,6),k:0,g:1500});Snd.fx.crack();jolt(.12,.02);
+}
+/* hay gives way to somebody who is a sunset */
+function burst(tx,ty){
+  const y=ROWS-1-ty;if(L.col[tx]?.[y]!=8)return;L.col[tx][y]=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])burst(tx+a,ty+b);
+  const X=(tx+.5)*T,Y=(ty+.5)*T;for(let i=0;i<10;i++)bits.push({x:X+R(-20,20),y:Y+R(-18,18),vx:R(-120,320)*P.face,vy:R(-420,-40),l:R(.6,1.1),c:pick(['#f0cf6c','#d9a93f','#ffe9a0']),r:R(5,11),a:R(0,6),k:0,g:760});Snd.fx.comb();Snd.fx.dive();jolt(.14,.03);
 }
 /* the long neck: reaches up, collects, knocks on things, and bites bells */
 function stretch(dt){
@@ -218,7 +225,7 @@ function bonk(tx,ty){
 function move(dt){
   const hw=P.w/2;P.x=Math.max(hw,P.x+P.vx*dt);
   const y1=Math.floor((P.y-P.h+2)/T),y2=Math.floor((P.y-3)/T),s=P.vx>=0?1:-1;
-  for(const d of[s,-s]){const tx=Math.floor((P.x+d*hw)/T);for(let y=y1;y<=y2;y++)if(solid(tx,y)){P.x=d>0?tx*T-hw-.01:(tx+1)*T+hw+.01;if(d==s)P.vx=0;break}}
+  for(const d of[s,-s]){const tx=Math.floor((P.x+d*hw)/T);for(let y=y1;y<=y2;y++)if(P.sun>.5&&cell(tx,y)==8){if(SIM)P.hay=1;else burst(tx,y)}else if(solid(tx,y)){P.x=d>0?tx*T-hw-.01:(tx+1)*T+hw+.01;if(d==s)P.vx=0;break}}
   const oy=P.y,was=P.ground,ovy=P.vy,op=P.plat;P.y+=P.vy*dt;P.ground=0;P.plat=null;
   const a=Math.floor((P.x-hw+3)/T),b=Math.floor((P.x+hw-3)/T);
   if(P.vy>=0){
@@ -311,6 +318,8 @@ function pickups(dt){
   for(const h of L.hearts){if(h.got||Math.abs(h.x-P.x)>260)continue;const cy=cl(h.y,ht+10,P.y-8),d=Math.hypot(h.x-P.x,h.y-cy);if(d<pull()){h.x+=(P.x-h.x)*dt*8;h.y+=(cy-h.y)*dt*8}if(d<36)take(h)}
   L.golds.forEach((h,k)=>{if(!h.got&&reach(h,46)){h.got=1;Run.gold[k]=1;gain(10,h.x,h.y);say(h.x,h.y-26,'Golden heart!',GOLD,1.4);puff(h.x,h.y,GOLD,18,320,1);Snd.fx.gold();jolt(.08);bank();ev('gold')}});
   const r=L.reel;if(r&&!r.got&&reach(r,48)){r.got=1;Run.reel=1;say(r.x,r.y-30,'Deleted scene!',LEM,1.6);puff(r.x,r.y,LEM,16,300);Snd.fx.reel();bank();ev('reel')}
+  const c=L.card;if(c&&!c.got&&reach(c,50)){c.got=1;const v=lvs(Run.i),had=v.card;v.card=1;puff(c.x,c.y,'#fffdf4',12,260);puff(c.x,c.y,RED,12,300,1);Snd.fx.paper();Snd.fx.gold();gain(had?5:30,c.x,c.y);persist(1);if(!had)delivered(Run.i)}
+  for(const r of L.rooms){const inn=P.x>r.x*T-10&&P.x<(r.x+r.n)*T+10&&P.y>(ROWS-r.y-r.m)*T-10&&P.y<(ROWS-r.y)*T+10;if(inn&&!r.open){r.open=1;Snd.fx.glow()}if(r.open&&r.cover>0)r.cover=Math.max(0,r.cover-dt*3.4)}
   for(const b of L.ladies)if(!b.got&&Math.abs(b.x-P.x)<38&&reach(b,46)){b.got=t;friend('dot');if(P.pet<maxPet()){P.pet++;say(b.x,b.y-44,'Petal back!',PINK);Snd.fx.power()}else{gain(5,b.x,b.y);say(b.x,b.y-44,'+5',PINK);Snd.fx.comb()}}
   for(const b of L.flies){b.off-=dt;if(b.off<=0&&reach(b,46)){b.off=6.5;P.fly=5;friend('flutter');say(b.x,b.y-34,'Hold jump to fly!',GOLD,1.5);puff(b.x,b.y,'#ffb347',14);Snd.fx.power();ev('butterfly')}}
   /* flowers open as you pass */

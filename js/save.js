@@ -30,7 +30,10 @@ function persist(now){
     catch{save.shots={};try{localStorage.setItem(SKEY,JSON.stringify(save))}catch{}}};
   if(now)w();else saveT=setTimeout(w,250);
 }
-const lvs=i=>save.lv[i]??={done:0,best:0,gold:[0,0,0],reel:0,spot:0,bloom:0,takes:0,time:0,clean:0};
+const lvs=i=>save.lv[i]??={done:0,best:0,gold:[0,0,0],reel:0,spot:0,bloom:0,takes:0,time:0,clean:0,card:0};
 const goldTotal=()=>Object.values(save.lv).reduce((n,l)=>n+l.gold.reduce((a,b)=>a+b,0),0);
 const spotTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.spot?1:0),0);
+const cardTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.card?1:0),0);
+/* a postcard he walked past, and could reach now */
+const cardNear=i=>!!save.lv[i]?.done&&!save.lv[i].card&&!!save.can[CARDFOR[i]];
 const reelTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.reel?1:0),0);

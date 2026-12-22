@@ -2,6 +2,7 @@
 /* Flower Guy: the Director's sketchbook. One page between scenes, drawn in pencil while he talks,
    and coloured in while he thinks. This is where the game comes from. */
 
+const HER={draw:null};
 const PAGES=(()=>{
  /* ---------- a pencil and some watercolour. Everything is drawn in a space 1000 wide and 700 high ---------- */
  const G='#4a5058',jit=(n,k)=>(rnd(n*1.37+k*37.1)-.5)*2.2;
@@ -62,6 +63,7 @@ const PAGES=(()=>{
  const dusk=(q,c,a)=>{const g=q.globalAlpha;q.globalAlpha=g*a;q.globalCompositeOperation='multiply';q.fillStyle=c;q.fillRect(-1500,-1500,4000,4000);q.globalCompositeOperation='source-over';q.globalAlpha=g};
  const ALL=[140,40,720,470],FX=530,FY=434;
 
+ HER.draw=her;
  return[
  {name:'The Window',say:[
    'Can I show you something? It isn\u2019t part of the game.|It\u2019s only my sketchbook.',
@@ -165,8 +167,8 @@ const PAGES=(()=>{
   on:{0:()=>{for(const[d,f]of[[900,'door'],[1500,'tread'],[1950,'tread']])setTimeout(()=>mode=='book'&&Snd.fx[f](),d)},1:()=>{for(const d of[300,800])setTimeout(()=>mode=='book'&&Snd.fx.tread(),d);setTimeout(()=>mode=='book'&&Snd.track('hum',.1,.2),900)},2:()=>{Snd.fx.tok();setTimeout(()=>mode=='book'&&Snd.fx.glow(),200)},3:()=>{Snd.track('bloom',.5,1.2)}},
   draw(q,B){
    const L1=smooth(cl(B.age(2)/.5,0,1)),h=smooth(cl((B.age(2)-1.1)/1.3,0,1)),w=B.age(3);framePaint(q);gardenPaint(q);garden(q);frame(q);radio(q);
-   q.save();q.translate(500,484);const wet=w>.6;director(q,{bloom:1,s:2.15,lx:B.age(0)>1?1.1:0,ly:B.age(2)>1.4?-.7:0,wow:B.age(0)>1&&w<.6,happy:wet,shut:wet&&w<3?1:0});q.restore();
-   dusk(q,'#3a4a78',.7*(1-L1));if(L1<1){q.globalAlpha=1-L1;stamp(q,glow('#fff6e0',190),500,330,1.1);q.save();q.translate(500,484);director(q,{bloom:1,s:2.15,lx:B.age(0)>1?1.1:0,wow:B.age(0)>1});q.restore();q.globalAlpha=1}else{q.globalAlpha=.5;stamp(q,glow('#ffe9a8',230),600,200,2.4);q.globalAlpha=1}
+   q.save();q.translate(500,484);const wet=w>.6,bl=save.trueEnd||B.still?1:smooth(cl((w-1.2)/1.8,0,1));director(q,{bloom:bl,s:2.15,lx:B.age(0)>1?1.1:0,ly:B.age(2)>1.4?-.7:0,wow:B.age(0)>1&&w<.6,happy:wet,shut:wet&&w<3?1:0});q.restore();
+   dusk(q,'#3a4a78',.7*(1-L1));if(L1<1){q.globalAlpha=1-L1;stamp(q,glow('#fff6e0',190),500,330,1.1);q.save();q.translate(500,484);director(q,{bloom:bl,s:2.15,lx:B.age(0)>1?1.1:0,wow:B.age(0)>1});q.restore();q.globalAlpha=1}else{q.globalAlpha=.5;stamp(q,glow('#ffe9a8',230),600,200,2.4);q.globalAlpha=1}
    const m=B.age(1)-1;if(m>0&&w<0)for(let i=0;i<7;i++){const k=((m*.14+i/7)%1);if(m*.14<i/7*.6)continue;q.globalAlpha=Math.sin(k*Math.PI)*.95;tune(q,860-k*330,250-k*70+Math.sin(k*8+i)*24,1.3,['#ffb0c4','#ffd27a','#a9c4ff'][i%3])}q.globalAlpha=1;
    /* a sleeve, a hand, and a watering can */
    if(h>0){q.save();q.translate(680+(1-h)*380,212+Math.sin(t*1.6)*3);q.rotate(-.5*h-(w>0?.16:0));q.scale(1.35,1.35);q.save();q.scale(-1,1);q.fillStyle='#fbfaf4';q.beginPath();q.moveTo(-6,-66);q.quadraticCurveTo(-120,-60,-420,10);q.lineTo(-420,80);q.quadraticCurveTo(-130,-10,-6,-42);q.fill();wash(q,'#86aae0',.9,-70,-66,-420,8,-420,84,-74,-22);pen(q,2.8,-10,-68,-110,-58,-420,10);pen(q,2.8,-8,-42,-130,-8,-420,82);pen(q,2.6,-68,-68,-76,-44,-72,-20);wash(q,'#dca27c',.85,2,-70,-68,-64,-72,-24,2,-42);for(let i=0;i<4;i++)oval(q,2.3,-3+i*1.500,-68+i*8,12,5.4);q.restore();q.save();q.scale(-1,1);can(q,0,0);q.restore();q.restore();
@@ -174,11 +176,13 @@ const PAGES=(()=>{
    if(w>3.2){const a=cl((w-3.2)*1.2,0,1);q.globalAlpha=a;lettering(q,'The End',500,610,64,'#fff');q.globalAlpha=1}}}
  ];
 })();
+/* Iris, from the back, for anybody who has read her post */
+const irisPic=q=>{q.save();q.translate(0,46);q.scale(.52,.52);HER.draw(q);q.restore()};
 
 /* ================= turning the pages ================= */
 const Book={
  i:0,at:[],in:-9,out:null,tip:null,skip:null,next:null,still:0,
- has:i=>i<6?!!save.lv[i]?.done:i==6?!!save.done:!!save.trueEnd,
+ has:i=>i<6?!!save.lv[i]?.done:i==6?!!save.done:!!save.trueEnd||!!save.done&&cardTotal()>=7,
  age(n){return this.still?99:this.at[n]!=null?t-this.at[n]:-1},
  /* one part of a drawing: it appears when he gets to line n, first in pencil, and then in colour */
  part(q,n,[x,y,w,h],ink,paint,wait=0,dur=1.2){
@@ -198,7 +202,7 @@ const Book={
  /* the page between one scene and the next, if it hasn't been seen */
  between(i,then){if(i<0||i>5||save.pages?.[i]||!this.has(i)){then();return}slate(()=>this.play(i,then),1)},
  /* the very end: one more page, and one more after that for anybody who found him seven times */
- last(){const home=()=>slate(()=>UI.title(),1);slate(()=>this.play(6,()=>save.trueEnd?this.play(7,home):home()),1)}
+ last(){const home=()=>slate(()=>UI.title(),1);slate(()=>this.play(6,()=>this.has(7)?this.play(7,home):home()),1)}
 };
 function drawBook(q,v,B=Book){
  q.fillStyle='#16171a';q.fillRect(0,v.top,v.w,v.h);const pg=PAGES[B.i],a=t-B.in,k=B.out!=null?-smooth(cl((t-B.out)/.5,0,1)):B.still?0:outBack(cl(a/.75,0,1))-1,tall=v.h>v.w;

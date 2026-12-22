@@ -52,6 +52,7 @@ const LINES=[
  stretch:knows('Stretch up for those. I\u2019ve seen you do it, so don\u2019t be shy.',by('Now stretch. Push your left thumb up, or hold the button. Long neck.','Now stretch. Hold the up arrow. Long neck.')),
  stretched:'You sat up straighter just then.|Didn\u2019t you.',
  bite:knows('There\u2019s a bell. You know what to do with your face.','See the bell hanging there? Stretch up and bite it.|Yes. With your face.'),
+ cracked:()=>save.can.plant?'You know what to do about boards like that.':'Those boards are cracked. There\u2019s nothing you can do about it.|Not yet.',
  bitten:'And he flings himself off a flower with his teeth.|I went to film school for this.',
  bee:'There\u2019s a bee asleep on the job. Go and stand by her.',
  four:'Her name\u2019s Four. She was the fourth bee I drew.|The first three looked like potatoes.',
@@ -71,6 +72,7 @@ const LINES=[
 { /* 2. the pond */
  start:'Scene two. Rain. I had to order this in, so please get properly wet.',
  rain:'You\u2019re a flower. This is the best weather you\u2019ve ever had.|I don\u2019t care for it myself.',
+ cliff:()=>save.can.grip?'There\u2019s something at the top of that. And you\u2019ve got the leaves for it now.':'There\u2019s something at the top of that. You\u2019d need a much better grip.',
  frank:'That\u2019s Franklin. He has a date at the pond. He\u2019s been early for about a year.',
  letter:'You\u2019re a postman now. That happened fast.',
  pads:'Lily pads. They hold you for a moment, and then they don\u2019t.|Keep moving. That\u2019s general advice.',
@@ -93,6 +95,7 @@ const LINES=[
 },
 { /* 3. the cliffs */
  start:'Scene three. Golden hour. You only get about eleven minutes of this light, so, no pressure.',
+ hay:()=>save.can.sun?'That\u2019s only hay. Take a good long run at it.':'That\u2019s only hay. You\u2019d have to hit it at quite a speed, though.',
  leaf:'Don\u2019t get attached to those leaves. It\u2019s autumn. They\u2019re letting go. It\u2019s a theme.',
  wind:'You can\u2019t film wind. So I drew little lines.|That\u2019s all cinema is, really.',
  lift:'Open your petals in that, and see what happens.',
@@ -116,6 +119,7 @@ const LINES=[
  over:'You jumped over it.|There\u2019s a whole level down there. I dug it by hand.',
  over2:'That\u2019s as far as the surface goes. I put some boxes there, in case of people like you.',
  dark:'It\u2019s dark because I ran out of sky. Stay near the things that glow.',
+ cracked:'More cracked boards. Somebody ought to do something about those.',
  bulbs:'Those light up when you touch them. They\u2019re bulbs.|I\u2019m not sorry.',
  maybe:'Hello. Who\u2019s this?',
  follow:'She\u2019s coming with you.|Go slowly. She\u2019s only got the one foot.',
@@ -148,6 +152,7 @@ const LINES=[
  bags:'Look up. Those are sandbags. We did have a safety person, but we cut him.',
  potato:'That\u2019s One, Two and Three.|Be nice. Do not say potato.',
  monitors:'Those are the monitors. That\u2019s you on them.|That\u2019s you, looking at you, on them. Don\u2019t stay too long. The last person\u2019s still there.',
+ catwalk:'There\u2019s something on that catwalk. All the way back there.|You\u2019d have to float for ages.',
  board:'And that\u2019s the storyboard. This is the part where you read the storyboard.',
  bosspre:'There\u2019s nothing through here. We had a boss once, but we couldn\u2019t afford him.',
  boss:'Oh no.|Nobody told him he was cut.',
@@ -171,6 +176,7 @@ const LINES=[
  gap:'There\u2019s no floor there. I never drew it.|Wait. Wait there. I\u2019ve got a pencil somewhere.',
  bridge:'There. It\u2019ll hold. Probably.',
  stairs:'Don\u2019t stop. I\u2019m just ahead of you. I\u2019m always just ahead of you. That\u2019s the job.',
+ below:()=>save.can.net?'Something\u2019s fallen off the edge of the page, down there.|I\u2019m not saying jump. I\u2019m only saying that I\u2019ve got a pencil.':'Something\u2019s fallen off the edge of the page, down there. I can\u2019t reach it from here.',
  wrong:'Too high. Sorry. Sorry. One second.',
  duck:'That\u2019s not a platform. That\u2019s a duck. I panicked.|Get on the duck.',
  empty:'I didn\u2019t think anyone would get this far. So I told myself it didn\u2019t matter that it was empty.',
@@ -180,7 +186,7 @@ const LINES=[
  er3:'Nearly. Nearly. Nearly.',
  off:'Got it. It\u2019s off. It\u2019s off.',
  breathe:'You can breathe out now.|You were holding it. I could hear you not breathing.',
- edge:'And that\u2019s the end of the page. I never drew any further than this.',
+ edge:'And that\u2019s the end of the page. There\u2019s nothing past here. I never even drew any air.',
  leap:'Jump.||I\u2019ll catch you.',
  caught:'Got you.||I\u2019ve always got you. I should have said that earlier.',
  dawn:'It\u2019s getting light.',
@@ -191,6 +197,7 @@ const LINES=[
 { /* 7. the mirror */
  start:'Last scene. A lake at midnight, so still that you can see yourself in it.|That\u2019s the idea. That\u2019s the whole idea.',
  steps:'Some of the steps are missing up here. But look down. They\u2019re all there in the reflection.',
+ glint:'There\u2019s something up there that\u2019s only in the water.',
  frames:'I kept your outtakes. Every one. I had them framed.',
  noframes:'You hardly fell at all. I had to hang up empty frames.',
  stop:'Stop a second.',
@@ -367,6 +374,20 @@ const BASICS={
 };
 const words=x=>typeof x=='function'?x():x;
 
+/* ---------- seven postcards that nobody passed on. Each is in the scene that it sounds like ---------- */
+const CARDS=[
+ 'I\u2019ve had to go to my sister\u2019s. It\u2019s only for a few weeks. Don\u2019t let the bees boss you about.',
+ 'It\u2019s rained all week. There are two frogs here who shout at each other across the pond. I think it\u2019s love.',
+ 'My sister\u2019s got a sunflower who won\u2019t face the sun. I told him, suit yourself, I\u2019m not offended.',
+ 'I found a seed in my coat pocket. No idea what it is. I\u2019ve planted it anyway. I\u2019ve called it Maybe.',
+ 'I\u2019ve joined a theatre group. I\u2019m a tree. I was only meant to be a tree for a week.',
+ 'It\u2019s snowed. I was going to draw you something, but I ran out of page, so it\u2019s only a duck.',
+ 'I\u2019m coming home. Leave the radio on, so I can tell which window is yours. Is he still on the glass? He always looked as if he knew something.'
+];
+const CARDFOR=['plant','grip','sun','plant','fluff','net','boost'];           // the move that each hiding place needs
+const CARDHINT=['Under some cracked boards','At the top of something steep','Behind some hay','Under some cracked boards','On a catwalk, a long float away','Off the edge of the page','Only in the water'];
+const CARDSAY=['That\u2019s a postcard. It\u2019s addressed to me.||Iris. I never knew her name.','Another one.||I thought she\u2019d stopped. She hadn\u2019t stopped.','Hold on. That\u2019s what this scene\u2019s about.||I drew it years ago. I\u2019d never read that.','They must have come through the door. All of them.|I can\u2019t see the door from here.','Nine years of post, and nobody to hold it up for me.|Thank you for holding it up.','Read me the last line again.|No, it\u2019s fine. I\u2019ve got something in my eye. It\u2019s a spine. I\u2019ve got a spine in my eye.','That\u2019s all of them.||She\u2019s coming home. Is my hat straight?'];
+
 /* ---------- the greenhouse ---------- */
 const SHED={
  first:'This is Gary\u2019s greenhouse. He got here before you. Obviously.|Hearts are money in here. Pick something, and he\u2019ll grow it for you.',
@@ -448,6 +469,7 @@ const FRIENDS={
  potatoes:['One, Two and Three','Early bees. Do not say potato.'],
  weed:['The Weed','The boss we cut. Extremely scary. He asked me to write that.'],
  duck:['The duck','Not a platform.'],
+ iris:['Iris','She looked after the garden. She never stopped writing. Nobody passed it on.'],
  director:['The Director','A cactus. Not in the game.']
 };
 const REELS=[
@@ -476,6 +498,7 @@ const AWARDS={
  fan:['Fan Club','Find the Director in all seven scenes'],
  gold:['Heart of Gold','Find all 21 golden hearts'],
  wrap:['That\u2019s a Wrap','Finish the game'],
+ post:['Special Delivery','Find all seven postcards'],
  part:['You Got the Part','Pass the audition'],
  grow:['Green Fingers','Grow something in the greenhouse'],
  thumbs:['Full Bloom','Grow something as far as it goes'],

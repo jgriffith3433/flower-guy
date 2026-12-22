@@ -127,6 +127,13 @@ body[data-pop=shed] #cap{top:calc(12px + var(--t))!important;bottom:auto!importa
 @media(orientation:landscape){#pop.shed{place-items:stretch end}.sheet{height:100%;width:min(55vw,820px);border:0;border-left:4px solid #fff;border-radius:28px 0 0 24px}body[data-pop=shed] #cap{left:22.5vw;max-width:42vw}}
 @media(max-height:500px) and (orientation:landscape){.sheet header{padding:7px 18px 4px}.potb{min-height:64px}.potb canvas{width:46px;height:54px}.sheet footer{padding:5px 14px 8px}}
 
+/* a postcard */
+.tip{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:15px;margin-top:9px}.done .tip{justify-content:flex-start}@media(max-width:640px){.done .tip{justify-content:center}}
+.post{background:#fbfaf4;color:#2b3a5a;border-radius:8px;padding:18px 18px 16px;display:grid;grid-template-columns:minmax(0,1.500fr) minmax(0,1fr);width:100%;text-align:left;box-shadow:0 8px 22px #0007;margin-bottom:14px}.post .msg{border-right:2px solid #d8cfb8;padding-right:16px;font:500 21px/1.36 "Bradley Hand","Noteworthy","Segoe Print","Ink Free","Dancing Script",cursive}.post .msg p+p{margin-top:5px}.post .sig{text-align:right;font-size:26px}
+.post .adr{padding-left:14px;display:grid;align-content:space-between;justify-items:end;font:500 17px/1.44 "Bradley Hand","Noteworthy","Segoe Print","Ink Free","Dancing Script",cursive}.post .adr canvas{width:84px;height:84px}.post .adr p{justify-self:stretch;text-decoration:underline;text-decoration-color:#d8cfb8;text-underline-offset:5px}
+.mail .tilt{width:min(94vw,620px);display:grid;justify-items:center;gap:4px;animation:mail .6s cubic-bezier(.3,1.3,.5,1) both}.mail .tap{font-size:15px;color:#fff;text-shadow:0 1px 3px #000;animation:rec 1.2s steps(2,jump-none) infinite}@keyframes mail{from{transform:translateY(60vh) rotate(24deg)}to{transform:rotate(-1.500deg)}}
+@media(max-width:520px){.post{padding:14px 12px}.post .msg{font-size:18px;padding-right:11px}.post .adr{font-size:14px;padding-left:10px}.post .adr canvas{width:66px;height:66px}}
+
 /* a new move */
 .gift{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:calc(12px + var(--t)) 14px calc(12px + var(--b));background:radial-gradient(circle at 50% 46%,#ffe9a03d,#101113d9 62%);animation:credits .35s both;cursor:pointer}
 .gin{background:var(--slate);border:4px solid var(--gold);border-radius:30px 26px 34px 24px;box-shadow:0 0 0 8px #ffcf3f2e,0 16px 0 #0004;padding:16px 26px 14px;text-align:center;width:min(100%,430px);max-height:100%;overflow:hidden;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}

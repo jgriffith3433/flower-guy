@@ -55,6 +55,7 @@ function drawScene(v){
   for(const h of L.hearts)if(!h.got&&seen(h.x)){const b=calm?0:Math.sin(t*3.5+h.x*.02);heart(q,h.x,h.y+b*4,.95+b*.05,RED)}
   L.golds.forEach((h,k)=>{if(h.got||!seen(h.x))return;const see=h.ghost?cl(1.5-Math.hypot(h.x-P.x,h.y-P.y+90)/110,0,.7):1;if(see<=0)return;q.globalAlpha=see;goldHeart(q,h,k,i)});
   if(L.reel&&!L.reel.got&&seen(L.reel.x))drawReel(q,L.reel.x,L.reel.y+Math.sin(t*2)*4,1,save.lv[i]?.reel);
+  if(L.card&&!L.card.got&&seen(L.card.x))drawPost(q,L.card,save.lv[i]?.card,L.card.ghost?cl(1.5-Math.hypot(L.card.x-P.x,L.card.y-P.y+90)/110,0,.7):1);
   for(const f of L.foes)if(!f.dead&&seen(f.x,40))f.kind=='pike'?drawPike(q,f):f.kind=='bag'?(f.skin?rock(q,f):sandbag(q,f)):foeDraw(q,f.bossy?{...f}:f);
   for(const n of L.npcs)if(seen(n.x,140))drawNpc(q,n);
   STORYART[i]?.mid?.(q,v,seen);
@@ -62,6 +63,9 @@ function drawScene(v){
   if(!L.mirror)drawHero(q);
   if(!L.paper&&i!=4&&i!=AUD)drawTufts(q,v,i);
   STORYART[i]?.front?.(q,v,seen);
+  /* nobody knows that there is a room there, until they are in it */
+  for(const r of L.rooms)if(r.cover>0&&(r.x+r.n)*T>x0&&r.x*T<x1){q.globalAlpha=r.cover;const inn=(x,y)=>x>=r.x&&x<r.x+r.n&&y>=r.y&&y<r.y+r.m,full=(x,y)=>inn(x,y)||(L.col[x]?.[y]==1);
+    for(let x=r.x-1;x<=r.x+r.n;x++)for(let y=r.y-1;y<=r.y+r.m;y++){if(y<0||!full(x,y))continue;const X=x*T,Y=(ROWS-1-y)*T,d=inn(x,y)||full(x,y+1)?full(x,y+1)&&full(x,y+2)&&!full(x,y+3)?.14:.22:0;if(!d)continue;q.drawImage(soil(i,(x*7+y*3)%11),X,Y,T+.6,T+.6);q.fillStyle='rgba(0,0,0,'+d+')';q.fillRect(X,Y,T+.6,T+.6);for(const s of[-1,1])if(!full(x+s,y)){q.fillStyle=s<0?'#ffffff1c':'#00000026';q.fillRect(s<0?X:X+T-6,Y,6,T+.6)}}q.globalAlpha=1}
   for(const b of bits){q.globalAlpha=Math.min(1,b.l*3);q.fillStyle=b.c;q.save();q.translate(b.x,b.y);if(b.k==1){q.scale(b.r/16,b.r/16);q.fill(heartP)}else if(b.k==2)el(q,0,0,b.r*.45,b.r*.6);else{q.rotate(b.a+b.l*6);el(q,0,0,b.r*.7,b.r*.38)}q.restore()}q.globalAlpha=1;
   q.restore();
   if(L.water)drawWater(q,v,i,sx,sy);
@@ -91,6 +95,9 @@ const HAZE=[mist('#fff3c8',4,12,'5c'),mist('#c4d8cc',2,11,'80'),mist('#ffb27a',4
 
 /* ---------- the ground ---------- */
 function drawTiles(q,v,i){
+  /* the back wall of a hidden room */
+  for(const r of L.rooms){if(r.x*T>cam.x+v.w||(r.x+r.n)*T<cam.x)continue;const fill=(x,y)=>{const X=x*T,Y=(ROWS-1-y)*T;q.drawImage(soil(i,((x*5+y*7)%11+11)%11),X,Y,T+.6,T+.6)};for(let x=r.x;x<r.x+r.n;x++)for(let y=r.y;y<r.y+r.m;y++)fill(x,y);if(r.up!=null)for(const x of[r.up,r.up+1])for(let y=r.y+r.m;y<r.top;y++)fill(x,y);
+    q.fillStyle='rgba(12,6,10,.62)';q.fillRect(r.x*T,(ROWS-r.y-r.m)*T,r.n*T+.6,r.m*T);if(r.up!=null)q.fillRect(r.up*T,(ROWS-r.top)*T,2*T+.6,(r.top-r.y-r.m)*T);const c=L.card;if(c&&!c.got&&c.x>r.x*T&&c.x<(r.x+r.n)*T)stamp(q,glow('#fff0c0',150),c.x,c.y,1.1)}
   const a=Math.max(0,Math.floor(cam.x/T)-1),b=Math.min(L.x-1,Math.ceil((cam.x+v.w)/T)+1),lo=Math.max(0,ROWS-2-Math.floor((cam.y+v.top+v.h)/T)),hi=ROWS-Math.floor((cam.y+v.top)/T),bot=cam.y+v.top+v.h+40,tops=[],drips=[];
   for(let x=a;x<=b;x++){const c=L.col[x];if(!c||!c.length)continue;const m=Math.min(c.length-1,hi);
     for(let y=m;y>=lo;y--){const k=c[y];if(!k)continue;const X=x*T,Y=(ROWS-1-y)*T;
@@ -105,6 +112,7 @@ function drawTiles(q,v,i){
       }else if(k==4)q.drawImage(branch(i,x%3),X-8,Y-12,T+16,44);
       else if(k==3){q.drawImage(comb(1),X,Y,T,T);heart(q,X+T/2,Y+T/2+1,.8+Math.sin(t*4)*.06,RED)}
       else if(k==6){const s=L.shown[x];if(s!=null&&t-s<.9){q.globalAlpha=1-(t-s)/.9;ghostTile(q,X,Y);q.globalAlpha=1}}
+      else if(k==8)q.drawImage(hay(i,(x+y)%3),X,Y,T+.6,T+.6);
       else if(k==7);                                           // a closed curtain, drawn with the stage
       else if(k==5)q.drawImage(cracked(i,(x+y)%3),X,Y,T+.6,T+.6);
       else q.drawImage(L.used[x]?.[y]?comb(0):wood(i,x%3),X,Y,T,T);
@@ -183,6 +191,11 @@ function drawGoal(q,i){
 }
 function drawReel(q,x,y,s=1,had){
   q.save();q.translate(x,y);q.scale(s,s);stamp(q,glow('#fff3a8',56),0,0);q.globalAlpha=had?.5:1;q.rotate(calm?0:t*.8);q.fillStyle='#e8ebf0';el(q,0,0,25,25);q.fillStyle='#8d949e';el(q,0,0,22,22);q.fillStyle='#2b2f36';for(let i=0;i<5;i++){const a=i/5*TAU;el(q,Math.cos(a)*13,Math.sin(a)*13,5.4,5.4)}q.fillStyle='#e8ebf0';el(q,0,0,5,5);q.restore();
+}
+/* somebody's post */
+function drawPost(q,c,had,a=1){
+  if(a<=0)return;q.save();q.translate(c.x,c.y+(calm?0:Math.sin(t*2.2)*5));q.globalAlpha=a*(had?.5:1);stamp(q,glow('#fff6d8',60),0,0);q.rotate(-.12+(calm?0:Math.sin(t*1.4)*.08));q.fillStyle='#fffdf4';q.strokeStyle='#c9b48a';q.lineWidth=1.6;rrect(q,-25,-17,50,34,3);q.fill();q.stroke();
+  line(q,'#c9b48a',1.4,2,-12,2,12);for(let i=0;i<4;i++)line(q,'#6b7fa8',1.4,-20,-9+i*6,-4-i%2*4,-9+i*6);q.fillStyle='#ff9fb8';q.fillRect(11,-12,9,11);q.fillStyle='#fff';el(q,15.5,-6.5,2.4,2.4);for(let i=0;i<2;i++)line(q,'#6b7fa8',1.4,7,5+i*5,20,5+i*5);q.restore();
 }
 function drawPike(q,f){
   if(f.bub)for(let i=0;i<4;i++){const k=(t*3+i*.3)%1;q.strokeStyle='#ffffffb0';q.lineWidth=2;q.beginPath();q.arc(f.x+(i-1.5)*9+Math.sin(i*4)*3,L.water-k*16,3+k*4,0,TAU);q.stroke()}
@@ -396,7 +409,7 @@ const STORYART=[
  /* only true in the water: the missing steps, the one who does what you did, and somebody in a chair */
  inMirror(q,v){
   const a=Math.max(0,Math.floor(cam.x/T)-1),b=Math.ceil((cam.x+v.w)/T)+1;for(let x=a;x<=b;x++){const c=L.col[x];if(c)for(let y=0;y<c.length;y++)if(c[y]==6)ghostTile(q,x*T,(ROWS-1-y)*T)}
-  L.golds.forEach((h,k)=>{if(h.ghost&&!h.got)goldHeart(q,h,k,6)});
+  L.golds.forEach((h,k)=>{if(h.ghost&&!h.got)goldHeart(q,h,k,6)});if(L.card&&!L.card.got)drawPost(q,L.card,save.lv[6]?.card);
   const S=PLACE[6].spot,X=S.at*T,k=L.found!=null?t-L.found:-1;if(Math.abs(X-cam.x-v.w/2)<v.w){let Y=(ROWS-7)*T;const c=L.col[Math.floor(X/T)];if(c?.length)Y=(ROWS-c.length)*T;q.save();q.translate(X,Y);S.draw(q,{wave:k>=0&&k<3,happy:k>=0,lx:cl((P.x-X)/200,-1,1)});q.restore();
    const wy=L.water-cam.y,sy=wy+(L.water-(Y-46)),up=L.flip>.5;spotAt={x:(X-cam.x)*Z,y:up?innerHeight-(sy-v.top)*Z:(sy-v.top)*Z,r:Math.max(48,64*Z)}}
   const e=L.away||L.echo[Math.max(0,L.echo.length-(L.pals||L.hold?2:22))];if(e&&!P.fell)guy(q,{...P,...e,out:'#fff',fit:save.fit,wave:e.wave,inv:0});if(Four.b)bee(q,Four.b)},

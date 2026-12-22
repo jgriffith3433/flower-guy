@@ -26,7 +26,7 @@ const Bot={
     const near=o.pl.map((m,i)=>i).filter(i=>Math.abs(o.pl[i].x-P.x)<1900),nf=o.fo.map((m,i)=>i).filter(i=>!o.fo[i].dead&&Math.abs(o.fo[i].x-P.x)<900),dt=1/60;let best=null,bs=-Infinity;SIM=1;
     for(const m of this.MOVES){
       if(m.has&&!save.can[m.has])continue;
-      P={...S.P};L.plats=near.map(i=>({...S.pl[i],src:i}));P.plat=pi<0?null:L.plats.find(m=>m.src==pi)||null;L.foes=nf.map(i=>({...S.fo[i]}));L.springs=o.sp.map(s=>({...s}));L.hooks=o.ho.map(s=>({...s}));P.hook=hi<0?null:L.hooks[hi];L.side=S.side;t=S.t;jbuf=0;axis=0;L.rings=[];
+      P={...S.P};L.plats=near.map(i=>({...S.pl[i],src:i}));P.plat=pi<0?null:L.plats.find(m=>m.src==pi)||null;if(P.carry)P.carry={...P.carry};L.foes=nf.map(i=>({...S.fo[i]}));L.springs=o.sp.map(s=>({...s}));L.hooks=o.ho.map(s=>({...s}));P.hook=hi<0?null:L.hooks[hi];L.side=S.side;t=S.t;jbuf=0;axis=0;L.rings=[];
       let k=0,was=S.k.jump,mn=aim?aim():0,mt=0;const T0=m.len||3.4;
       for(let s=0;s<T0;s+=dt){
         const b=this.bits(m,s,was);was=b&4;if(b&16)jbuf=.14;keys.left=b&1;keys.right=b&2;keys.jump=b&4;keys.up=b&8;keys.down=b&64;
@@ -59,7 +59,7 @@ const Bot={
       if(this.busy()){this.tick(cine&&++n%9==0?32:0);m=null;continue}
       if(L.leap&&!St.leapt&&P.ground&&P.x>L.leap[0]-T*2.4&&Dir.quiet()&&Run.net>0){for(let k=0;k<26;k++)this.tick(2|4|(k?0:16));for(let k=0;k<200&&!L.nets.length;k++)this.tick(2);for(let k=0;k<160&&!P.ground;k++)this.tick(0);m=null;bt=t;continue}
       if(aim){if(wp<way.length-1&&aim()<44){wp++;m=null;wt=t}if(wp&&t-wt>7){wp=0;m=null;wt=t}}
-      if(!m||ms>=(P.ground?.16:.13)&&(P.ground||P.hook||ms>.2)&&!(m.lockd>ms)){m={...this.think(goal,aim)};ms=0;m.lockd=0;if((m.j!=null||m.climb)&&P.ground)m.lockd=m.p!=null?m.p+.3:m.climb?1.6:m.j2!=null?m.j2+.12:m.j>.4?m.j+.25:Math.min(.5,m.j+Math.min(m.h,.34));if(m.u!=null&&m.j==null)m.lockd=m.v}
+      if(!m||ms>=(P.ground?.16:.13)&&(P.ground||P.hook||ms>.2)&&!(m.lockd>ms)){m={...this.think(goal,aim)};ms=0;m.lockd=0;if((m.j!=null||m.climb)&&(P.ground||m.climb))m.lockd=m.p!=null?m.p+.3:m.climb?1.6:m.j2!=null?m.j2+.12:m.j>.4?m.j+.25:Math.min(.5,m.j+Math.min(m.h,.34));if(m.u!=null&&m.j==null)m.lockd=m.v}
       this.tick(this.bits(m,ms,keys.jump));ms+=1/60;
       if(goal&&P){const g=goal(P.x/T,ROWS-P.y/T);if(g>bx+.5){bx=g;bt=t}this.fear=t-bt>5?.6:5;if(t-bt>patience)break}
     }
