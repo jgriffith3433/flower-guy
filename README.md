@@ -50,4 +50,6 @@ node test/run.js
 
 This plays the whole game without a browser in about two seconds. It replays recorded performances of every scene, collects every golden heart and deleted scene, reloads from every save point, and tries the touch controls. If you change a scene so that a recording no longer works, it works out a new one by itself. To check a single scene, add its number, as in `node test/run.js 3`.
 
+`node test/feel.js` plays every scene like a clumsy person and shows how many petals each one costs, and where. It is the quickest way to see whether a scene is fair.
+
 To try the game on your own computer, download the repository and open `index.html`. When you change a file, raise the number after `?v=` in `index.html`, so that nobody gets half of an old version.
