@@ -22,6 +22,7 @@ function draw(){
   if(mode=='load')return;
   if(mode=='prologue')drawPrologue(g,v);
   else if(mode=='shed')drawShed(g,v);
+  else if(mode=='book'||mode=='card'&&!L&&Book.out!=null&&t-Book.out<4)drawBook(g,v);
   else if(mode=='title'||mode=='credits'||!L)drawTitle(g,v);
   else drawScene(v);
   base();if(clapper)drawJaws(g,v,clapper);if(card)drawCard(g,v,card);

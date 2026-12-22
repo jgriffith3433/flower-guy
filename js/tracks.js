@@ -225,5 +225,16 @@ const TRACKS=(()=>{
     {d:'kick',l:3,v:.22,...beat('x...o...',.5)},
     {i:'str',l:3,v:.07,r:.4,...pads(pr,64)},
     {i:'trp',l:4,v:.07,p:-.3,r:.3,...pads(pr,67,3,.3,.5)}],{swing:.62})}
+  /* the sketchbook: a quiet piano. And the tune by itself, the way she used to hum it */
+  out.book=T_(66,CA,[
+    {i:'pno',l:0,v:.26,p:.1,r:.5,...arp(prog(CA),[0,2,3,4,3,2,3,2],.5,48)},
+    {i:'str',l:1,v:.07,r:.5,...pads(prog(CA),60)},
+    {i:'box',l:2,v:.1,p:.3,r:.7,...mel(THEME,12)},
+    {i:'cel',l:3,v:.12,p:-.2,r:.4,...bass(prog(CA),[[0,0,3.8]],41)}]);
+  out.hum=T_(70,CA,[
+    {i:'vox',l:0,v:.34,r:.55,...mel(THEME)},
+    {i:'kal',l:2,v:.12,p:.3,r:.5,...arp(prog(CA),[0,2,3,4,5,4,3,2],.5,60)},
+    {i:'str',l:2,v:.07,r:.5,...pads(prog(CA),60)},
+    {i:'bas',l:2,v:.3,...bass(prog(CA),[[0,0,2],[2,1,2]])}]);
   return out;
 })();

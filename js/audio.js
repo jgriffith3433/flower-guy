@@ -210,6 +210,7 @@ const Snd=(()=>{
     rub(){if(every('rub',.1))drum('rub',.45,.7+Math.random()*.5)},
     tok(){drum('tok',.3)},squeak(){if(every('sq',.12))drum('squeak',.1,.9+Math.random()*.4)},
     applause(n=26){for(let i=0;i<n;i++)drum('clap',.035+Math.random()*.06,.8+Math.random()*.6,Math.random()*(.5+n*.03))},
+    door(){drum('wood',.5,.42);drum('boom',.3,1.7,.03);drum('tok',.12,.5,.16)},tread(){drum('wood',.16,.5);drum('kick',.14,1.2)},
     shut(){drum('shut',.4)},paper(){drum('paper',.3)},
     boom(){drum('boom',.7)},slam(){drum('timp',.8);drum('boom',.6,1.5);drum('snare',.25,.6)},
     ride(){syn({t:'sine',f:330,f2:495,d:.2,v:.08})},

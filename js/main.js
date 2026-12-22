@@ -23,6 +23,7 @@ addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;wakeUp(e);const k=e.key.length==1?e.key.toLowerCase():e.key;
   if(k=='Escape'||k=='p'){if(mode=='play'){e.preventDefault();UI.pause()}else if(mode=='pause'){e.preventDefault();UI.resume()}return}
   if(mode=='prologue'&&(k==' '||k=='Enter')){e.preventDefault();if(!e.repeat)poke(innerWidth/2,innerHeight*.66);return}
+  if(mode=='book'){if(k==' '||k=='Enter'||k=='ArrowRight'){e.preventDefault();if(!e.repeat)Book.tap()}else if(k=='Escape')Book.end();return}
   if(UI.shown&&/^Arrow/.test(k)){const b=[...$('pop').querySelectorAll('button:not([disabled]),input')],i=b.indexOf(document.activeElement);if(document.activeElement?.type=='range'&&/Left|Right/.test(k))return;e.preventDefault();b[(i+(/Right|Down/.test(k)?1:-1)+b.length)%b.length]?.focus();return}
   if(mode!='play')return;const m=MAP[k];if(m){e.preventDefault();document.body.classList.remove('touch');if(!e.repeat){kb[m]=1;sync()}}
 });
@@ -85,6 +86,7 @@ addEventListener('touchmove',e=>{if(!e.target.closest?.('.scroll,.done,.tabs,#po
 /* touching things that aren't buttons */
 function poke(x,y,free){
   if(mode=='prologue'){tapSeed();return}
+  if(mode=='book'){Book.tap();return}
   if(mode=='shed'){const s=Shed.spot;if(s&&Math.hypot(x-s[0],y-s[1])<s[2]+14){Shed.tap=t;Snd.fx.shut();React.from('notforsale',0,{gap:.2,p:2})}return}
   if(mode=='title'){if(Math.hypot(x-innerWidth/2,y-innerHeight*(innerHeight>innerWidth?.42:.4))<Math.min(innerWidth,innerHeight)*.24){faceLook.poke=t;Snd.fx.heart(Math.random()*8|0);React.on('poke')}return}
   if(mode!='play'||!P)return;

@@ -56,14 +56,17 @@ const UI=(()=>{
   /* the way to the greenhouse, with a small number if there is something he could buy */
   function shedBtn(next){const n=Object.keys(GROW).filter(canBuy).length,b=btn('Greenhouse',()=>UI.shed(next));if(n)b.append(el('sup',{},String(n)));return b}
   /* what comes after a scene */
-  function onward(i){if(i>5)return leave();const on=()=>go(i+1);if(Object.keys(GROW).some(canBuy))slate(()=>UI.shed(on),1);else on()}
+  const after=i=>()=>i>5?leave():Book.between(i,()=>go(i+1));
+  function onward(i){if(i<6&&Object.keys(GROW).some(canBuy))slate(()=>UI.shed(after(i)),1);else after(i)()}
+  /* starting a scene from the menu: first the page that comes before it, for anybody who hasn't seen it */
+  const start=i=>save.done?go(i):Book.between(i-1,()=>go(i))
 
   /* ---------- title ---------- */
   let greeted=0;
   function title(){
     mode='title';cine=lock=0;acts=[];Aud.clear();Dir.hush();ready(titleI=titlePlace());Snd.track('title',.35);Snd.place(SCENES[titleI].amb);const c=save.cur;
     open('title',el('div.menu',{},el('h1',{},'Flower Guy'),el('div.sub.type',{},save.done?'The Director\u2019s Cut':'The Director\u2019s Cut'),
-      btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():!save.aud&&save.open<2?go(AUD):go(Math.min(7,save.open)-1),'b.go'),
+      btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():!save.aud&&save.open<2?go(AUD):start(Math.min(7,save.open)-1),'b.go'),
       el('div.row',{},btn('Scenes',scenes),save.open>1||save.purse>24?shedBtn(null):null,btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)))));
     if(!greeted){greeted=1;if(save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(backLine(Date.now()-lastSeen),{p:2}),900)}
   }
@@ -74,7 +77,7 @@ const UI=(()=>{
   function finds(v,i){return el('div.finds',{html:v.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f21',18)).join('')+REELSVG(v.reel,19)+CACTUS(v.spot,21)})}
   function scenes(){
     const g=el('div.scenes');SCENES.slice(0,7).forEach((s,i)=>{const v=lvs(i),ok=i<save.open,shot=(save.shots[i]||[]).find(x=>x.k=='end'||x.k=='bloom');
-      g.append(el('button.scene',{disabled:!ok,onclick:()=>{Snd.fx.ui();save.cur&&save.cur.i==i?ask('Start scene '+(i+1)+' again?','You have a saved place part of the way through.',['Carry on',()=>go(i,save.cur)],['Start again',()=>go(i)]):go(i)}},
+      g.append(el('button.scene',{disabled:!ok,onclick:()=>{Snd.fx.ui();save.cur&&save.cur.i==i?ask('Start scene '+(i+1)+' again?','You have a saved place part of the way through.',['Carry on',()=>go(i,save.cur)],['Start again',()=>go(i)]):start(i)}},
         el('div.pic',{},shot?el('img',{src:shot.u,alt:''}):scenePic(i,ok),el('span.type',{},'SCENE '+(i+1))),
         el('div.in',{},el('h3',{},ok?s.name:'Not filmed yet'),ok?finds(v,i):null,v.done?el('div.finds',{},v.takes?plural(v.takes+1,'take'):'One take',' \u00b7 ',Math.round(v.bloom*100)+'% in bloom',' \u00b7 ',clock(v.time),v.mirror?' \u00b7 mirrored':''):null)))});
     const cutOf=save.done?el('div.line.cutof',{},el('span',{},'Mirror cut',el('small',{},'The whole game, the other way round. You earned it.')),el('div.seg',{},[[0,'Off'],[1,'On']].map(([v,n])=>el('button',{'aria-pressed':String(!!save.set.mirror==!!v),onclick:()=>{save.set.mirror=v;persist();Snd.fx.flip();scenes()}},n)))):null;
@@ -87,10 +90,13 @@ const UI=(()=>{
 
   /* ---------- scrapbook ---------- */
   function book(tab='moves'){
-    const names={moves:'Moves',flowers:'Flowers',friends:'Friends',scenes:'Deleted scenes',awards:'Awards',wear:'Petals'},body=el('div.scroll');
+    const names={moves:'Moves',story:'Sketchbook',flowers:'Flowers',friends:'Friends',scenes:'Deleted scenes',awards:'Awards',wear:'Petals'},body=el('div.scroll');
     const item=(on,draw,h,p,extra)=>el('div.it'+(on?'':'.no'),{},pic(62,draw),el('div',{},el('h3',{},on?h:'?'),el('p',{},p),extra||null));
     if(tab=='moves'){const list=[],one=(k,G,on)=>{const c=filmOf(k,118);if(on)list.push([c,k]);return el('div.it.mv'+(on?'':'.no'),{},on?c:pic(62,q=>badgeOf(q,k,0,0,1.5)),el('div',{},el('h3',{},on?G.name:'?'),el('p',{},on?words(G.how)+'.':'A friend will show you, at the end of scene '+(MOVES.indexOf(k)+1)+'.'),on&&G.more?el('p',{},G.more):null))};
       body.append(el('p.lead',{},Object.keys(save.can).length+' of 6 moves learned from friends.'),el('div.grid.wide',{},Object.keys(GIFTS).map(k=>one(k,GIFTS[k],save.can[k])),Object.keys(BASICS).map(k=>one(k,BASICS[k],1))));setTimeout(()=>films(list),30)}
+    if(tab=='story'){const g=el('div.scenes');PAGES.forEach((pg,i)=>{const on=Book.has(i),c=document.createElement('canvas');c.width=480;c.height=270;const q=c.getContext('2d');q.fillStyle=on?'#fbfaf4':'#1b1f23';q.fillRect(0,0,480,270);if(on){q.save();q.translate(240,140);q.scale(.44,.44);q.translate(-500,-300);const b=Object.assign(Object.create(Book),{still:1,i});try{pg.draw(q,b)}catch(e){console.warn(e)}q.restore()}
+      g.append(el('button.scene',{disabled:!on,onclick:()=>{Snd.fx.ui();const home=()=>slate(()=>{title();book('story')},1);slate(()=>Book.play(i,home),1)}},el('div.pic',{},c),el('div.in',{},el('h3',{},on?pg.name:'?'),el('div.finds',{},on?'Watch it again':i<6?'After scene '+(i+1):i==6?'After the credits':'Only for somebody who finds the Director in all seven scenes'))))});
+      body.append(el('p.lead',{},'Pages from the Director\u2019s sketchbook. He says they aren\u2019t part of the game.'),g)}
     if(tab=='flowers'){const all=Object.keys(FLOWERS),n=all.filter(k=>save.flowers[k]).length;body.append(el('p.lead',{},n+' of '+all.length+' kinds opened. Everything written here is true, except the paper one.'),el('div.grid',{},all.map(k=>{const on=!!save.flowers[k];return item(on,q=>{q.scale(1.5,1.5);if(k=='queen')q.scale(.86,.86);q.drawImage(bloomSpr(k),-42,-42,84,84)},FLOWERS[k][0],on?FLOWERS[k][1]:k=='queen'?'Almost nobody has seen this one open.':'Not opened yet.')})))}
     if(tab=='friends'){const all=Object.keys(FRIENDS),n=all.filter(k=>save.friends[k]).length;body.append(el('p.lead',{},n+' of '+all.length+' met.'),el('div.grid',{},all.map(k=>{const on=!!save.friends[k],d=FRIENDS[k][1];return item(on,q=>FACE[k](q),FRIENDS[k][0],on?(typeof d=='function'?d(save.friends[k]):d):'You haven\u2019t met.')})))}
     if(tab=='scenes'){body.append(el('p.lead',{},reelTotal()+' of 7 found. There is one hidden in every scene.'));REELS.forEach((r,i)=>{const on=save.lv[i]?.reel;body.append(el('div.page'+(on?'':'.no'),{},el('h3',{},'DELETED SCENE '+(i+1)+(on?': '+r[0].toUpperCase():'')),el('p',{},on?r[1]:'Hidden somewhere in scene '+(i+1)+'.')))})}
@@ -167,7 +173,7 @@ const UI=(()=>{
     quote=verdict(L.decor.length?Run.blooms/L.decor.length:1);const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';
     open('',el('div.card',{style:'width:min(100%,780px)'},el('div.done',{},el('div.pola',{},sh?el('img',{src:sh.u,alt:'The moment the scene ended'}):null,'Scene '+(i+1)+', take '+Run.takes),
       el('div',{},el('h2',{},'Cut. Print it.'),el('p.say',{},verdict(b)),el('div.stats',{},stat(Run.hearts,Run.newBest?'hearts, a best':'hearts'),stat(Math.round(b*100)+'%','in bloom'),stat(clock(Run.time),'on film'),stat(Run.takes,Run.takes==1?'take':'takes')),el('div.finds',{},finds(v,i),el('span.purse',{html:HEARTSVG(RED,18)+save.purse+' to spend'})),
-        el('div.row',{},i<6?btn('Next',()=>onward(i),'b.go'):btn('Title',leave,'b.go'),shedBtn(()=>i<6?go(i+1):title()),btn('Photo',sharePhoto),btn('Again',()=>go(i)),btn('Menu',leave))))));
+        el('div.row',{},i<6?btn('Next',()=>onward(i),'b.go'):btn('Title',leave,'b.go'),shedBtn(after(i)),btn('Photo',sharePhoto),btn('Again',()=>go(i)),btn('Menu',leave))))));
     if(b>=.995)React.from('allbloom',0,{gap:0,p:2});else if(!Run.hits)React.from('clean',0,{gap:3});
   }
 
@@ -180,7 +186,7 @@ const UI=(()=>{
     const roll=el('div.roll',{},el('div',{},el('h1',{},'Flower Guy'),el('p.type',{},'The Director\u2019s Cut'),save.sig?signed():null),el('div',{},el('h2',{},'Cast'),el('dl',{},cast.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]))),
       out.length?el('div',{},el('h2',{},'Outtakes'),el('div.out',{},out.slice(0,14).map(s=>el('div.pola',{},el('img',{src:s.u,alt:''}),plaque(s))))):el('div',{},el('h2',{},'Outtakes'),el('p',{},'There weren\u2019t any. The Director checked twice.')),
       el('div',{},el('h2',{},'Your part in it'),el('dl',{},[['Flowers opened',S.blooms.toLocaleString('en')],['Hearts',S.hearts.toLocaleString('en')],['Jumps',S.jumps.toLocaleString('en')],['Bells bitten',S.bites],['Falls',S.falls+S.takes],['Times you got up',S.falls+S.takes],['Stood still, just looking',spoken(S.still)],['Time on set',spoken(S.time)],['Found the Director',spotTotal()+' of 7']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},String(b))]))),
-      el('p',{},'No flowers were harmed. Several were startled.'),el('div',{},el('h2',{},'Thank you for looking.'),el('div.row',{style:'margin-top:20px'},btn('Tell somebody',share,'b.go'),lastShot?btn('Photo',sharePhoto):null,btn('Back to the garden',()=>{slate(title,1)}))));
+      el('p',{},'No flowers were harmed. Several were startled.'),el('div',{},el('h2',{},'Thank you for looking.'),el('div.row',{style:'margin-top:20px'},btn('One more page',()=>Book.last(),'b.go')),el('div.row',{style:'margin-top:12px'},btn('Tell somebody',share),lastShot?btn('Photo',sharePhoto):null,btn('Back to the garden',()=>{slate(title,1)}))));
     open('credits',roll);let hold=0;pop.onwheel=pop.ontouchstart=pop.onpointerdown=()=>{hold=performance.now()+2600};const t0=performance.now();let last=t0;
     (function crawl(n){if(mode!='credits'){pop.onwheel=pop.ontouchstart=pop.onpointerdown=null;return}const d=Math.min(60,n-last||0);last=n;if(n>hold&&!calm)creep+=d*.052;else creep=pop.scrollTop;if(n>hold)pop.scrollTop=creep;requestAnimationFrame(crawl)})(t0);
     setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1})}},calm?9000:42000);
