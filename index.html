@@ -10,6 +10,12 @@
 <meta property="og:image" content="https://jgriffith3433.github.io/flower-guy/images/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4aa9d8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flower Guy">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -41,6 +47,8 @@ h1{margin:0;font-size:clamp(46px,13vmin,92px);line-height:1;font-weight:400;text
 #pad b.on{background:#fff;color:#1e1f21}#pad b.on svg{fill:#1e1f21}
 .touch.play #pad{display:flex}
 @media(max-height:420px){#pad b{width:62px;height:62px}#pad b[data-k=jump]{width:76px;height:76px}#pop{gap:7px;padding-bottom:12px}.row button{min-height:46px;font-size:20px}h1{font-size:44px}#pop p{font-size:16px}}
+@media(max-width:370px){#pad{padding-left:10px;padding-right:10px}#pad div{gap:7px}#pad b{width:62px;height:66px;font-size:13px}#pad b[data-k=jump]{width:78px;height:78px}#hud{gap:9px;font-size:21px;padding-left:10px;padding-right:10px}#hud canvas{height:26px}#hud button{padding:0 10px;font-size:15px}#gold svg{width:19px}}
+@media(max-height:500px) and (orientation:landscape){#pad{padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="Flower Guy game"></canvas>
 <div id="hud"><canvas id="pet" width="210" height="68" role="img" aria-label="Petals left"></canvas><span id="cnt" aria-label="Hearts">0</span><span id="gold" aria-label="Golden hearts"></span><button id="snd">Sound on</button><button id="pz">Pause</button></div>
@@ -181,7 +189,7 @@ function gain(n,x,y){
 }
 function hurt(){
   if(P.inv>0||mode!='play')return;
-  P.pet--;P.inv=1.6;P.ouch=.6;P.vy=-480;P.vx=-P.face*260;shake=.25;puff(P.x,P.y-70,PINK,12);tone(300,70,.35,'sawtooth',.11);
+  P.pet--;navigator.vibrate?.(60);P.inv=1.6;P.ouch=.6;P.vy=-480;P.vx=-P.face*260;shake=.25;puff(P.x,P.y-70,PINK,12);tone(300,70,.35,'sawtooth',.11);
   if(P.pet<=0)wilt();
 }
 function wilt(){
@@ -201,7 +209,7 @@ function step(dt){
   if(mode=='title'){cam.x=calm?0:(t*40)%(L.w-1400);for(const f of L.foes)foe(f,dt);for(const f of L.decor)f.b=1;return}
   if(mode=='win'){winT+=dt;P.happy=1;P.vx=0;P.vy+=2200*dt;if(P.ground){P.vy=0;if(!calm)jump(430)}move(dt);P.spin+=dt*8;if(winT<1.6&&Math.random()<.4)puff(P.x+R(-120,120),P.y-R(80,240),[RED,PINK,GOLD][Math.random()*3|0],2,160,1);camera(dt);return}
   if(mode!='play')return;
-  lt+=dt;P.inv-=dt;P.ouch-=dt;P.happy-=dt;chainT-=dt;jbuf-=dt;P.coy-=dt;if(chainT<0)chain=0;
+  lt+=dt;P.name-=dt;P.inv-=dt;P.ouch-=dt;P.happy-=dt;chainT-=dt;jbuf-=dt;P.coy-=dt;if(chainT<0)chain=0;
   /* moving platforms carry whoever stands on them */
   for(const m of L.plats){const k=(1-Math.cos(t*1.3))/2*m.d,ox=m.x,oy=m.y;m.x=m.x0+(m.vert?0:k);m.y=m.y0-(m.vert?k:0);m.dx=m.x-ox;m.dy=m.y-oy;if(P.plat==m){P.x+=m.dx;P.y+=m.dy}}
   const dir=(keys.right?1:0)-(keys.left?1:0),sp=keys.up&&P.ground?150:285;
@@ -316,7 +324,10 @@ const heartP=new Path2D('M0 15C-22 0 -18 -15 -8 -15C-3 -15 0 -11 0 -8C0 -11 3 -1
 const petalP=new Path2D('M0 0C-95 -60 -88 -205 -22 -226Q0 -210 22 -226C88 -205 95 -60 0 0Z');
 let W=0,H=0,z=1;
 function view(){
-  const w=innerWidth,h=innerHeight;z=Math.min(h/(ROWS*T),w/(9.6*T));
+  const w=innerWidth,h=innerHeight;
+  /* phones held sideways: keep a strip of soil under the action for the thumbs */
+  if(w>h&&h<500&&document.body.classList.contains('touch')){z=(h-44)/(ROWS*T);return{w:w/z,h:h/z,top:0}}
+  z=Math.min(h/(ROWS*T),w/(9.6*T));
   const ex=h/z-ROWS*T;return{w:w/z,h:h/z,top:-ex*.55};
 }
 /* anything detailed is painted once onto a small canvas, then stamped */
@@ -473,7 +484,7 @@ function drawP(){
 }
 
 function draw(){
-  const d=Math.min(devicePixelRatio||1,2),v=view(),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);
+  const d=Math.min(devicePixelRatio||1,sharp),v=view(),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);
   if(W!=w||H!=h){W=cv.width=w;H=cv.height=h}
   g.setTransform(z*d,0,0,z*d,0,-v.top*z*d);
   g.fillStyle=lin(g,v.top,10*T,...th.sky);g.fillRect(0,v.top,v.w,v.h);
@@ -527,9 +538,12 @@ function draw(){
     g.beginPath();g.moveTo(298,570+b);g.lineTo(290,628+b);g.bezierCurveTo(335,700,362,765,362,830);g.bezierCurveTo(362,900,318,950,262,995);g.lineTo(150,1500);g.lineTo(700,1500);g.lineTo(575,995);g.lineTo(457,882);g.lineTo(510,768);g.lineTo(395,763);g.lineTo(395,622+b);g.lineTo(450,570+b);g.closePath();
     g.lineJoin='miter';g.strokeStyle='#fff';g.lineWidth=26;g.stroke();g.fillStyle=SAGE;g.fill();
     g.translate(0,b);face({all:1,spin:calm?0:t*.25,lw:13,eye:1.1,happy:0});g.restore();
-    g.save();g.translate(v.w/2,v.top+v.h*.32);g.scale(s*2.6,s*2.6);for(let i=0;i<3;i++){const a=t*(.7+i*.12)+i*2.1;drawBee({x:Math.cos(a)*(118+i*6),y:Math.sin(a*1.4)*48,f:Math.sin(a)>0?-1:1,on:1})}g.restore();
+    g.save();g.translate(v.w/2,v.top+v.h*.32);g.scale(s*2.6,s*2.6);for(let i=0;i<3;i++){const a=t*.6+i*2.09;drawBee({x:Math.cos(a)*100,y:Math.sin(a)*96,f:Math.sin(a)>0?-1:1,on:1})}g.restore();
   }
   if(wipe>0&&mode!='title'){g.fillStyle=INK;g.globalAlpha=Math.min(1,wipe*1.4);g.fillRect(0,v.top,v.w,v.h);g.globalAlpha=1}
+  if(mode=='play'&&P.name>0){g.globalAlpha=Math.min(1,P.name*2);g.textAlign='center';g.lineJoin='round';g.strokeStyle=INK;const y=v.top+v.h*.27;
+    g.font='24px "Lilita One","Arial Black",sans-serif';g.lineWidth=7;g.strokeText('Level '+(li+1),v.w/2,y-38);g.fillStyle='#fff';g.fillText('Level '+(li+1),v.w/2,y-38);
+    g.font='42px "Lilita One","Arial Black",sans-serif';g.lineWidth=9;g.strokeText(LEVELS[li][0],v.w/2,y);g.fillStyle=LEM;g.fillText(LEVELS[li][0],v.w/2,y);g.globalAlpha=1}
   hud();
 }
 let hk='';
@@ -552,10 +566,10 @@ function title(){
   load(0);setMode('title');
   const touch=document.body.classList.contains('touch');
   pop('Flower Guy',touch?'Bring the garden into bloom. Befriend the bees. Collect every heart.':'Bring the garden into bloom, befriend the bees, collect every heart.\nArrows run, Space jumps (hold to float), Up stretches.',
-    [['Play',()=>play(Math.min(save.open,3)-1)],...LEVELS.map((_,i)=>['Level '+(i+1),()=>play(i),1,i>=save.open])]);
+    [['Play',()=>play(Math.min(save.open,3)-1)],...(save.open>1?LEVELS.map((_,i)=>['Level '+(i+1),()=>play(i),1,i>=save.open]):[])]);
 }
 function audio(){try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}
-function play(i){audio();load(i);$('pop').hidden=true;document.activeElement?.blur();setMode('play');P.name=1;say(P.x+150,5*T,'Level '+(i+1)+': '+LEVELS[i][0],LEM);pops[0].l=2.4}
+function play(i){audio();load(i);$('pop').hidden=true;document.activeElement?.blur();setMode('play');P.name=2.6}
 function win(){
   setMode('win');winT=0;[0,4,7,12,16,19,24].forEach((s,i)=>tone(N(s),N(s),.25,'triangle',.15,i*.09));
   const b=save.best[li]||0,nb=hearts>b;if(nb)save.best[li]=hearts;save.open=Math.max(save.open,Math.min(3,li+2));store();
@@ -595,9 +609,13 @@ $('pz').onclick=()=>mode=='pause'?resume():pause();
 $('snd').onclick=()=>{flip();$('snd').blur()};
 
 /* ================= LOOP ================= */
+/* slower phones: trade a little sharpness for smoothness */
+let sharp=2,slow=0;
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 let last=0,acc=0;
 function frame(n){
-  acc=Math.min(.1,acc+(n-last)/1000||0);last=n;
+  const ms=n-last||0;if(mode=='play'&&ms<200){slow=slow*.97+ms*.03;if(slow>24&&sharp>1){sharp-=.25;slow=12}}
+  acc=Math.min(.1,acc+ms/1000);last=n;
   if(!window.manual){while(acc>=1/120){step(1/120);acc-=1/120}music();draw()}
   requestAnimationFrame(frame);
 }

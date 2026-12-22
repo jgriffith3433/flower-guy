@@ -18,6 +18,8 @@ You are Flower Guy. Run through three living gardens (a morning meadow, sunset c
 | Stretch your neck | ↑, W or X | Stretch |
 | Pause | P or Esc | Pause |
 
+**On a phone:** it works upright or sideways. For full screen, use your browser's "Add to Home Screen" option.
+
 ## Friends
 
 - **Bees** sleep around the garden. Wake one and it follows you, fetches hearts and chases off wasps.
