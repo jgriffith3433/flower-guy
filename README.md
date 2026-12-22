@@ -6,7 +6,7 @@
 
 [![Flower Guy runs, floats on his petals and collects hearts](images/gameplay.gif)](https://jgriffith3433.github.io/flower-guy/)
 
-You are Flower Guy. Run, float on your petals, stretch your neck and collect every heart across three levels.
+You are Flower Guy. Run through three living gardens (a morning meadow, sunset cliffs and a midnight garden), and the flowers bloom as you pass. Wake the bees, dodge the wasps and collect every heart.
 
 ## Controls
 
@@ -18,15 +18,30 @@ You are Flower Guy. Run, float on your petals, stretch your neck and collect eve
 | Stretch your neck | ↑, W or X | Stretch |
 | Pause | P or Esc | Pause |
 
-## How it works
+## Friends
+
+- **Bees** sleep around the garden. Wake one and it follows you, fetches hearts and chases off wasps.
+- **Butterflies** lend you their wings for a few seconds. Hold jump to fly.
+- **Ladybugs** give you a petal back.
+- **Mushrooms** bounce you high into the air.
+
+## Watch out for
+
+- **Beetles** march along the ground. Land on them.
+- **Snails** hide when you land on them. Then kick the shell to bowl over other bugs.
+- **Wasps** hover in your way. Bop them with a stretched neck, or let a bee handle it.
+- **Spiders** drop down on threads.
+- **Brambles** are just sharp. Jump over them.
+
+## Hearts and petals
 
 - **Hearts** are your score. Grab them quickly, one after another, for a bonus.
-- **Golden hearts** are worth 10. Each level hides three.
-- **Heart blocks** pop open when you hit them with your head. Jump into them or stretch up.
+- **Golden hearts** are worth 10. Each level has three.
+- **Honeycomb blocks** hold hearts. Hit them with your head.
 - **Petals** are your health. You have five, and every 25 hearts grows one back.
-- **Grumpy bugs** can be bopped by landing on them. Your stretched head also knocks them out.
-- **Mushrooms** launch you high into the air.
-- **Checkpoints** are the heart flags. Lose all your petals and you go back to the last one.
+- **Checkpoints** are the hearts on vines. Lose all your petals and you go back to the last one.
+
+The flowers are daisies, poppies, tulips, cornflowers, buttercups, sunflowers, cosmos, lavender, foxgloves, bluebells, phlox and moonflowers.
 
 Your best scores and unlocked levels are saved in your own browser.
 
@@ -41,7 +56,8 @@ The whole game is one file, `index.html`, in plain HTML, CSS and JavaScript. Lev
 ```js
 b.g(14);      // 14 tiles of ground
 b.h(5,5,5,1); // 5 hearts in an arc, 5 tiles along and 5 up
-b.e(8);       // a grumpy bug, 8 tiles along
+b.e(8);       // a beetle, 8 tiles along
+b.bee(10,3);  // a sleeping bee
 b.gap(3);     // a 3-tile gap
 ```
 
