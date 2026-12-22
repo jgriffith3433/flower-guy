@@ -61,7 +61,7 @@ const mx=x=>flipped()?innerWidth-x:x;                                       // w
 const point=e=>{pointer.x=mx(e.clientX)/innerWidth;pointer.y=e.clientY/innerHeight;pointer.at=t};
 addEventListener('pointerdown',e=>{
   if(e.pointerType!='mouse'&&!touchy()){document.body.classList.add('touch');measureSoon()}
-  wakeUp(e);point(e);if(e.target.closest?.('button,input,#pop,#load'))return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0,free:e.pointerType=='mouse'||e.clientY<upper()});if(e.pointerType=='mouse'||e.clientY<upper())pointer.look=t;
+  wakeUp(e);point(e);if(e.target.closest?.('button,input,#load')||e.target.closest?.('#pop')&&e.target.id!='pop')return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0,free:e.pointerType=='mouse'||e.clientY<upper()});if(e.pointerType=='mouse'||e.clientY<upper())pointer.look=t;
   if(L?.hold&&mode=='play'){STORY[6].pressed();return}
   if(mode!='play'||e.pointerType=='mouse')return;if(cine){hurry();return}
   if(e.clientY<upper())return;
@@ -85,6 +85,7 @@ addEventListener('touchmove',e=>{if(!e.target.closest?.('.scroll,.done,.tabs,#po
 /* touching things that aren't buttons */
 function poke(x,y,free){
   if(mode=='prologue'){tapSeed();return}
+  if(mode=='shed'){const s=Shed.spot;if(s&&Math.hypot(x-s[0],y-s[1])<s[2]+14){Shed.tap=t;Snd.fx.shut();React.from('notforsale',0,{gap:.2,p:2})}return}
   if(mode=='title'){if(Math.hypot(x-innerWidth/2,y-innerHeight*(innerHeight>innerWidth?.42:.4))<Math.min(innerWidth,innerHeight)*.24){faceLook.poke=t;Snd.fx.heart(Math.random()*8|0);React.on('poke')}return}
   if(mode!='play'||!P)return;
   if(spotAt&&Math.hypot(x-spotAt.x,y-spotAt.y)<spotAt.r&&L.found==null){L.found=t;Run.spot=1;bank();friend('director');Snd.fx.shut();const w=[(x/Z)+cam.x,(y/Z)+sceneV.top+cam.y];say(w[0],w[1]-60,Run.i==5?'!':'Found the Director!',LEM,1.8);ev('spot');return}

@@ -51,13 +51,18 @@ const UI=(()=>{
     const b=btn(wide()?'Small screen':'Full screen',()=>{const p=wide()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):f.call(d,{navigationUI:'hide'});p?.catch?.(()=>{});setTimeout(()=>{b.textContent=wide()?'Small screen':'Full screen'},350)});return b;
   }
 
+  /* the way to the greenhouse, with a small number if there is something he could buy */
+  function shedBtn(next){const n=Object.keys(GROW).filter(canBuy).length,b=btn('Greenhouse',()=>UI.shed(next));if(n)b.append(el('sup',{},String(n)));return b}
+  /* what comes after a scene */
+  function onward(i){if(i>5)return leave();const on=()=>go(i+1);if(Object.keys(GROW).some(canBuy))slate(()=>UI.shed(on),1);else on()}
+
   /* ---------- title ---------- */
   let greeted=0;
   function title(){
     mode='title';cine=lock=0;acts=[];Dir.hush();ready(titleI=titlePlace());Snd.track('title',.35);Snd.place(SCENES[titleI].amb);const c=save.cur;
     open('title',el('div.menu',{},el('h1',{},'Flower Guy'),el('div.sub.type',{},save.done?'The Director\u2019s Cut':'The Director\u2019s Cut'),
       btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():go(Math.min(7,save.open)-1),'b.go'),
-      el('div.row',{},btn('Scenes',scenes),btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)),bigScreen())));
+      el('div.row',{},btn('Scenes',scenes),save.open>1||save.purse>24?shedBtn(null):null,btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)))));
     if(!greeted){greeted=1;if(save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(backLine(Date.now()-lastSeen),{p:2}),900)}
   }
   /* make sure the scenery for a place exists, and put the others away */
@@ -111,6 +116,7 @@ const UI=(()=>{
       el('div.line',{},el('span',{},'Thumb controls',el('small',{},'Which side the stick is on')),seg('swap',[[0,'Stick left'],[1,'Stick right']],v=>document.body.classList.toggle('swap',!!v))),
       el('div.line',{},el('span',{},'Your last self',el('small',{},'Plays your best take next to you when you repeat a scene')),seg('echo',[[1,'On'],[0,'Off']])),
       el('div.line',{},el('span',{},'Screen shake'),seg('shake',[[1,'On'],[0,'Off']])),
+      bigScreen()?el('div.line',{},el('span',{},'Full screen'),bigScreen()):null,
       el('div.line',{},el('span',{},'Start all over',el('small',{},'Forgets everything saved on this device')),btn('Erase',()=>ask('Erase everything?','Scenes, golden hearts, friends and outtakes will all be gone.',['Keep it',()=>settings(goBack)],['Erase it all',()=>{try{localStorage.removeItem(SKEY);for(let i=0;i<7;i++)localStorage.removeItem(Echo.key(i))}catch{}save=freshSave();location.reload()}])))
     ))));if(top)pop.querySelector('.set').parentNode.scrollTop=top;
   }
@@ -156,8 +162,8 @@ const UI=(()=>{
   function results(){
     quote=verdict(L.decor.length?Run.blooms/L.decor.length:1);const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';
     open('',el('div.card',{style:'width:min(100%,780px)'},el('div.done',{},el('div.pola',{},sh?el('img',{src:sh.u,alt:'The moment the scene ended'}):null,'Scene '+(i+1)+', take '+Run.takes),
-      el('div',{},el('h2',{},'Cut. Print it.'),el('p.say',{},verdict(b)),el('div.stats',{},stat(Run.hearts,Run.newBest?'hearts, a best':'hearts'),stat(Math.round(b*100)+'%','in bloom'),stat(clock(Run.time),'on film'),stat(Run.takes,Run.takes==1?'take':'takes')),finds(v,i),
-        el('div.row',{},i<6?btn('Next scene',()=>go(i+1),'b.go'):btn('Title',leave,'b.go'),btn('Photo',sharePhoto),btn('Again',()=>go(i)),btn('Menu',leave))))));
+      el('div',{},el('h2',{},'Cut. Print it.'),el('p.say',{},verdict(b)),el('div.stats',{},stat(Run.hearts,Run.newBest?'hearts, a best':'hearts'),stat(Math.round(b*100)+'%','in bloom'),stat(clock(Run.time),'on film'),stat(Run.takes,Run.takes==1?'take':'takes')),el('div.finds',{},finds(v,i),el('span.purse',{html:HEARTSVG(RED,18)+save.purse+' to spend'})),
+        el('div.row',{},i<6?btn('Next',()=>onward(i),'b.go'):btn('Title',leave,'b.go'),shedBtn(()=>i<6?go(i+1):title()),btn('Photo',sharePhoto),btn('Again',()=>go(i)),btn('Menu',leave))))));
     if(b>=.995)React.from('allbloom',0,{gap:0,p:2});else if(!Run.hits)React.from('clean',0,{gap:3});
   }
 
@@ -176,5 +182,5 @@ const UI=(()=>{
     setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1})}},calm?9000:42000);
   }
   let creep=0;
-  return Object.assign(api,{gift,giftDone,gone,films,filmOf,title,scenes,book,settings,pause,resume,finish,results,credits,hud,saved,toast,close,open,ready,leave,ask,saveNow,el,btn,reset(){seenHud='';from='title';creep=0;gone()}});
+  return Object.assign(api,{open,heartSvg:HEARTSVG,gift,giftDone,gone,films,filmOf,title,scenes,book,settings,pause,resume,finish,results,credits,hud,saved,toast,close,open,ready,leave,ask,saveNow,el,btn,reset(){seenHud='';from='title';creep=0;gone()}});
 })();

@@ -329,6 +329,10 @@ const POOL={
  wall:['You\u2019re holding on to a wall. With leaves.|I\u2019m not going to question it.'],
  caught:['Got you.','And again. I\u2019m quite fast, when I want to be.','I drew that one with my eyes shut.'],
  planted:['Everything heard that.'],
+ buy:['He says thank you. Not out loud.','You\u2019ve grown. I mean that. Look, there\u2019s a pot.','Hearts well spent. What else were you going to do, keep them?','He\u2019s putting that in the jar. It takes him a while.','That one\u2019s been waiting for somebody to pick it.','Good choice. He\u2019d have said that about any of them.'],
+ poor:['Gary\u2019s looking at you. He isn\u2019t judging. He\u2019s just slow to look away.','Not enough hearts. That sounds sadder than it is.'],
+ allgrown:['That\u2019s everything. You\u2019ve grown all of it.|He\u2019s going to need a bigger greenhouse.'],
+ notforsale:['I\u2019m not for sale.|How much were you going to offer, though?','I just come here for the light.'],
  pokegary:['Don\u2019t rush him.'],
  paused:[n=>'You paused. We all held very still.',n=>plural(Math.round(n),'second')+'. He didn\u2019t breathe.',n=>'Welcome back. Everybody\u2019s exactly where you left them. That\u2019s the nice thing about us.'],
  away:['You left. It\u2019s all right. I just want you to know it went dark in here.','You went and looked at something else. Was it as strange as this?','Back again. Whatever that was, it wasn\u2019t a flower.'],
@@ -360,6 +364,19 @@ const BASICS={
  bite:{name:'Bite a bell',how:by('Stretch up under a bell','Hold the up arrow under a bell')}
 };
 const words=x=>typeof x=='function'?x():x;
+
+/* ---------- the greenhouse ---------- */
+const SHED={
+ first:'This is Gary\u2019s greenhouse. He got here before you. Obviously.|Hearts are money in here. Pick something, and he\u2019ll grow it for you.',
+ petals:{name:'Another Petal',what:'One more petal. One more mistake.'},
+ scent:{name:'Sweeter Scent',what:'Hearts come to you from further away.'},
+ neck:{name:'Longer Neck',what:'You can reach higher.'},
+ float:{name:'Wider Petals',what:'You come down more slowly.'},
+ roots:{name:'Quick Roots',what:'Lost petals grow back sooner.'},
+ legs:{name:'Stronger Legs',what:'You run faster and jump higher.'},
+ bee:{name:'Four\u2019s Lunch',what:'She pushes harder, and naps less.'},
+ net:{name:'Another Pencil',what:'I can catch you one more time.'}
+};
 
 /* reached once, when a total passes a number */
 const COUNTS={
@@ -457,6 +474,9 @@ const AWARDS={
  fan:['Fan Club','Find the Director in all seven scenes'],
  gold:['Heart of Gold','Find all 21 golden hearts'],
  wrap:['That\u2019s a Wrap','Finish the game'],
+ grow:['Green Fingers','Grow something in the greenhouse'],
+ thumbs:['Full Bloom','Grow something as far as it goes'],
+ garden:['Head Gardener','Grow everything in the greenhouse'],
  mirror:['The Other Left','Finish a scene in the mirror cut']
 };
 /* petals to wear: how they are earned */

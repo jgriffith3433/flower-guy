@@ -21,6 +21,7 @@ function draw(){
   g.globalAlpha=1;g.globalCompositeOperation='source-over';base();g.textAlign='center';g.textBaseline='alphabetic';
   if(mode=='load')return;
   if(mode=='prologue')drawPrologue(g,v);
+  else if(mode=='shed')drawShed(g,v);
   else if(mode=='title'||mode=='credits'||!L)drawTitle(g,v);
   else drawScene(v);
   base();if(clapper)drawJaws(g,v,clapper);if(card)drawCard(g,v,card);
