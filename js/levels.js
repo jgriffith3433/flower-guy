@@ -1,0 +1,213 @@
+'use strict';
+/* Flower Guy: the layout of every scene.
+
+   Units are tiles. Heights count up from the bottom, so ground of height 3 means you stand at 3.
+   g(length,height) lays ground, gap(length) leaves a hole. Everything after that is placed from
+   the left end of the last piece:  h(4,5,3) is three hearts, 4 along and 5 up. */
+function build(i){
+  const L={i,x:0,s:0,h:0,col:[],used:{},shown:{},hearts:[],golds:[],reel:null,foes:[],thorns:[],springs:[],plats:[],hooks:[],flags:[],hints:[],ladies:[],flies:[],npcs:[],props:[],winds:[],cues:[],decor:[],slick:[],rings:[],water:0,start:[3.5*T,10*T],goal:0,goalY:0,side:0,inks:[]};
+  const X=dx=>(L.s+dx)*T,Y=y=>(ROWS-y)*T,set=(x,y,v)=>{if(y>=0)(L.col[x]??=[])[y]=v};
+  const foe=(kind,dx,y,o={})=>{const f={kind,x:X(dx+.5),y,r:20,vx:0,ph:dx*1.7,...o};f.home={...f};L.foes.push(f);return f};
+  const plat=(k,dx,top,w,o={})=>{const m={k,x:X(dx),y:Y(top),x0:X(dx),y0:Y(top),w:w*T,dx:0,dy:0,ph:dx,...o};L.plats.push(m);return m};
+  const b={L,X,Y,
+    at(dx,y){L.start=[(dx+.5)*T,Y(y)]},
+    g(n,h=2){L.s=L.x;L.h=h;for(let k=0;k<n;k++)for(let y=0;y<h;y++)set(L.x+k,y,1);L.x+=n},
+    gap(n){L.s=L.x;L.x+=n},
+    roof(dx,y,n,m){for(let k=0;k<n;k++)for(let j=0;j<m;j++)set(L.s+dx+k,y+j,1)},
+    b(dx,y,n=1,m=1){for(let k=0;k<n;k++)for(let j=0;j<m;j++)set(L.s+dx+k,y+j,2)},     // wooden blocks
+    q(dx,y){set(L.s+dx,y,3)},                                                         // honeycomb: knock it with your head
+    p(dx,top,n){for(let k=0;k<n;k++)set(L.s+dx+k,top-1,4)},                           // a branch you can jump up through
+    ghost(dx,top,n){for(let k=0;k<n;k++)set(L.s+dx+k,top-1,6)},                       // only visible in the reflection
+    h(dx,y,n=1,arc=0){for(let k=0;k<n;k++)L.hearts.push({x:X(dx+k+.5),y:Y(y+.5+(n>1?arc*Math.sin(k/(n-1)*Math.PI):0))})},
+    col(dx,y,n){for(let k=0;k<n;k++)b.h(dx,y+k)},
+    path(n,...p){const seg=p.length-1;for(let k=0;k<n;k++){const u=k/(n-1)*seg,j=Math.min(seg-1,Math.floor(u)),f=u-j,e=f*f*(3-2*f);L.hearts.push({x:X(lerp(p[j][0],p[j+1][0],f)+.5),y:Y(lerp(p[j][1],p[j+1][1],e)+.5)})}},
+    k(dx,y){L.golds.push({x:X(dx+.5),y:Y(y+.5),gold:1})},
+    reel(dx,y){L.reel={x:X(dx+.5),y:Y(y+.5)}},
+    e(dx,y=L.h,o){foe('beetle',dx,Y(y)-18,{vx:-65,...o})},
+    sn(dx,y=L.h){foe('snail',dx,Y(y)-18,{vx:-28})},
+    f(dx,y,a=1.1,o){const v=Y(y+.5);foe('wasp',dx,v,{y0:v,x0:X(dx+.5),amp:a*T,...o})},
+    sp(dx,y,drop=3){foe('spider',dx,Y(y),{y0:Y(y-drop/2),amp:drop/2*T})},
+    mole(dx,ph=dx*.7){foe('mole',dx,Y(L.h)-18,{ph})},
+    pike(dx,ph=dx*.9,a=5.2){foe('pike',dx,L.water+90,{ph,amp:a*T,in:1})},
+    bag(dx,y,skin){const v=Y(y);foe('bag',dx,v,{y0:v,skin})},
+    t(dx,n=1){for(let k=0;k<n;k++)L.thorns.push({x:X(dx+k),y:Y(L.h)})},
+    s(dx,y=L.h,k='shroom',v=1300){L.springs.push({x:X(dx+.5),y:Y(y),z:0,k,v})},
+    m(dx,top,d,vert=0,w=2.6){plat('leaf',dx,top,w,{d:d*T,vert})},
+    pad(dx,w=2.5){const m=plat('pad',dx,0,w,{z:0});m.y=m.y0=L.water-9;m.reset=()=>{m.z=0;m.off=0}},
+    crumb(dx,top,w=2){const m=plat('crumb',dx,top,w,{f:0,v:0});m.reset=()=>{m.f=0;m.v=0;m.y=m.y0;m.off=0}},
+    flip(dx,top,w,grp){L.flips=1;plat('flip',dx,top,w,{grp})},
+    ride(who,dx,top,w,v,...p){const q=p.map(([a,c])=>[X(dx+a),Y(top+c)]),ls=[];let len=0;for(let k=1;k<q.length;k++){const d=Math.hypot(q[k][0]-q[k-1][0],q[k][1]-q[k-1][1]);ls.push(d);len+=d}
+      const m=plat('ride',dx,top,w,{who,v,len,u:0,go:0,at(u){let d=u*len;for(let k=0;k<ls.length;k++){if(d<=ls[k]||k==ls.length-1){const f=ls[k]?d/ls[k]:0,e=(1-Math.cos(f*Math.PI))/2;return[lerp(q[k][0],q[k+1][0],f),lerp(q[k][1],q[k+1][1],e)]}d-=ls[k]}}});m.reset=()=>{m.u=0;m.go=0};return m},
+    hook(dx,y){L.hooks.push({x:X(dx+.5),y:Y(y),z:0})},                                // a bell to bite
+    wind(dx,y,w,h,vx,vy){L.winds.push({x:X(dx),y:Y(y+h),w:w*T,h:h*T,vx,vy})},
+    slick(dx,n){L.slick.push([L.s+dx,L.s+dx+n])},
+    c(dx){L.flags.push({x:X(dx+.5),y:Y(L.h)})},                                       // a mark: progress is saved here
+    lady(dx,y=L.h){L.ladies.push({x:X(dx+.5),y:Y(y)-4})},
+    fly(dx,y){L.flies.push({x:X(dx+.5),y:Y(y+.5),off:0})},
+    npc(k,dx,o={}){const n={k,x:X(dx+.5),y:Y(o.y??L.h),f:1,...o};n.y=Y(o.y??L.h);L.npcs.push(n);return n},
+    prop(k,dx,o={}){const p={k,x:X(dx+.5),y:Y(o.y??L.h),...o};p.y=Y(o.y??L.h);L.props.push(p);return p},
+    hint(dx,y,k){L.hints.push({x:X(dx+.5),y:Y(y),k})},
+    say(dx,id,o={}){L.cues.push({x:X(dx),id,...o})},                                  // a line for the Director
+    on(dx,f,o={}){L.cues.push({x:X(dx),f,...o})},                                     // something that happens
+    ink(dx,top,n,trig,o={}){L.inks.push({x:L.s+dx,y:top-1,n,at:trig==null?null:X(trig),i:0,...o})},   // drawn while you watch
+    goal(dx){L.goal=X(dx+1);L.goalY=Y(L.h)}
+  };
+  PLAN[i](b,L);
+  L.w=L.x*T;
+  /* plant the garden: buds wherever there is open soil */
+  const busy=[...L.thorns.map(h=>h.x+T/2),...L.springs.map(q=>q.x),...L.flags.map(q=>q.x)],no=(x,y)=>busy.some(q=>Math.abs(q-x)<T*.8);
+  for(let x=1;x<L.x-1;x++){const c=L.col[x];if(!c)continue;
+    for(let y=0;y<c.length;y++){if(c[y]!=1||c[y+1]||c[y+2]||(c[y+1]==null&&L.bare?.(x,y+1)))continue;
+      for(let j=0;j<2;j++){const r=rnd(x*2+j+i*77+y),px=(x+.2+j*.5+r*.2)*T,thin=L.thin?.(x)??.3;if(r<thin||no(px))continue;
+        const set=L.flora?.(x,y+1)||KINDS[i];L.decor.push({x:px,y:(ROWS-1-y)*T,k:set[Math.floor(rnd(x*5+j*3+i)*set.length)],s:.72+rnd(x+j*9)*.5,b:0,push:0,tilt:(rnd(x*3+j)-.5)*.5})}}}
+  if(L.water&&!L.mirror)for(let x=2;x<L.x;x++){if(!L.col[x]?.length&&rnd(x*3)>.62&&!L.plats.some(m=>m.k=='pad'&&x*T>m.x-60&&x*T<m.x+m.w+20))L.decor.push({x:(x+.5)*T,y:L.water+8,k:'waterlily',s:.8+rnd(x)*.4,b:0,push:0,tilt:0})}
+  L.total=L.hearts.length;return L;
+}
+
+const PLAN=[
+/* ================= 1. THE MEADOW: learn to be a flower ================= */
+b=>{
+ b.at(15,2);
+ b.g(23);b.prop('board',5,{s:['NOTHING','THIS WAY']});b.reel(1.2,2.4);b.say(11,'left',{left:1});b.hint(18.5,6.2,'walk');
+ b.g(11);b.h(1,2,6);b.say(-1,'hearts');b.hint(9.2,6.6,'jump');b.say(6,'leap',{on:()=>!Run.said.jumped});
+ b.g(5,3);b.h(1,5.4,3,.6);
+ b.g(6,4);b.h(1,4,3);b.say(1,'gap');b.hint(4.6,9.4,'float');
+ b.gap(6);b.h(0,6.4,6,1.2);
+ b.g(16,3);b.on(1,()=>ev('overgap'));b.npc('gary',6,{f:1});b.say(3,'gary');b.e(12);b.say(8.4,'beetle');b.h(10,6.4,4,.7);
+ b.g(13,3);b.say(1,'stretch');b.hint(3.6,8.8,'stretch');b.col(4,5,2);b.col(6,5,2);b.q(8,7);b.q(9,7);b.col(11,5,2);
+ b.g(8,3);b.say(1,'bite');b.hook(5.4,7.7);b.hint(3,9.6,'bite');
+ b.g(9,9);b.h(2,9,6);b.on(1,()=>Run.said.bitten||(Run.said.bitten=1,Dir.line('bitten')));
+ b.gap(12);b.path(10,[0,9.6],[11,4.4]);
+ b.g(20,2);b.c(1);b.say(3,'bee',{on:()=>!St.four});b.prop('bigdaisy',9,{id:'bed'});b.e(16);b.h(13,5.4,4,.8);
+ b.g(15,2);b.s(4);b.say(.5,'spring');b.p(7,8,5);b.h(7,8,3);b.k(10,12.4);b.e(9);b.e(13);
+ b.gap(6);b.m(.8,3,2.6);b.h(0,6,6,1);
+ b.g(12,4);b.say(1,'spot');b.lady(2);b.b(6,4,3);b.b(7,5,2);b.q(8,9);b.h(6,7,3,1);
+ b.g(5,2);b.fly(2,4);b.say(-.5,'fly');
+ b.gap(22);b.p(7,5,2);b.p(15,6,2);b.path(14,[0,5],[6,9],[13,5.4],[20,9]);b.k(11,11.4);
+ b.g(6,3);b.c(2);
+ b.g(27,2);b.sn(5);b.say(1,'bowl');b.e(11);b.e(14);b.e(17);b.h(9,2,8);b.b(21,2,2,2);b.k(21.5,9);
+ b.gap(5);b.h(0,5,5,1);
+ b.g(31,2);b.prop('hivetree',12,{id:'hive'});b.on(7,()=>STORY[0].hive());b.npc('gary',21,{f:1,end:1});b.say(18.5,'garyend');b.goal(25);
+},
+/* ================= 2. THE POND: things that hold you for a moment ================= */
+b=>{
+ b.at(4,2);b.L.water=b.Y(1.3);
+ b.g(16,2);b.say(8,'rain');b.h(7,2,5);b.sn(13);
+ b.g(14,3);b.npc('franklin',7,{f:1,id:'frank'});b.on(3.6,()=>STORY[1].meet());b.h(10,3,3);
+ b.gap(14);b.say(-1.4,'pads');b.pad(.8);b.pad(5.4);b.pad(10);b.h(1.4,3.4,2);b.h(3.6,5.6,2);b.h(6,3.4,2);b.h(8.2,5.6,2);b.h(10.6,3.4,2);
+ b.g(6,3);b.say(.4,'look');b.h(1,3,4);
+ b.gap(3);b.g(2,2);b.s(.5,2,'frog',1260);b.say(-4,'frogs');b.col(.5,5,4);
+ b.gap(3);b.g(10,7);b.h(1,7,4);b.hook(7,12.2);b.k(7,16.4);b.sn(3);
+ b.gap(3);b.path(4,[-1,8.6],[2.4,5]);
+ b.g(14,3);b.sn(4);b.sn(9);b.q(6,7);b.q(7,7);b.c(12);
+ b.gap(38);b.say(-1.8,'dragon');b.ride('duchess',.5,3.4,3,172,[0,0],[9,3.2],[18,.4],[27,3.8],[34,.2]);b.sp(8.6,12,4.6);b.sp(18,10.4,5);b.f(26,8.6,.8);b.path(24,[2,6],[9,9.8],[18,6],[27,10.2],[33,6]);
+ b.g(12,3);b.c(1);b.on(4,()=>STORY[1].lens());b.h(3,3,6);
+ b.gap(19);b.say(-1.4,'pike');b.pad(1);b.pike(4.4,0);b.pad(5.8);b.pike(9.2,1.4);b.pad(10.6);b.pike(13.8,.5);b.pad(15.2);b.h(4,5.4,2);b.h(8.8,5.4,2);b.h(13.4,5.4,2);b.reel(9.4,9.2);
+ b.g(6,3);b.lady(2);b.sn(4);
+ b.gap(3);b.g(2,2);b.s(.5,2,'frog',1260);b.hook(2.4,12);b.hook(6.6,15.4);b.col(4.6,12.4,3);
+ b.gap(9);b.p(6.4,15,3);b.k(7.4,19.6);b.pad(2);b.pad(5.8);b.pike(4.8,.8,4.4);
+ b.g(17,3);b.c(1);b.npc('josephine',9,{f:-1,id:'jo'});b.on(5,()=>STORY[1].deliver());b.h(12,3,4);
+ b.gap(6);b.pad(1.8);b.h(0,5,6,1);
+ b.g(29,2);b.prop('couple',12,{id:'couple'});b.on(6,()=>STORY[1].ending());b.npc('gary',19,{f:1,end:1,hat:'snorkel'});b.say(16.6,'garyend');b.goal(23);
+},
+/* ================= 3. THE CLIFFS: climb with the wind ================= */
+b=>{
+ b.at(4,2);
+ b.g(17,2);b.h(8,2,5);b.say(9,'sun1');b.e(14);
+ b.g(6,4);b.h(1,4,4);
+ b.gap(12);b.say(-1.5,'leaf');b.crumb(.8,4,2.2);b.crumb(4.4,5,2.2);b.crumb(8,6,2.2);b.h(2.4,7,2);b.h(6,8,2);b.h(9.6,8.6,2);
+ b.g(11,6);b.say(1,'sun2');b.e(6);b.say(7,'wind');b.h(3,6,4);
+ b.gap(6);b.wind(.2,2,5.6,14,0,-330);b.say(-1,'lift');b.col(2.6,8,7);
+ b.g(9,13);b.c(2);b.f(6,16,1);b.h(3,13,5);
+ b.gap(17);b.say(-2,'gust');b.wind(-1,9,19,12,170,0);b.path(12,[0,16],[8,14.4],[16,12.6]);b.f(6,17.6,1.2);b.f(12,13.4,1.2);
+ b.g(12,11);b.say(1,'sun3');b.sn(5);b.e(9);b.q(6,15);b.q(7,15);
+ b.g(6,14);b.hook(2.5,19.4);b.p(4,20.4,2);b.k(4.5,24.4);b.h(1,14,2);
+ b.g(5,17);b.say(1,'harold');b.lady(3);
+ b.gap(13);b.crumb(1,17,2);b.crumb(4.4,18,2);b.crumb(7.8,19,2);b.f(3.4,20.4,1.2,{dive:1});b.h(1.4,19,1);b.h(4.8,20,1);b.h(8.2,21,1);
+ b.g(10,19);b.c(2);b.say(4,'up');b.h(4,19,4);b.e(7);
+ b.gap(24);b.wind(1,10,4.4,17,0,-330);b.wind(10.4,10,4.4,20,0,-350);b.wind(18.6,10,4.6,20,0,-330);b.col(3,21,4);b.path(7,[5.4,24],[10,20]);b.col(12.4,20,6);b.path(5,[14.6,25.6],[18.4,22]);b.f(8,22,1.4);b.f(16.6,22.6,1.4,{dive:1});b.k(12.4,29.6);
+ b.g(8,22);b.sn(4);b.hook(6.4,26.8);
+ b.g(7,28);b.reel(-8.4,31.4);b.h(1,28,4);b.c(4);
+ b.gap(9);b.m(.8,28,5.4);b.f(4.4,31.6,1.3);b.h(1,31.4,7,1);b.k(4.6,35.2);
+ b.g(34,28);b.say(3,'top');b.prop('harold',17,{id:'harold',tall:300});b.on(11.4,()=>STORY[2].turn());b.npc('gary',25,{f:1,end:1});b.say(22.6,'garyend');b.goal(29);
+},
+/* ================= 4. UNDER THE MEADOW: find your way by what glows ================= */
+(b,L)=>{
+ const TOP=24,tun=(n,fl,room)=>{b.g(n,fl);b.roof(0,fl+room,n,TOP-fl-room)},pit=(n,y)=>{b.gap(n);b.roof(0,y,n,TOP-y)};
+ L.dark=TOP;L.flora=(x,y)=>y>=TOP?KINDS[0]:null;L.thin=x=>.52;
+ b.at(3,TOP);
+ b.g(12,TOP);b.h(5,TOP,4);b.prop('board',7,{s:['PLEASE','JUMP IN']});
+ b.g(6,11);b.col(2.6,13,8);
+ tun(13,11,7);b.say(-1,'fall');b.say(5,'dark');b.e(10);b.h(3,11,5);
+ tun(6,9,8);b.h(1,11.4,4,.7);
+ tun(16,9,8);b.npc('maybe',9,{id:'maybe'});b.on(5.4,()=>STORY[3].meet());b.say(-3,'bulbs');
+ pit(6,17);b.p(2,9,2);b.h(2,11,2);
+ tun(17,8,8);b.sp(5,15.4,4.6);b.sp(11,15.4,4.6);b.sn(14);b.h(3,8,4);b.h(8,8,3);b.say(3,'bones');
+ tun(7,6,10);b.c(3);
+ tun(22,3,17);b.s(3,3,'glow',1290);b.p(5,10,4);b.h(5,10,3);b.hook(11.4,14.6);b.p(13.4,14,4);b.h(13.4,14,3);b.e(9);b.e(16);b.k(20.6,17.4);b.reel(1,16.4);b.p(0,15,2);b.hook(2.4,12.6);b.h(8,3,6);
+ pit(38,18);b.say(-2.4,'worm');b.ride('worm',.6,3.6,6,168,[0,0],[9,1.4],[18,-.6],[30.6,1.6]);b.sp(10,16,6.6);b.sp(17,14.6,7);b.bag(23,15,'rock');b.bag(27,15,'rock');b.path(20,[4,6.6],[12,8.2],[21,5.8],[33,8]);b.k(20,12.6);b.hook(20.4,9.6);
+ tun(9,5,9);b.c(3);b.lady(6);
+ tun(25,4,7);b.say(.6,'mole');b.mole(5,0);b.mole(10,1.6);b.mole(15,.7);b.mole(20,2.3);b.h(3,4,4);b.h(8,6.6,3,.6);b.h(13,6.6,3,.6);b.h(18,6.6,3,.6);
+ tun(17,4,12);b.say(1,'wait');b.say(7,'nursery');b.prop('nursery',8);b.k(14.6,12.4);b.hook(12,9.4);
+ b.g(9,4);b.say(-1.5,'shaft');b.on(1.2,()=>STORY[3].shaft());b.col(6,9,5);b.col(6,16,5);
+ b.g(30,TOP);b.npc('gary',19,{f:1,end:1});b.say(16.6,'garyend');b.goal(24);
+},
+/* ================= 5. THE STUDIO: every jump changes the set ================= */
+(b,L)=>{
+ b.at(3,2);L.thin=x=>x<L.edge?.2:x%7<2?.1:2;
+ b.g(25,2);L.edge=25;b.say(8,'paper');b.h(6,2,5);b.prop('bigtree',20);b.on(16,()=>STORY[4].edge());
+ b.g(16,2);b.say(7,'studio');b.e(12,2,{crew:1});b.prop('coffee',9);b.h(4,2,4);
+ b.gap(12);b.say(-3,'flip');b.flip(1,2.6,2.6,0);b.flip(4.8,3.4,2.6,1);b.flip(8.6,2.6,2.6,0);b.h(1.6,4,2);b.h(5.4,5,2);b.h(9.2,4,2);
+ b.g(14,3);b.npc('temp',6,{id:'temp'});b.on(3,()=>STORY[4].temp());b.h(9,3,4);
+ b.g(17,3);b.say(1,'bags');b.bag(4,11);b.bag(8,11);b.bag(12,11);b.h(3,3,11);b.e(14,3,{crew:1});
+ b.g(12,2);b.c(1);b.flip(8.2,5,2.8,1);b.flip(3.8,7.6,2.8,0);b.flip(8.2,10.2,2.8,1);b.flip(3.8,12.6,2.8,0);b.h(9,6.4,2);b.h(4.6,9,2);b.h(9,11.6,2);b.k(1,14.4);
+ b.g(16,14);b.c(1);b.prop('potatoes',5,{id:'spuds'});b.on(2,()=>STORY[4].potato());b.prop('monitors',11);b.say(8.4,'monitors');
+ b.g(9,14);b.prop('storyboard',4);b.say(2,'board');b.e(6,14,{crew:1});
+ b.gap(17);b.flip(1,14,2.4,0);b.flip(4.8,14.8,2.4,1);b.flip(8.6,14,2.4,0);b.flip(12.6,13.2,2.4,1);b.bag(6,22);b.bag(13.8,21);b.h(1.6,15.6,1);b.h(5.4,16.4,1);b.h(9.2,15.6,1);b.h(13.2,14.8,1);b.hook(9.4,20);b.k(9.4,24.4);
+ b.g(9,12);b.s(5,12,'tramp',1290);b.lady(2);
+ b.gap(8);b.p(1.4,19,5);b.h(1.4,19,4);b.reel(5.6,23.4);b.k(3.4,25.6);b.path(5,[6,17],[8,9.6]);
+ b.g(11,7);b.c(2);b.say(5,'bosspre');
+ b.g(28,2);L.boss={x:b.X(0),w:28*T,floor:b.Y(2),door:L.x};b.on(3,()=>STORY[4].boss());
+ b.g(1,12);b.g(26,2);b.npc('gary',15,{f:1,end:1,hat:'set'});b.say(12.6,'garyend');b.goal(20);
+},
+/* ================= 6. THE UNFINISHED PAGE: it is drawn as you go ================= */
+(b,L)=>{
+ b.at(4,2);L.paper=1;L.noFour=0;
+ b.g(28,2);b.say(5,'paper');b.on(14,()=>STORY[5].cold());b.say(24,'colour');b.h(20,2,5);
+ b.g(8,3);b.g(9,4);b.slick(0,9);b.h(2,4,5);
+ b.gap(12);b.say(-3,'gap');b.ink(0,4,12,-2.6,{v:5.2,wait:2.2});b.h(1,4.4,10);
+ b.g(8,4);b.c(1);b.say(2,'bridge');
+ b.gap(17);b.ink(1,5,3,-2);b.ink(5.6|0,7,3,1.4);b.ink(10,9,3,6);b.ink(14,11,3,10.4);b.say(1.4,'stairs');b.h(1.4,6.6,2);b.h(5.6,8.6,2);b.h(10.4,10.6,2);b.k(15,16.6);b.hook(15.4,16);
+ b.g(8,12);b.slick(2,5);b.h(2,12,4);
+ b.gap(13);b.ink(2,16,4,-2.2,{oops:1});b.ink(2,12,9,null,{id:'fix',v:9});b.on(-.8,()=>STORY[5].wrong());b.path(6,[2,13.6],[10,13.6]);
+ b.g(7,11);b.c(2);b.t(5);
+ b.gap(32);b.on(-2,()=>STORY[5].duck());b.L.duckAt=[L.s+.6,10.6];b.path(16,[4,13.4],[11,14.6],[19,12.4],[27,14.4]);b.t(0,0);b.k(15.4,19);b.hook(15.4,17);b.sp(10,20.4,5.4);b.sp(21,20,6);
+ b.g(12,9);b.c(2);b.say(4,'empty');b.h(5,9,5);
+ b.g(9,7);b.reel(1,12);b.slick(0,9);
+ b.g(12,5);b.c(1);b.on(8,()=>STORY[5].chase());
+ /* the chase */
+ b.g(10,5);b.h(1,5,6);b.g(5,7);b.g(5,9);b.gap(5);b.h(0,11,5,1);b.g(8,8);b.t(4);b.gap(4);b.ink(0,8,4,-5,{v:11});b.g(6,8);b.b(3,8,1,2);b.gap(6);b.ink(1,7,4,-4,{v:11});b.h(1,8,4);
+ b.g(9,5);b.t(5);b.h(3,8,5,.6);b.g(5,7);b.gap(7);b.ink(2,8,3,-4,{v:10});b.g(7,6);b.b(4,6,1,2);b.gap(5);b.h(0,8,5,1);b.g(8,5);b.k(5.5,10.6);
+ b.g(14,3);b.on(5,()=>STORY[5].safe());
+ b.g(34,2);b.c(3);b.on(8,()=>STORY[5].dawn());b.h(6,2,8);b.npc('gary',22,{f:1,end:1,sketch:1});b.say(19.6,'garyend');b.goal(27);
+},
+/* ================= 7. THE MIRROR: trust the reflection ================= */
+(b,L)=>{
+ b.L.water=b.Y(5.7);L.mirror=1;L.camAt=7.2;L.camMax=0;b.at(4,7);
+ b.g(20,7);b.say(10,'steps');b.h(8,7,5);
+ b.gap(11);b.ghost(1,7,2);b.ghost(5,8,2);b.ghost(8,7,2);b.h(1,8,2);b.h(5,9,2);b.h(8,8,2);
+ b.g(16,7);b.c(1);b.prop('frame',5,{n:0});b.prop('frame',11,{n:1});b.on(2,()=>STORY[6].frames());b.h(4,7,8);
+ b.gap(17);b.ghost(1,8,2);b.ghost(4,10,2);b.ghost(8,11,2);b.ghost(11,9,2);b.ghost(14,8,2);b.f(7,14.4,1.2);b.h(1,9.4,2);b.h(4,11.4,2);b.h(8,12.4,2);b.h(11,10.4,2);b.k(8.5,17.6);
+ b.g(14,7);b.prop('frame',4,{n:2});b.prop('frame',10,{n:3});b.e(8);b.lady(12);
+ b.g(6,9);b.c(3);
+ b.gap(10);b.hook(4,14.4);b.ghost(6.4|0,14,3);b.h(6.4,15,2);b.f(3,17,1,{dive:1});
+ b.g(13,12);b.on(3,()=>STORY[6].stopHere());b.prop('frame',6,{n:4});b.h(8,12,4);
+ b.gap(27);b.ghost(1,12,2);b.ghost(4,13.0,1);b.ghost(6,14,2);b.ghost(9,12,2);b.ghost(12,10,2);b.ghost(15,11,1);b.ghost(17,13,2);b.ghost(20,11,2);b.ghost(23,9,3);b.L.lead=[L.s,L.s+27];b.h(6,15.4,2);b.h(12,11.4,2);b.h(17,14.4,2);b.h(23,10.4,3);b.reel(18,18.4);b.f(13.4,14.4,1.2);
+ b.g(12,7);b.c(1);b.prop('frame',5,{n:5});b.say(6.4,'ring');
+ b.gap(6);b.L.ring=[b.X(1.6),b.X(4.6),L.x];
+ b.g(12,7);b.h(3,7,5);b.e(8);b.gap(4);b.h(0,9,4,1);b.g(9,8);b.t(5);b.gap(5);b.m(.6,8,2);b.h(0,10.4,5,1);b.g(9,8);b.k(4.5,14.4);
+ b.gap(6);b.L.ring2=[b.X(1.6),b.X(4.6),L.x];
+ b.g(12,7);b.c(2);b.say(4,'s1');b.g(9,8);b.say(3,'s2');b.h(1,8,6);b.gap(3);b.g(12,7);b.say(3,'s3');b.e(9);b.gap(4);b.ghost(1,8,2);b.g(12,7);b.say(4,'s4');b.h(3,7,6);
+ b.gap(3);b.g(52,7);b.c(2);L.mark=b.X(26);b.on(17,()=>STORY[6].finale());
+}
+];

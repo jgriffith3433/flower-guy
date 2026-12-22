@@ -12,7 +12,15 @@ const START=3,G=2200,RUN=285,JUMP=830,FLING=1000,NECK=125;
 const ev=(name,data)=>{if(typeof React!='undefined')React.on(name,data)};
 const dirNow=()=>lock?0:axis||(keys.right?1:0)-(keys.left?1:0);
 const jumpHeld=()=>!lock&&keys.jump,upHeld=()=>!lock&&keys.up;
-function press(k,on){if(on&&!keys[k]&&k=='jump'&&!lock)jbuf=.14;if(on&&!keys[k])ev('press',k);keys[k]=on?1:0}
+function press(k,on){
+  if(on&&!keys[k]){
+    if(L?.hold)STORY[6].pressed();                       // the one time that pressing nothing is the point
+    else if(cine&&k=='jump')hurry();                     // jump hurries a scene along
+    else if(k=='jump'&&!lock)jbuf=.14;
+    ev('press',k);
+  }
+  keys[k]=on?1:0;
+}
 
 /* ---------- the grid. ty counts down from the top of the base view and can be negative. ---------- */
 const cell=(tx,ty)=>L.col[tx]?.[ROWS-1-ty]||0;
@@ -21,7 +29,7 @@ const setCell=(tx,y,v)=>{(L.col[tx]??=[])[y]=v};
 const groundUnder=(x,y)=>{for(let ty=Math.floor(y/T);ty<ROWS+1;ty++)if(cell(Math.floor(x/T),ty))return ty*T;return null};
 
 /* ================= starting a scene ================= */
-function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,pet:MAXP,inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,lx:0,ly:0,flings:0,fit:save.fit}}
+function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,pet:MAXP,inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fit:save.fit}}
 function loadScene(i,cur){
   dropWorld();L=build(i);
   Run={i,mark:0,hearts:0,since:0,gold:[0,0,0],reel:0,spot:0,blooms:0,time:0,takes:1,cuts:0,hits:0,bops:0,chain:0,chainT:0,chainMax:0,flips:0,far:0,holes:{},said:{}};
@@ -66,7 +74,7 @@ function fell(){
   if(P.fell||mode!='play')return;P.fell=1;save.stats.falls++;
   const k=Math.round(P.sx/T/3);Run.holes[k]=(Run.holes[k]||0)+1;
   if(!save.set.perennial)P.pet--;Snd.fx.lose();navigator.vibrate?.(60);
-  if(P.pet<=0){cut('fall');return}
+  if(P.pet<=0||L.hard){cut('fall');return}
   ev('fall',Run.holes[k]);slate(()=>{P.x=P.sx;P.y=P.sy;P.vx=P.vy=0;P.n=0;P.inv=1.5;P.fell=0;P.hook=null;P.swim=0;P.glide=0;P.plat=null;STORY[Run.i]?.respawn?.();cam.base=P.y},1)
 }
 /* out of petals: the clapperboard comes down and we go again from the last mark */
@@ -94,10 +102,10 @@ function stepPlayer(dt){
   const top=RUN*(upHeld()&&P.ground?.58:1)*(P.swim?.55:1);
   let wx=0,wy=null;
   for(const w of L.winds)if(P.x>w.x&&P.x<w.x+w.w&&P.y-40>w.y&&P.y-40<w.y+w.h){if(w.vx)wx=w.vx;if(w.vy)wy=w.vy}
-  if(P.ouch<.35)P.vx+=(d*top+(P.glide?wx:P.ground?wx*.12:wx*.4)-P.vx)*Math.min(1,dt*(P.ground?(P.slick?(d?3.2:1.5):14):9));
+  P.drift-=dt;if(P.ouch<.35&&!(P.drift>0))P.vx+=(d*top+(P.glide?wx:P.ground?wx*.12:wx*.4)-P.vx)*Math.min(1,dt*(P.ground?(P.slick?(d?3.2:1.5):14):9));
   if(jbuf>0&&(P.ground||P.coy>0||P.swim)){
     jbuf=0;save.stats.jumps++;Snd.fx.jump();puff(P.x,P.y,'#ffffff',4,90);jump(P.swim?760:JUMP);P.swim=0;
-    if(L.flips){L.side^=1;Run.flips++;Snd.fx.flip()}ev('jump');
+    if(L.flips){L.side^=1;Run.flips++;Snd.fx.flip()}L.yes=1;ev('jump');
   }
   if(!held&&P.vy<-300&&!P.boost)P.vy+=4200*dt;
   if(P.fly>0&&held&&!P.boost){P.vy+=((P.y<cam.y+2.4*T?0:-300)-P.vy)*Math.min(1,dt*7)-G*dt;P.ground=0}
