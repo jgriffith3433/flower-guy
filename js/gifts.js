@@ -23,7 +23,7 @@ const canGrow=k=>up(k)<GROW[k].max&&(!GROW[k].needs||save.can[GROW[k].needs]);
 const canBuy=k=>canGrow(k)&&save.purse>=price(k);
 
 /* ---------- the numbers behind his body ---------- */
-const maxPet=()=>MAXP+up('petals');
+const maxPet=()=>MAXP+up('petals')+(Run?.sewn||0);                     // one or two more are sewn on for somebody who is having a hard time
 const runV=()=>RUN*(1+.03*up('legs')),jumpV=()=>JUMP+16*up('legs');
 const neckMax=()=>NECK+26*up('neck');
 const fallV=()=>(115-9*up('float'))*(has('fluff')?.6:1);                // how fast he comes down with his petals open

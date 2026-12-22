@@ -13,6 +13,7 @@ const freshSave=()=>({
   set:{music:.75,sfx:.8,voice:'speak',voiceName:'',perennial:0,swap:0,shake:1,mirror:0,echo:1},
   intro:0,done:0,trueEnd:0,
   pages:{},                      // which pages of the sketchbook have been turned
+  day:'',streak:0,               // when he last gave them their hearts for coming back
   aud:0,sig:null                 // the audition: 1 skipped, 2 got the part. And how the contract was signed
 });
 let save=freshSave();
@@ -36,4 +37,13 @@ const spotTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.spot?1:0),0);
 const cardTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.card?1:0),0);
 /* a postcard he walked past, and could reach now */
 const cardNear=i=>!!save.lv[i]?.done&&!save.lv[i].card&&!!save.can[CARDFOR[i]];
+/* how much of all there is, from 0 to 100 */
+function complete(){
+  const n=(o,k)=>Object.keys(o).filter(x=>k[x]!=null).length,parts=[[Object.values(save.lv).filter(v=>v.done).length,7,30],[goldTotal(),21,14],[reelTotal(),7,7],[spotTotal(),7,7],[cardTotal(),7,10],[n(save.can,GIFTS),6,6],[Object.keys(GROW).reduce((a,k)=>a+up(k),0),Object.values(GROW).reduce((a,g)=>a+g.max,0),10],[n(save.friends,FRIENDS),Object.keys(FRIENDS).length,6],[n(save.flowers,FLOWERS),Object.keys(FLOWERS).length,4],[n(save.awards,AWARDS)-(save.awards.every?1:0),Object.keys(AWARDS).length-1,6]];
+  let got=0,all=0;for(const[a,b,w]of parts){got+=Math.min(1,a/b)*w;all+=w}return got>=all-1e-6?100:Math.min(99,Math.floor(got/all*100));
+}
+/* a few hearts for coming back on another day. More of them for coming back often */
+const today=(d=0)=>{const x=new Date(Date.now()-d*864e5);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
+const dailyDue=()=>save.open>1&&save.day!=today()?Math.min(40,15+5*(save.day==today(1)?save.streak||0:0)):0;
+function takeDaily(){const n=dailyDue();if(!n)return 0;save.streak=save.day==today(1)?(save.streak||0)+1:1;save.day=today();save.purse+=n;persist(1);return n}
 const reelTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.reel?1:0),0);

@@ -66,6 +66,7 @@ function drawScene(v){
   /* nobody knows that there is a room there, until they are in it */
   for(const r of L.rooms)if(r.cover>0&&(r.x+r.n)*T>x0&&r.x*T<x1){q.globalAlpha=r.cover;const inn=(x,y)=>x>=r.x&&x<r.x+r.n&&y>=r.y&&y<r.y+r.m,full=(x,y)=>inn(x,y)||(L.col[x]?.[y]==1);
     for(let x=r.x-1;x<=r.x+r.n;x++)for(let y=r.y-1;y<=r.y+r.m;y++){if(y<0||!full(x,y))continue;const X=x*T,Y=(ROWS-1-y)*T,d=inn(x,y)||full(x,y+1)?full(x,y+1)&&full(x,y+2)&&!full(x,y+3)?.14:.22:0;if(!d)continue;q.drawImage(soil(i,(x*7+y*3)%11),X,Y,T+.6,T+.6);q.fillStyle='rgba(0,0,0,'+d+')';q.fillRect(X,Y,T+.6,T+.6);for(const s of[-1,1])if(!full(x+s,y)){q.fillStyle=s<0?'#ffffff1c':'#00000026';q.fillRect(s<0?X:X+T-6,Y,6,T+.6)}}q.globalAlpha=1}
+  if(L.help)pencil(q,L.help.x,L.help.y+Math.sin(t*46)*6,.5);
   for(const b of bits){q.globalAlpha=Math.min(1,b.l*3);q.fillStyle=b.c;q.save();q.translate(b.x,b.y);if(b.k==1){q.scale(b.r/16,b.r/16);q.fill(heartP)}else if(b.k==2)el(q,0,0,b.r*.45,b.r*.6);else{q.rotate(b.a+b.l*6);el(q,0,0,b.r*.7,b.r*.38)}q.restore()}q.globalAlpha=1;
   q.restore();
   if(L.water)drawWater(q,v,i,sx,sy);

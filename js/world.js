@@ -80,13 +80,23 @@ function hurt(by,x){
 function fell(){
   if(SIM){P.dead=1;return}
   if(P.fell||mode!='play')return;
-  if(has('net')&&Run.net>0&&!lock){caught();return}
+  if((has('net')||Run.spare)&&Run.net>0&&!lock){caught();return}
   P.fell=1;save.stats.falls++;
-  const k=Math.round(P.sx/T/3);Run.holes[k]=(Run.holes[k]||0)+1;
+  const k=Math.round(P.sx/T/3),same=Run.holes[k]=(Run.holes[k]||0)+1;
   if(!save.set.perennial)P.pet--;Snd.fx.lose();navigator.vibrate?.(60);
   if(P.pet<=0||L.hard){cut('fall');return}
-  ev('fall',Run.holes[k]);slate(()=>{P.x=P.sx;P.y=P.sy;P.vx=P.vy=0;P.n=0;P.inv=1.5;P.fell=0;P.hook=null;P.swim=0;P.glide=0;P.plat=null;P.plant=P.sun=P.sunT=0;for(const m of L.plats)if(m.k=='ride')m.reset?.();STORY[Run.i]?.respawn?.();cam.base=P.y},1)
+  ev('fall',Run.holes[k]);slate(()=>{P.x=P.sx;P.y=P.sy;P.vx=P.vy=0;P.n=0;P.inv=1.5;P.fell=0;P.hook=null;P.swim=0;P.glide=0;P.plat=null;P.plant=P.sun=P.sunT=0;for(const m of L.plats)if(m.k=='ride')m.reset?.();STORY[Run.i]?.respawn?.();cam.base=P.y;if(same>=3)pity()},1)
 }
+/* the same hole, three times. Somebody can't watch any more, and draws a floor over it */
+function pity(){
+  const x0=Math.floor(P.x/T),h=ROWS-Math.round(P.y/T),top=x=>{const c=L.col[x]||[];for(let y=h+2;y>=Math.max(1,h-5);y--)if(c[y-1]&&c[y-1]!=6&&!c[y]&&!c[y+1])return y;return null};
+  let a=x0;while(a<L.x&&top(a)!=null)a++;let b=a;while(b<L.x&&top(b)==null)b++;const ring=[L.ring,L.ring2].some(r=>r&&r[1]/T>a&&r[0]/T<b),end=L.leap&&b*T>L.leap[0];
+  if(a-x0<9&&b<L.x&&b-a<=40&&!ring&&!end){for(let x=x0;x<a;x++)if(Math.abs(top(x)-h)>3)return standBy();
+    act(function*(){yield .7;React.from('bridge',0,{gap:0,p:2});yield .5;const l=L;for(let x=a;x<b;x++){if(L!=l)return;if(!cell(x,ROWS-h))setCell(x,h-1,4);L.help={x:(x+1)*T,y:(ROWS-h)*T+4,t};Snd.fx.scratch();yield .045}yield .3;if(L==l)L.help=null;Snd.fx.spring()});return}
+  standBy();
+}
+/* and where a floor wouldn't help, he stands underneath */
+function standBy(){Run.spare=1;Run.net=Math.max(1,Run.net);React.from('spare',0,{gap:0,p:2})}
 /* somebody draws a line under him, just in time, and it throws him back to where he last stood */
 function caught(){
   Run.net--;const y=P.y-6,far=L.leap&&P.x>L.leap[0],x1=far?L.leap[1]:P.sx,y1=far?L.leap[2]:P.sy,rise=Math.max(3*T,y-y1+2.6*T),v=Math.sqrt(2*G*rise),air=v/G+Math.sqrt(2*2.6*T/G);
@@ -97,7 +107,7 @@ function caught(){
 function cut(by){
   if(SIM){P.dead=1;return}
   if(P.cut)return;P.cut=1;Run.cuts++;Run.takes++;save.stats.takes++;lvs(Run.i).takes++;Snd.fx.lose();snapSoon('cut',by);
-  slate(()=>{const m=markAt(),f=newPlayer(m[0],m[1]);f.fit=save.fit;Object.assign(P,f);P.inv=1.5;P.cut=0;Run.since=0;Run.net=nets();
+  slate(()=>{if(Run.takes>2&&!Run.sewn||Run.takes>4&&Run.sewn<2){Run.sewn=(Run.sewn||0)+1;React.from('sewn',0,{gap:0,p:2})}const m=markAt(),f=newPlayer(m[0],m[1]);f.fit=save.fit;Object.assign(P,f);P.inv=1.5;P.cut=0;Run.since=0;Run.net=nets();
     for(const e of L.foes)resetFoe(e);for(const m of L.plats)m.reset?.();trail.length=0;STORY[Run.i]?.respawn?.(1);Four.home();cam.base=P.y;saveMark(1);ev('take',Run.takes)});
 }
 /* the clapperboard: closes over the screen, does the work, opens again */

@@ -74,6 +74,11 @@ body.cine #stick,body.cine #acts,body.cine #hud{opacity:0;transition:opacity .3s
 .scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:4px 20px 22px;flex:1}
 .scroll::-webkit-scrollbar{width:10px}.scroll::-webkit-scrollbar-thumb{background:#ffffff40;border-radius:9px;border:2px solid var(--slate)}
 
+/* hearts for coming back */
+.daily{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 18px;border-radius:24px;background:#1e1f21d8;border:3px solid var(--rose);font:400 18px "Lilita One","Arial Black",sans-serif;animation:beat 1.5s ease-in-out infinite}.daily[disabled]{animation:none;background:var(--rose);color:var(--ink)}@keyframes beat{0%,60%,100%{transform:none}20%{transform:scale(1.06)}36%{transform:scale(1.01)}46%{transform:scale(1.04)}}
+.fly{position:fixed;z-index:8;margin:-12px;pointer-events:none;animation:fly 1.1s ease-out both}@keyframes fly{0%{transform:scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}
+.purse i{font-style:normal}
+
 /* scene select */
 .cutof{border:0!important;background:#22272c;border-radius:18px;padding:8px 14px!important;margin-bottom:12px}
 .scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,244px),1fr));gap:14px}

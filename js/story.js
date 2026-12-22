@@ -162,7 +162,7 @@ const STORY=[
   B.hx+=(gx-B.hx)*Math.min(1,dt*(lean?4:2.4));B.hy+=(gy-B.hy)*Math.min(1,dt*(B.st=='enter'?2.2:lean?4.4:3));
   for(const k of B.hands)if(k!=h||B.st=='idle'||B.st=='enter'||B.st=='down'){const rx=B.st=='down'?B.x+B.w*(k.s<0?.22:.78):B.hx+k.s*190,ry=B.st=='down'?B.floor-28:B.st=='intro'?-300:B.floor-6.4*T+Math.sin(t*2+k.s)*14;if(!(B.st=='rest2'&&k.stay)){k.x+=(rx-k.x)*Math.min(1,dt*3);k.y+=(ry-k.y)*Math.min(1,dt*4)}}
   if(B.st=='idle'&&mode=='play'&&!lock&&B.tm>(ph?.5:.9)){B.st='aim';B.tm=0;B.turn^=1}
-  else if(B.st=='aim'){const aim=1.15-ph*.2;h.x+=(cl(P.x,B.x+80,B.x+B.w-80)-h.x)*Math.min(1,dt*(B.tm<aim-.35?7:0));h.y+=(B.floor-6.6*T-h.y+(B.tm>aim-.35?-26:0))*Math.min(1,dt*7);if(B.tm>aim){B.st='drop';B.tm=0;h.v=300}}
+  else if(B.st=='aim'){const aim=1.15-ph*.2+.13*cl(Run.takes-2,0,4);h.x+=(cl(P.x,B.x+80,B.x+B.w-80)-h.x)*Math.min(1,dt*(B.tm<aim-.35?7:0));h.y+=(B.floor-6.6*T-h.y+(B.tm>aim-.35?-26:0))*Math.min(1,dt*7);if(B.tm>aim){B.st='drop';B.tm=0;h.v=300}}
   else if(B.st=='drop'){h.v+=5200*dt;h.y+=h.v*dt;if(Math.abs(P.x-h.x)<86&&P.y-P.h<h.y+44&&P.y>h.y-20&&P.inv<0)hurt('hand',h.x);
    if(h.y>=B.floor-46){h.y=B.floor-46;Snd.fx.slam();jolt(.3,.04);for(const s of[-1,1])puff(h.x+s*70,B.floor,'#d8c8a8',7,220);
     if(ph==2&&!B.twice){B.twice=1;B.st='idle';B.tm=.2}else{B.twice=0;B.st='rest';B.tm=0;if(ph)B.bags.push({x:cl(P.x+R(-160,160),B.x+60,B.x+B.w-60),y:-200,t:0})}}}
@@ -210,7 +210,7 @@ const STORY=[
   const d=L.duck;if(d&&!d.ready){d.drawn=Math.min(1,d.drawn+dt/1.35);Snd.fx.scratch();const a=d.drawn*TAU;L.pen={x:d.x+d.w/2+Math.cos(a-2.6)*d.w*.62,y:d.y+6+Math.sin(a-2.6)*36,a:.5};if(d.drawn>=1){d.ready=1;d.off=0;Snd.fx.croak()}}
   /* the eraser */
   const e=L.er;if(e){
-   if(e.on==1){e.v=Math.min(226,e.v+6*dt);const lag=P.x-e.x;e.x+=(e.v+(lag>9*T?150:lag>6*T?40:0))*dt;Snd.fx.rub();shake=Math.max(shake,.03);
+   if(e.on==1){e.v=Math.min(226-13*cl(Run.takes-2,0,5),e.v+6*dt);const lag=P.x-e.x;e.x+=(e.v+(lag>9*T?150:lag>6*T?40:0))*dt;Snd.fx.rub();shake=Math.max(shake,.03);
     for(let x=e.from;(x+1)*T<e.x-10;x++){if(L.col[x]?.length){L.keep[x]=L.col[x];L.col[x]=[];for(let i=0;i<3;i++)puff(x*T+24,R(3,10)*T,'#f7a8b8',2,120)}e.from=x+1}
     for(const h of L.hearts)if(!h.got&&h.x<e.x){h.got=2}
     if(P.x-14<e.x+18&&mode=='play'&&!P.cut&&!P.fell){P.pet=0;hurt2('eraser')}
