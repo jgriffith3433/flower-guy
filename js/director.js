@@ -124,6 +124,9 @@ const React={
     this.count('minutes',this.play/60);if(S.time>1800)award('overtime');
     if(this.play>34&&!this.once.hour&&Dir.free(6)){this.once.hour=1;Dir.say(hourLine(),{p:1})}
     if(this.play>80&&!this.once.li&&/linkedin|lnkd/i.test(document.referrer+navigator.userAgent)&&Dir.free(6)){this.once.li=1;this.from('linkedin',0,{gap:0})}
+    if(others&&this.play>14&&Dir.free(4)){others=0;this.from('others',0,{gap:0,p:2})}
+    if(power&&!power.charging&&power.level<.16&&this.play>20&&Dir.free(4))this.from('battery',Math.max(1,Math.round(power.level*100)),{gap:0});
+    if(flipped()&&Run.time>1.5&&Run.time<9)this.from('mirrorcut',0,{gap:.2,p:2});
     if(this.play>150&&save.set.voice!='speak'||this.play>150&&!Dir.can)this.from('reading',0,{gap:7});
   }
 };

@@ -21,7 +21,7 @@ const UI=(()=>{
   /* ---------- counters ---------- */
   let seenHud='';
   function hud(){
-    const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('under',!!(L?.flip>.5));document.body.classList.toggle('paper',!!L?.paper);if(!on)return;if(later.length&&!cine)toast(...later.shift());
+    const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('under',!!(L?.flip>.5));document.body.classList.toggle('paper',!!L?.paper);document.body.classList.toggle('mirror',flipped());if(!on)return;if(later.length&&!cine)toast(...later.shift());
     const k=[Run.i,P.pet,Run.hearts,Run.gold,Run.reel,Run.takes,save.fit].join();if(k==seenHud)return;seenHud=k;
     const c=$('pet').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,76);const s=petalSpr(save.fit,'#fff');for(let i=0;i<MAXP;i++){c.save();c.translate(25+i*45,72);c.scale(.2,.27);c.globalAlpha=i<P.pet?1:.22;c.drawImage(s,-130,-258,260,270);c.restore()}
     $('cnt').innerHTML=HEARTSVG(RED,25)+Run.hearts;$('gold').innerHTML=Run.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f2199',19)).join('')+(Run.reel?REELSVG(1,20):'');
@@ -56,8 +56,9 @@ const UI=(()=>{
     const g=el('div.scenes');SCENES.forEach((s,i)=>{const v=lvs(i),ok=i<save.open,shot=(save.shots[i]||[]).find(x=>x.k=='end'||x.k=='bloom');
       g.append(el('button.scene',{disabled:!ok,onclick:()=>{Snd.fx.ui();save.cur&&save.cur.i==i?ask('Start scene '+(i+1)+' again?','You have a saved place part of the way through.',['Carry on',()=>go(i,save.cur)],['Start again',()=>go(i)]):go(i)}},
         el('div.pic',{},shot?el('img',{src:shot.u,alt:''}):scenePic(i,ok),el('span.type',{},'SCENE '+(i+1))),
-        el('div.in',{},el('h3',{},ok?s.name:'Not filmed yet'),ok?finds(v,i):null,v.done?el('div.finds',{},v.takes?plural(v.takes+1,'take'):'One take',' \u00b7 ',Math.round(v.bloom*100)+'% in bloom',' \u00b7 ',clock(v.time)):null)))});
-    open('',card('Scenes',title,el('div.scroll',{},g)));
+        el('div.in',{},el('h3',{},ok?s.name:'Not filmed yet'),ok?finds(v,i):null,v.done?el('div.finds',{},v.takes?plural(v.takes+1,'take'):'One take',' \u00b7 ',Math.round(v.bloom*100)+'% in bloom',' \u00b7 ',clock(v.time),v.mirror?' \u00b7 mirrored':''):null)))});
+    const cutOf=save.done?el('div.line.cutof',{},el('span',{},'Mirror cut',el('small',{},'The whole game, the other way round. You earned it.')),el('div.seg',{},[[0,'Off'],[1,'On']].map(([v,n])=>el('button',{'aria-pressed':String(!!save.set.mirror==!!v),onclick:()=>{save.set.mirror=v;persist();Snd.fx.flip();scenes()}},n)))):null;
+    open('',card('Scenes',title,el('div.scroll',{},el('div.set',{},cutOf),g)));
   }
   const SKY=[['#48a6da','#fdf3cf','#63a550'],['#4f6c78','#cdd6c2','#33604a'],['#a75585','#ffc069','#8f4a44'],['#2b1f28','#463139','#1d141b'],['#24262d','#3d414b','#6b4c30'],['#ffffff','#eef0ee','#fbfaf4'],['#060a20','#4a5c98','#16224a']];
   function scenePic(i,ok){const c=document.createElement('canvas');c.width=480;c.height=270;const q=c.getContext('2d'),k=SKY[i];q.fillStyle=lin(q,0,270,k[0],k[1]);q.fillRect(0,0,480,270);q.fillStyle=k[2];q.beginPath();q.moveTo(0,270);for(let x=0;x<=480;x+=10)q.lineTo(x,205+Math.sin(x*.016+i)*14);q.lineTo(480,270);q.fill();

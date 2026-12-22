@@ -11,7 +11,9 @@ let bits=[],pops=[],shake=0,flash=0;
 const START=3,G=2200,RUN=285,JUMP=830,FLING=1000,NECK=125;
 let SIM=0;                           // set by the automated play tests while they think ahead
 const ev=(name,data)=>{if(!SIM&&typeof React!='undefined')React.on(name,data)};
-const dirNow=()=>lock?0:axis||(keys.right?1:0)-(keys.left?1:0);
+/* the mirror cut: the picture is shown the other way round, so his right is your left */
+const flipped=()=>!!(save.set.mirror&&save.done&&L);
+const dirNow=()=>lock?0:(axis||(keys.right?1:0)-(keys.left?1:0))*(flipped()?-1:1);
 const jumpHeld=()=>!lock&&keys.jump,upHeld=()=>!lock&&keys.up;
 function press(k,on){
   if(on&&!keys[k]){
@@ -273,7 +275,7 @@ const friend=k=>{if(!save.friends[k]){save.friends[k]=Date.now();persist();ev('f
 function bank(){const v=lvs(Run.i);Run.gold.forEach((g,k)=>{if(g)v.gold[k]=1});if(Run.reel)v.reel=1;if(Run.spot)v.spot=1;persist()}
 function wrapScene(){
   if(mode!='play')return;mode='win';lock=1;winT=0;const v=lvs(Run.i),bl=L.decor.length?Run.blooms/L.decor.length:1;
-  Run.newBest=Run.hearts>v.best;v.best=Math.max(v.best,Run.hearts);v.bloom=Math.max(v.bloom,Math.min(1,bl));if(!v.done||Run.time<v.time)v.time=Math.round(Run.time);if(!Run.cuts&&!Run.pit)v.clean=1;v.done=1;bank();
+  Run.newBest=Run.hearts>v.best;v.best=Math.max(v.best,Run.hearts);v.bloom=Math.max(v.bloom,Math.min(1,bl));if(!v.done||Run.time<v.time)v.time=Math.round(Run.time);if(!Run.cuts&&!Run.pit)v.clean=1;v.done=1;if(flipped()){v.mirror=1;award('mirror')}bank();
   save.open=Math.max(save.open,Math.min(7,Run.i+2));save.cur=null;persist(1);Snd.fx.win();STORY[Run.i]?.end?.();ev('win',{bloom:bl});if(typeof UI!='undefined')UI.finish();
 }
 let winT=0;

@@ -56,7 +56,8 @@ function paint(){
   const e=$('stick');if(!touchy())return;const x=stick?stick.x:save.set.swap?innerWidth-92:92,y=stick?stick.y:innerHeight-(innerHeight>innerWidth?98:86);e.classList.toggle('on',!!stick);e.style.left=x+'px';e.style.top=y+'px';
   e.firstChild.style.transform=stick?'translate('+cl(stick.dx||0,-REACH,REACH)+'px,'+cl(stick.dy||0,-REACH,REACH*.6)+'px)':'';$('aj').classList.toggle('on',!!pad.jump);$('as').classList.toggle('on',!!pad.up);
 }
-const point=e=>{pointer.x=e.clientX/innerWidth;pointer.y=e.clientY/innerHeight;pointer.at=t};
+const mx=x=>flipped()?innerWidth-x:x;                                       // where a touch lands in the mirrored picture
+const point=e=>{pointer.x=mx(e.clientX)/innerWidth;pointer.y=e.clientY/innerHeight;pointer.at=t};
 addEventListener('pointerdown',e=>{
   if(e.pointerType!='mouse'&&!touchy()){document.body.classList.add('touch');measureSoon()}
   wakeUp(e);point(e);if(e.target.closest?.('button,input,#pop,#load'))return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0,free:e.pointerType=='mouse'||e.clientY<upper()});if(e.pointerType=='mouse'||e.clientY<upper())pointer.look=t;
@@ -69,12 +70,12 @@ addEventListener('pointerdown',e=>{
 },{passive:false});
 addEventListener('pointermove',e=>{
   point(e);const p=taps.get(e.pointerId);if(e.pointerType=='mouse'||p?.free)pointer.look=t;if(p)p.far=Math.max(p.far,Math.hypot(e.clientX-p.x,e.clientY-p.y));
-  if(Run?.i==1&&L?.lens&&(e.pointerType!='mouse'||e.buttons&1))STORY[1].wipe(e.clientX,e.clientY);
+  if(Run?.i==1&&L?.lens&&(e.pointerType!='mouse'||e.buttons&1))STORY[1].wipe(mx(e.clientX),e.clientY);
   if(stick?.id==e.pointerId){steer(e);thumbs()}else if(fingers.has(e.pointerId)){aim(e,fingers.get(e.pointerId));thumbs()}
 });
 const lift=e=>{
   const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(stick?.id==e.pointerId){stick=null;stickX=0;pad.up1=0;thumbs()}if(fingers.delete(e.pointerId))thumbs();
-  if(p&&e.type=='pointerup'&&p.far<14&&performance.now()-p.t<420)poke(e.clientX,e.clientY,p.free);
+  if(p&&e.type=='pointerup'&&p.far<14&&performance.now()-p.t<420)poke(mx(e.clientX),e.clientY,p.free);
 };
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 for(const x of['contextmenu','dblclick','gesturestart'])addEventListener(x,e=>e.preventDefault());
@@ -94,6 +95,14 @@ function poke(x,y,free){
   /* and the sky turns out to be an instrument: higher up is higher */
   if(free){Snd.fx.heart(Math.round(cl(1-y/innerHeight,0,1)*10));puff(wx,wy,pick([PINK,GOLD,LEM]),5,150,1);ev('sky')}
 }
+
+/* he notices a few things about the machine as well */
+let others=0;
+try{const ch=new BroadcastChannel('flower-guy');ch.onmessage=e=>{if(e.data=='hello'){ch.postMessage('me too');others=1}else others=1};setTimeout(()=>ch.postMessage('hello'),1500)}catch{}
+let power=null;navigator.getBattery?.().then(b=>power=b).catch(()=>{});
+addEventListener('offline',()=>React.from('offline',0,{gap:0,p:2}));
+let sizes=[];addEventListener('resize',()=>{if(touchy()||mode!='play')return;sizes.push(t);sizes=sizes.filter(x=>t-x<3);if(sizes.length>9)React.from('squash',0,{gap:.3})});
+addEventListener('contextmenu',()=>{if(mode=='play'&&!touchy())React.from('rightclick',0,{gap:.3})});
 
 /* game pads */
 function readPad(){

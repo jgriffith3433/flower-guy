@@ -299,6 +299,12 @@ const POOL={
  look:[by('He\u2019s watching your finger.|So am I.','He\u2019s watching your mouse.|So am I.'),'You point, he looks. Nobody ever taught him that.|Nobody taught you, either.'],
  fingerbloom:['You opened that one yourself. From out there.|He didn\u2019t even have to walk.'],
  sky:['You\u2019re playing the sky.|I didn\u2019t write that. Keep it in.'],
+ others:['Hold on. There\u2019s another one of you.|In another tab. Don\u2019t make eye contact.','You\u2019ve got me open twice. I can hear myself.'],
+ battery:[n=>'You\u2019re down to '+n+' percent.|He\u2019s never felt better. I just thought you should know.'],
+ offline:['You\u2019ve lost the internet.|He hasn\u2019t noticed. He\u2019s a flower.'],
+ squash:['Stop squashing the window. He\u2019s in there.'],
+ rightclick:['That\u2019s the other button. There\u2019s nothing in it.'],
+ mirrorcut:['This is the mirror cut. Everything\u2019s the other way round.|You\u2019re the right way round. Probably.','Left is forwards now. It took them nine years to notice.','You\u2019re getting good at this. Your other left.'],
  pokegary:['Don\u2019t rush him.'],
  paused:[n=>'You paused. We all held very still.',n=>plural(Math.round(n),'second')+'. He didn\u2019t breathe.',n=>'Welcome back. Everybody\u2019s exactly where you left them. That\u2019s the nice thing about us.'],
  away:['You left. It\u2019s all right. I just want you to know it went dark in here.','You went and looked at something else. Was it as strange as this?','Back again. Whatever that was, it wasn\u2019t a flower.'],
@@ -407,7 +413,8 @@ const AWARDS={
  archive:['Archivist','Find all seven deleted scenes'],
  fan:['Fan Club','Find the Director in all seven scenes'],
  gold:['Heart of Gold','Find all 21 golden hearts'],
- wrap:['That\u2019s a Wrap','Finish the game']
+ wrap:['That\u2019s a Wrap','Finish the game'],
+ mirror:['The Other Left','Finish a scene in the mirror cut']
 };
 /* petals to wear: how they are earned */
 const PETALS={

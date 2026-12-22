@@ -67,7 +67,7 @@ function drawScene(v){
   for(const h of L.hints)if(seen(h.x,60)&&Math.abs(h.x-P.x)<620)drawHint(q,h);
   for(const n of[...L.npcs,...L.props])if(n.say&&seen(n.x,300))bubble(q,n.x,n.y-(n.tall?n.tall+130:n.top||{franklin:136,josephine:96,maybe:66,temp:66}[n.k]||78),n.say,t-n.sayT,n.k=='maybe'?1.1:1);
   STORYART[i]?.words?.(q,v);
-  for(const p of pops){q.globalAlpha=Math.min(1,p.l*3);lettering(q,p.s,cl(p.x,cam.x+90,cam.x+v.w-90),p.y,27,p.c)}q.globalAlpha=1;
+  for(const p of pops){q.globalAlpha=Math.min(1,p.l*3);q.save();q.translate(cl(p.x,cam.x+90,cam.x+v.w-90),p.y);if(flipped())q.scale(-1,1);lettering(q,p.s,0,0,27,p.c);q.restore()}q.globalAlpha=1;
   q.restore();
   drawFront(q,i,L.paper?.7:cine?.5:1);
   WEATHER[i]?.(q,v);
@@ -214,11 +214,11 @@ function drawHero(q){
 function bubble(q,x,y,s,age,k=1){
   const size=17*k,max=230;q.font='800 '+size+'px '+BODY;q.textAlign='center';const words=s.split(' '),lines=[''];for(const w of words){const n=lines[lines.length-1]+(lines[lines.length-1]?' ':'')+w;if(q.measureText(n).width>max&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=n}
   const w=Math.max(...lines.map(l=>q.measureText(l).width))+28,h=lines.length*size*1.22+18,o=outBack(cl(age*5,0,1)),v=sceneV;x=cl(x,cam.x+w/2+8,cam.x+v.w-w/2-8);y=Math.max(y,cam.y+v.top+h+(v.h>v.w?150:64));
-  q.save();q.translate(x,y);q.scale(o,o);q.fillStyle='#ffffff';q.strokeStyle=INK;q.lineWidth=3;rrect(q,-w/2,-h,w,h,14);q.fill();q.stroke();q.beginPath();q.moveTo(-9,-2);q.lineTo(0,14);q.lineTo(9,-2);q.fill();q.beginPath();q.moveTo(-10,0);q.lineTo(0,14);q.lineTo(10,0);q.stroke();q.fillStyle='#fff';q.fillRect(-8,-4,16,5);
+  q.save();q.translate(x,y);q.scale(flipped()?-o:o,o);q.fillStyle='#ffffff';q.strokeStyle=INK;q.lineWidth=3;rrect(q,-w/2,-h,w,h,14);q.fill();q.stroke();q.beginPath();q.moveTo(-9,-2);q.lineTo(0,14);q.lineTo(9,-2);q.fill();q.beginPath();q.moveTo(-10,0);q.lineTo(0,14);q.lineTo(10,0);q.stroke();q.fillStyle='#fff';q.fillRect(-8,-4,16,5);
   q.fillStyle=INK;let n=Math.floor(age*34);lines.forEach((l,i)=>{if(n>0)q.fillText(l.slice(0,n),0,-h+size*1.05+9+i*size*1.22);n-=l.length});q.restore();
 }
 const HINT={walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell']};
-function drawHint(q,h){const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 19px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24,w,34,17);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.fillText(s,x,y);q.restore()}
+function drawHint(q,h){const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 19px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24,w,34,17);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.translate(x,0);if(flipped())q.scale(-1,1);q.fillText(s,0,y);q.restore()}
 
 /* ---------- the Director, in the background, where he thinks nobody can see ---------- */
 let spotAt=null;
