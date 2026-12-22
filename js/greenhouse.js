@@ -4,6 +4,7 @@
 
 const Shed={next:null,at:-9,k:null,no:-9,tap:-9,shown:0};
 const POT={petals:'daisy',scent:'lavender',neck:'foxglove',float:'poppy',roots:'dandelion',legs:'tulip',bee:'cornflower',net:''};
+const potShape=q=>{q.fillStyle='#8a4a30';q.beginPath();q.moveTo(-17,-27);q.lineTo(17,-27);q.lineTo(12,0);q.lineTo(-12,0);q.fill();q.fillStyle='#b8623f';q.beginPath();q.moveTo(-17,-27);q.lineTo(9,-27);q.lineTo(6,0);q.lineTo(-12,0);q.fill();q.fillStyle='#c97250';rrect(q,-20,-33,40,9,3);q.fill();q.fillStyle='#3a2414';el(q,0,-32,15,2.6)};
 /* one pot, standing on 0,0. lv is how far it has grown, from bare soil to full bloom */
 function drawPot(q,k,lv,pop=0){
   const top=GROW[k].max,g=lv/top,s=1+pop*.22;q.save();q.scale(s,2-s);
@@ -11,7 +12,7 @@ function drawPot(q,k,lv,pop=0){
   else if(!lv){line(q,'#8a6238',2.4,8,-26,8,-44);q.fillStyle='#fffdf4';rrect(q,-3,-57,22,15,2);q.fill();q.fillStyle='#6fae5c';el(q,8,-49,5,3,-.4)}
   else if(g<.5){line(q,'#6fae5c',3.6,0,-24,1,-38,0,-46);q.fillStyle='#8fd05a';el(q,-8,-46,8.5,4.4,.5);el(q,8,-49,8.5,4.4,-.5)}
   else drawFlower(q,{x:0,y:-25,k:POT[k],s:g<1?.72:1.12,b:g<1?.35:1,push:0,tilt:Math.sin(t*1.3+k.length)*.04},LOOK[0],0);
-  q.fillStyle='#8a4a30';q.beginPath();q.moveTo(-17,-27);q.lineTo(17,-27);q.lineTo(12,0);q.lineTo(-12,0);q.fill();q.fillStyle='#b8623f';q.beginPath();q.moveTo(-17,-27);q.lineTo(9,-27);q.lineTo(6,0);q.lineTo(-12,0);q.fill();q.fillStyle='#c97250';rrect(q,-20,-33,40,9,3);q.fill();q.fillStyle='#3a2414';el(q,0,-32,15,2.6);
+  potShape(q);
   q.restore();
 }
 /* the room: glass, evening light, shelves, and somebody who got there first */
@@ -46,7 +47,7 @@ UI.shed=function(next){
   if(mode!='shed'){mode='shed';L=null;P=null;cine=lock=0;acts=[];Shed.k=null;Snd.track('title',.5,.6);Snd.place({birds:.05,wind:.02});if(first){save.heard.shed=1;persist();Dir.hush();Dir.say(SHED.first,{p:2,must:1})}else if(MOVES.every(k=>save.can[k])&&Object.keys(GROW).every(k=>!canGrow(k)))React.from('allgrown',0,{gap:0,p:2})}
   const grid=el('div.pots');
   for(const k of Object.keys(GROW)){
-    const W=SHED[k],n=up(k),done=n>=GROW[k].max,shut=GROW[k].needs&&!save.can[GROW[k].needs],c=document.createElement('canvas');c.width=132;c.height=156;const q=c.getContext('2d');q.scale(2,2);q.translate(33,75);q.scale(.92,.92);drawPot(q,k,n);
+    const W=SHED[k],n=up(k),done=n>=GROW[k].max,shut=GROW[k].needs&&!save.can[GROW[k].needs],c=document.createElement('canvas');c.width=132;c.height=156;const q=c.getContext('2d');q.scale(2,2);q.translate(33,75);{const z=k!='net'&&done?.64:.92;q.scale(z,z)}drawPot(q,k,n);
     grid.append(el('button.potb'+(done?'.grown':shut?'.shut':canBuy(k)?'.yes':''),{'aria-label':W.name+(done?', fully grown':shut?'':', '+price(k)+' hearts'),disabled:shut,onclick:e=>{
       if(done)return;if(!canBuy(k)){Snd.fx.tok();const b=e.currentTarget;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');React.from('poor',0,{gap:.4,p:2});return}
       save.purse-=price(k);save.up[k]=n+1;Shed.k=k;Shed.at=t;persist(1);Snd.fx.power();Snd.fx.bloom();setTimeout(()=>Snd.fx.gold(),180);navigator.vibrate?.(20);award('grow');if(n+1==GROW[k].max)award('thumbs');if(Object.keys(GROW).every(x=>up(x)>=GROW[x].max))award('garden');React.from('buy',0,{gap:.4,p:2,chance:.8});UI.shed(next)}},

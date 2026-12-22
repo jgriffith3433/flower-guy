@@ -4,7 +4,7 @@
    node test/run.js --new 3    make a new tape for scene 3 even if the old one still works
    A tape that no longer reaches the end (because a scene was changed) is made again by itself. */
 const T0=Date.now(),fs=require('fs'),path=require('path'),vm=require('vm'),{fork}=require('child_process');
-const FILE=path.join(__dirname,'tapes.json'),args=process.argv.slice(2),renew=args.includes('--new'),only=args.filter(a=>/^[1-7]$/.test(a)).map(a=>a-1),scenes=only.length?only:[0,1,2,3,4,5,6];
+const FILE=path.join(__dirname,'tapes.json'),args=process.argv.slice(2),renew=args.includes('--new'),only=args.filter(a=>/^[0-7]$/.test(a)).map(a=>a-1),scenes=only.length?only.filter(i=>i>=0):[0,1,2,3,4,5,6],aud=!only.length||only.includes(-1);
 require('./page.js');vm.runInThisContext(fs.readFileSync(path.join(__dirname,'bot.js'),'utf8'),{filename:'bot.js'});
 const run=s=>vm.runInThisContext(s,{filename:'check'}),js=(s,...a)=>{const f=run('('+s+')');return typeof f=='function'?f(...a):f};
 let tapes={};try{tapes=JSON.parse(fs.readFileSync(FILE,'utf8'))}catch{}
@@ -14,10 +14,11 @@ const errors=[];console.error=(...a)=>errors.push(a.map(e=>e?.stack||e).join(' '
 
 /* ---------- performances: something to do, and how to know that it was done ---------- */
 js(`globalThis.PLAY={
-  goal:[(x,y)=>x+y*.1,(x,y)=>x+y*.12+(L.pit&&x>L.pit-.3&&x<L.pit+10&&y<4.6?5:0),(x,y)=>x+y*.5,(x,y)=>y>22&&x<40?20-Math.abs(x-15):x>L.hole&&x<L.hole+9&&y<23&&!St.up?L.hole+6-Math.abs(x-(L.hole+6.6)):x+y*.05,(x,y)=>x<84?x+y*.05:x<96&&y<13.5?84+Math.max(0,y-3)*1.2+x*.02:L.boss&&St.boss&&x>L.boss.door-2.5&&x<L.boss.door?x+10+y*1.5:x+16+(x>=L.boss.door?16:0)+y*.05,(x,y)=>x+y*.12,(x,y)=>L.markOn?L.x-10-Math.abs(x-L.mark/T):x+y*.05],
+  goal:[(x,y)=>x+y*.1,(x,y)=>x+y*.12+(L.pit&&x>L.pit-.3&&x<L.pit+10&&y<4.6?5:0),(x,y)=>x+y*.5,(x,y)=>y>22&&x<40?20-Math.abs(x-15):x>L.hole&&x<L.hole+9&&y<23&&!St.up?L.hole+6-Math.abs(x-(L.hole+6.6)):x+y*.05,(x,y)=>x<84?x+y*.05:x<96&&y<13.5?84+Math.max(0,y-3)*1.2+x*.02:L.boss&&St.boss&&x>L.boss.door-2.5&&x<L.boss.door?x+10+y*1.5:x+16+(x>=L.boss.door?16:0)+y*.05,(x,y)=>x+y*.12,(x,y)=>L.markOn?L.x-10-Math.abs(x-L.mark/T):x+y*.05,
+   (x,y)=>{const f=L.foes[0];return x<70?x+y*.2:f&&!f.dead?70-Math.abs(x-f.x/T)*.5:100+x}],
   /* stepping stones for the things that take more than one move */
   way:{'0.0':[[134.2,2.6],[137.5,8,1]],'0.1':[[175.2,5,1]],'1.2':[[161.8,3],[163.6,11.6],[167.8,15],[170,16]],'3.0':[[86.5,3.6],[89.5,10,1],[94.9,14.2],[98.5,14,1]],'3.2':[[189.5,9]],'4.0':[[93.6,5,1],[89.2,7.6,1],[93.6,10.2,1],[89.2,12.6,1]],'4.2':[[143.5,12.6],[149.9,19,1]],'4.3':[[143.5,12.6],[150.9,19,1]],'4.tower':[[93.6,5,1],[89.2,7.6,1],[93.6,10.2,1],[89.2,12.6,1],[97.5,14,1]]},
-  begin(i,cur){UI.close();save=freshSave();save.open=7;save.intro=1;save.set.voice='off';if(i)save.friends.four=1;MOVES.forEach((k,n)=>{if(n<i)save.can[k]=1});Dir.hush();DICE.set(7+i);t=1;acts=[];clapper=null;SIM=0;React.jumps=[];React.play=0;view();loadScene(i,cur);mode='play';jbuf=0},
+  begin(i,cur){UI.close();save=freshSave();save.open=7;save.intro=1;save.set.voice='off';if(i)save.friends.four=1;MOVES.forEach((k,n)=>{if(n<i&&i<7)save.can[k]=1});Dir.hush();DICE.set(7+i);t=1;acts=[];clapper=null;SIM=0;React.jumps=[];React.play=0;view();loadScene(i,cur);mode='play';jbuf=0},
   /* near a golden heart (0 to 2) or the deleted scene (3), on firm ground */
   beginFind(i,k){this.begin(i);const o=k==3?L.reel:L.golds[k];L.cues=[];let x0=null,y0=2;const c=x=>L.col[x]||[],top=x=>{for(let q=1;q<=c(x).length;q++)if(c(x)[q-1]&&![4,6].includes(c(x)[q-1])&&!c(x)[q]&&!c(x)[q+1]&&(!L.dark||q<20))return q;return 0};
     if(i==0&&k==3){x0=4;y0=2}else for(let x=Math.floor(o.x/T)-2;x>1&&x0==null;x--){const y=top(x);if(y&&y<ROWS-o.y/T+3&&c(x-1).length&&c(x-2).length){x0=x-.5;y0=y}}
@@ -34,9 +35,12 @@ for(const i of scenes){
   }else part((i+1)+' start to finish',()=>js('i=>PLAY.begin(i)',i),()=>js("mode=='win'||mode=='credits'"),`{goal:PLAY.goal[${i}]}`);
   for(let k=0;k<4;k++)part((i+1)+(k==3?' deleted scene':' golden heart '+(k+1)),()=>js('(i,k)=>{globalThis.AIM=PLAY.beginFind(i,k)}',i,k),()=>js('!!AIM.got'),`{way:[...(PLAY.way['${i}.${k}']||[]),[AIM.x/T,ROWS-AIM.y/T]],until:()=>AIM.got,sec:50}`);
 }
-const attempt=p=>{const tape=tapes[p.id];if(!tape)return false;p.start();js('(a,u)=>Bot.replay(a,u)',js('s=>Bot.unpack(s)',tape),p.id.includes('tower')?()=>p.done():/heart|deleted/.test(p.id)?()=>p.done():null);return p.done()};
+if(aud){const part=(id,start,done,opt)=>parts.push({id,i:-1,start,done,opt});
+  part('audition, first half',()=>js('()=>PLAY.begin(7)'),()=>js('!!L?.lit'),'{way:[[14.8,5,1],[24.9,7,1],[31,5,1],[44.4,5,1],[48.5,9.05]],until:()=>L.lit}');
+  part('audition, second half',()=>js('()=>{PLAY.begin(7);acts=[];cine=lock=0;L.lit=L.lights=L.rise=1;STORY[7].open(0);P.x=55.6*T;act(()=>STORY[7].second())}'),()=>js('!!Aud.box'),'{goal:PLAY.goal[7],until:()=>Aud.box}')}
+const attempt=p=>{const tape=tapes[p.id];if(!tape)return false;p.start();js('(a,u)=>Bot.replay(a,u)',js('s=>Bot.unpack(s)',tape),/tower|audition/.test(p.id)?()=>p.done():/heart|deleted/.test(p.id)?()=>p.done():null);return p.done()};
 const record=p=>{for(let n=0;n<4;n++){p.start();if(n)js('n=>{for(let k=0;k<n*17;k++)PLAY.idle()}',n);const lead=n?Array(n*17).fill(0):[];const tape=js('o=>Bot.play(o)',js(p.opt));if(p.done()){tapes[p.id]=js('a=>Bot.pack(a)',[...lead,...tape]);p.start();return attempt(p)}}return false};
-if(process.env.PART){const p=parts.find(p=>p.id==process.env.PART),ok=record(p);process.send({id:p.id,ok,tape:tapes[p.id],where:js('P?[+(P.x/T).toFixed(1),+(ROWS-P.y/T).toFixed(1)]:null')},()=>process.exit(0));return}
+if(process.env.PART){const p=parts.find(p=>p.id==process.env.PART),ok=record(p);process.send({id:p.id,ok,tape:tapes[p.id],errors:[...new Set(errors)].slice(0,3),where:js('P?[+(P.x/T).toFixed(1),+(ROWS-P.y/T).toFixed(1)]:null')},()=>process.exit(0));return}
 
 /* ---------- 1. play everything back ---------- */
 const again=[];
@@ -48,6 +52,8 @@ for(const i of scenes){const n=js('i=>{PLAY.begin(i);return L.flags.length}',i);
   for(let m=1;m<=n;m++){const r=js(`(i,m)=>{PLAY.begin(i,{i,mark:m,st:i==3?{maybe:1,up:m==L_FLAGS?1:0}:i==4?{out:1,temp:1,spuds:m>2?1:0}:i==5?{cold:1,duck:1}:{},hearts:9,gold:[0,1,0],h:'101',d:'01',q:[],takes:3});for(let k=0;k<90;k++)PLAY.idle();const f=L.flags[m-1];saveMark(1);const c=JSON.parse(JSON.stringify(save.cur));return{near:Math.abs(P.x-f.x)<30||i==6&&m==L.flags.length,alive:!P.fell&&!P.cut&&mode=='play'&&!!P.ground,kept:c.hearts>=9&&c.gold[1]==1&&L.hearts[0].got&&!L.hearts[1].got||L.hearts[1].got,takes:c.takes}}`.replace(/L_FLAGS/g,n),i,m);check(r.near&&r.alive&&r.kept&&r.takes==3,'scene '+(i+1)+' carries on from mark '+m,JSON.stringify(r))}}
 
 lap(2);
+/* the audition ends with a signature, and then with the title */
+if(aud&&tapes['audition, second half']){try{attempt(parts.find(p=>p.id=='audition, second half'));const r=js('()=>{Aud.sign();for(let k=0;k<1500&&mode!="title";k++)PLAY.idle();return{mode,aud:save.aud,sig:!!save.sig,can:Object.keys(save.can).length,cur:save.cur}}');check(r.mode=='title'&&r.aud==2&&r.sig&&!r.cur,'the audition ends with the part',JSON.stringify(r))}catch(e){check(0,'the end of the audition',e.stack.split('\n').slice(0,3).join(' '))}}
 /* every scene ends with a new move, and every move has a film that shows it */
 for(const i of scenes)if(i<6&&tapes[(i==4?'5 to the end':(i+1)+' start to finish')]){const id=i==4?'5 to the end':(i+1)+' start to finish',p=parts.find(p=>p.id==id);let ok=0;try{ok=attempt(p)}catch{}check(ok&&js('i=>!!save.can[MOVES[i]]',i),'scene '+(i+1)+' gives him a new move')}
 try{js('()=>{const c=document.createElement("canvas");for(const k in DEMO)for(let s=0;s<6;s+=.13)drawDemo(c,k,s);for(const k of MOVES)badgeOf(c.getContext("2d"),k,0,0)}');good.push('films')}catch(e){check(0,'the films of his moves',e.stack.split('\n').slice(0,3).join(' '))}
@@ -71,6 +77,7 @@ lap(4);
 /* ---------- 5. every picture and every page can be drawn ---------- */
 
 for(const i of scenes)try{js(`i=>{for(const j of sceneJobs(i))j();PLAY.begin(i);for(let k=0;k<9;k++){P.x=L.w*(k+.5)/9;P.y=groundUnder(P.x,-30*T)??0;cam.base=P.y;camera(9);camera(9);step(1/60);clapper=null;draw()}for(const s of[[390,844],[1280,720]]){[innerWidth,innerHeight]=s;draw()}innerWidth=844;innerHeight=390;dropScene(i)}`,i);good.push('draws')}catch(e){check(0,'scene '+(i+1)+' can be drawn',e.stack.split('\n').slice(0,3).join(' '))}
+if(aud)try{js(`()=>{for(const j of sceneJobs(7))j();for(const touch of[0,1]){document.body.classList.toggle('touch',!!touch);PLAY.begin(7);for(let k=0;k<9;k++){L.lights=L.rise=k/8;L.coach=Object.keys(COACH)[k%5];P.x=L.w*(k+.5)/9;P.y=groundUnder(P.x,-30*T)??0;cam.base=P.y;camera(9);step(1/60);clapper=null;draw();UI.hud()}}document.body.classList.remove('touch');PLAY.begin(7);Aud.contract();Aud.clear();dropScene(7)}`);good.push('draws the audition')}catch(e){check(0,'the audition can be drawn',e.stack.split('\n').slice(0,3).join(' '))}
 for(const page of['UI.title()','UI.scenes()',"UI.book('flowers')","UI.book('friends')","UI.book('scenes')","UI.book('awards')","UI.book('wear')",'UI.settings(UI.title)','PLAY.begin(1);UI.hud();UI.pause();UI.resume()','PLAY.begin(1);UI.results()','save.purse=99;save.can={boost:1};UI.shed(null);draw();document.getElementById("pop").all().find(e=>e.names.has("yes")).onclick({currentTarget:document.createElement("i")});if(!Object.values(save.up).some(Boolean))throw new Error("nothing grew");draw()','save.shots={0:[{k:"hit",by:"wasp",n:1,u:""}]};UI.credits()'])try{js('()=>{'+page+'}');good.push(page)}catch(e){check(0,page,e.stack.split('\n').slice(0,3).join(' '))}
 
 /* the best take is kept, and plays back beside him next time */
@@ -84,5 +91,5 @@ const finish=()=>{for(const e of[...new Set(errors)].slice(0,6))check(0,'error: 
 if(!again.length)finish();
 else{/* work out new performances, two at a time */
   console.log('new tape needed: '+again.map(p=>p.id).join(', '));let left=again.length;const queue=[...again];
-  const next=()=>{const p=queue.shift();if(!p)return;let said=0;const c=fork(__filename,[String(p.i+1)],{env:{...process.env,PART:p.id},silent:true});c.on('message',m=>{said=1;if(m.ok)tapes[m.id]=m.tape;check(m.ok,p.id,m.ok?'':'stopped at '+m.where)});let out='';c.stderr.on('data',d=>out+=d);c.on('exit',()=>{if(!said)check(0,p.id,out.split('\n').slice(0,6).join(' '));if(--left)next();else{const o={};for(const k of Object.keys(tapes).sort())o[k]=tapes[k];fs.writeFileSync(FILE,JSON.stringify(o,null,1)+'\n');finish()}})};
+  const next=()=>{const p=queue.shift();if(!p)return;let said=0;const c=fork(__filename,[String(p.i+1)],{env:{...process.env,PART:p.id},silent:true});c.on('message',m=>{said=1;errors.push(...m.errors);if(m.ok)tapes[m.id]=m.tape;check(m.ok,p.id,m.ok?'':'stopped at '+m.where)});let out='';c.stderr.on('data',d=>out+=d);c.on('exit',()=>{if(!said)check(0,p.id,out.split('\n').slice(0,6).join(' '));if(--left)next();else{const o={};for(const k of Object.keys(tapes).sort())o[k]=tapes[k];fs.writeFileSync(FILE,JSON.stringify(o,null,1)+'\n');finish()}})};
   for(let k=0;k<Math.max(2,require('os').cpus().length);k++)next()}

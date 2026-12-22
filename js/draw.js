@@ -59,7 +59,7 @@ function drawScene(v){
   STORYART[i]?.mid?.(q,v,seen);
   const e=Echo.old?.at;if(e&&mode=='play'&&!cine&&seen(e.x,60)){const k=cl(Math.hypot(e.x-P.x,e.y-P.y)/70-.35,0,1);if(k>0){q.globalAlpha=.5*k;guy(q,{...P,...e,out:L.paper?'#3b4149':'#fff',fit:save.fit,inv:0,happy:0,ouch:0,sq:0,spin:t*6,pet:5,fly:0,hook:null});q.globalAlpha=.85*k;q.save();q.translate(e.x,e.y-e.n-134);if(flipped())q.scale(-1,1);lettering(q,'You, take '+Echo.old.take,0,0,17,'#fff');q.restore();q.globalAlpha=1}}
   if(!L.mirror)drawHero(q);
-  if(!L.paper&&i!=4)drawTufts(q,v,i);
+  if(!L.paper&&i!=4&&i!=AUD)drawTufts(q,v,i);
   STORYART[i]?.front?.(q,v,seen);
   for(const b of bits){q.globalAlpha=Math.min(1,b.l*3);q.fillStyle=b.c;q.save();q.translate(b.x,b.y);if(b.k==1){q.scale(b.r/16,b.r/16);q.fill(heartP)}else if(b.k==2)el(q,0,0,b.r*.45,b.r*.6);else{q.rotate(b.a+b.l*6);el(q,0,0,b.r*.7,b.r*.38)}q.restore()}q.globalAlpha=1;
   q.restore();
@@ -104,6 +104,7 @@ function drawTiles(q,v,i){
       }else if(k==4)q.drawImage(branch(i,x%3),X-8,Y-12,T+16,44);
       else if(k==3){q.drawImage(comb(1),X,Y,T,T);heart(q,X+T/2,Y+T/2+1,.8+Math.sin(t*4)*.06,RED)}
       else if(k==6){const s=L.shown[x];if(s!=null&&t-s<.9){q.globalAlpha=1-(t-s)/.9;ghostTile(q,X,Y);q.globalAlpha=1}}
+      else if(k==7);                                           // a closed curtain, drawn with the stage
       else if(k==5)q.drawImage(cracked(i,(x+y)%3),X,Y,T+.6,T+.6);
       else q.drawImage(L.used[x]?.[y]?comb(0):wood(i,x%3),X,Y,T,T);
     }}
@@ -268,7 +269,7 @@ function bubble(q,x,y,s,age,k=1){
   q.fillStyle=INK;let n=Math.floor(age*34);lines.forEach((l,i)=>{if(n>0)q.fillText(l.slice(0,n),0,-h+size*1.05+9+i*size*1.22);n-=l.length});q.restore();
 }
 const HINT={walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell'],boost:['Jump, then tap jump again','Jump, then Space again'],plant:['Jump, then pull the stick down','Jump, then \u2193'],sun:['Run, and don\u2019t stop','Run, and don\u2019t stop'],fluff:['Hold jump all the way across','Hold Space all the way across'],grip:['Lean on the wall, tap jump to climb','Lean on the wall, Space to climb']};
-function drawHint(q,h){const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 19px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24,w,34,17);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.translate(x,0);if(flipped())q.scale(-1,1);q.fillText(s,0,y);q.restore()}
+function drawHint(q,h){if(save.aud==2&&BASICS[h.k])return;const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 19px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24,w,34,17);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.translate(x,0);if(flipped())q.scale(-1,1);q.fillText(s,0,y);q.restore()}
 
 /* ---------- the Director, in the background, where he thinks nobody can see ---------- */
 let spotAt=null;
@@ -455,13 +456,13 @@ function jaws(q,v,k,words){
 }
 function drawJaws(q,v,c){
   const shut=c.quick?.3:.5,open=c.quick?.62:1.25,k=c.t<shut?smooth(c.t/shut):c.t<open-.3?1:smooth((open-c.t)/.3);
-  jaws(q,v,k,(q,h)=>{if(c.quick)return;const s=Math.min(1,v.w/560);q.textAlign='center';q.fillStyle='#f4f1e6';q.font='800 '+26*s+'px '+TYPE;q.fillText(c.words?'SCENES 1 TO 7':'SCENE '+(Run.i+1),v.w/2,100);lettering(q,c.words||'Take '+Run.takes,v.w/2,100+76*s,68*s,LEM,'#000')});
+  jaws(q,v,k,(q,h)=>{if(c.quick)return;const s=Math.min(1,v.w/560);q.textAlign='center';q.fillStyle='#f4f1e6';q.font='800 '+26*s+'px '+TYPE;q.fillText(Run.i==AUD?SCENES[AUD].no:c.words?'SCENES 1 TO 7':'SCENE '+(Run.i+1),v.w/2,100);lettering(q,c.words||'Take '+Run.takes,v.w/2,100+76*s,68*s,LEM,'#000')});
 }
 /* the card before each scene, while the scenery is being painted */
 let card=null;
 function drawCard(q,v,c){
   const k=c.out!=null?1-smooth((t-c.out)/.45):smooth(Math.min(1,c.age*3));if(k<=0)return;const m=SCENES[c.i],s=Math.min(1,v.w/620,v.h/520);
-  jaws(q,v,k,(q,h)=>{q.textAlign='center';q.fillStyle='#b9bcc4';q.font='800 '+19*s+'px '+TYPE;q.fillText(m.slug,v.w/2,92);q.fillStyle='#fff';let size=46*s;q.font=size+'px '+BIG;const wide=q.measureText(m.name).width;if(wide>v.w-40)size*=(v.w-40)/wide;lettering(q,m.name,v.w/2,92+58*s,size,'#fff','#000');q.fillStyle='#8d929c';q.font='800 '+17*s+'px '+TYPE;q.fillText('SCENE '+(c.i+1)+'   TAKE '+c.take,v.w/2,92+96*s);
+  jaws(q,v,k,(q,h)=>{q.textAlign='center';q.fillStyle='#b9bcc4';q.font='800 '+19*s+'px '+TYPE;q.fillText(m.slug,v.w/2,92);q.fillStyle='#fff';let size=46*s;q.font=size+'px '+BIG;const wide=q.measureText(m.name).width;if(wide>v.w-40)size*=(v.w-40)/wide;lettering(q,m.name,v.w/2,92+58*s,size,'#fff','#000');q.fillStyle='#8d929c';q.font='800 '+17*s+'px '+TYPE;q.fillText(m.no||'SCENE '+(c.i+1)+'   TAKE '+c.take,v.w/2,92+96*s);
     /* a stem that grows as the scenery is painted */
     const y=92+150*s,w=150*s;line(q,'#3a3d44',5,v.w/2-w,y,v.w/2+w,y);line(q,SAGE,5,v.w/2-w,y,v.w/2-w+Math.max(1,w*2*c.done),y);q.save();q.translate(v.w/2-w+w*2*c.done,y);q.scale(.55*s,.55*s);q.rotate(t*2);q.drawImage(bloomSpr(KINDS[c.i][0]),-42,-42,84,84);q.restore()});
 }

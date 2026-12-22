@@ -11,7 +11,8 @@ const freshSave=()=>({
   shots:{},                      // outtakes: small pictures of the player's own falls
   stats:{jumps:0,falls:0,hits:0,bops:0,hearts:0,time:0,still:0,float:0,bites:0,pokes:0,pauses:0,away:0,takes:0,blooms:0,left:0,first:Date.now(),last:0,visits:0},
   set:{music:.75,sfx:.8,voice:'speak',voiceName:'',perennial:0,swap:0,shake:1,mirror:0,echo:1},
-  intro:0,done:0,trueEnd:0
+  intro:0,done:0,trueEnd:0,
+  aud:0,sig:null                 // the audition: 1 skipped, 2 got the part. And how the contract was signed
 });
 let save=freshSave();
 try{

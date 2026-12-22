@@ -24,7 +24,7 @@ const STORY=[
  begin(cur){
   const bed=prop('bed');if(!St.four)L.sleeper={x:bed.x+4,y:bed.y-142};
   if(St.hive)L.swarm=2;
-  if(!cur)act(function*(){yield 1;Dir.line('start');yield hush;yield .5;if(P.x<L.start[0]+T*2)Dir.line('move')});
+  if(!cur)act(function*(){yield 1;Dir.line('start');yield hush;yield .5;if(P.x<L.start[0]+T*2&&save.aud!=2)Dir.line('move')});
  },
  step(dt){
   const s=L.sleeper;if(s&&Math.abs(P.x-s.x)<58&&P.y>s.y){L.sleeper=null;St.four=1;Four.wake(s.x,s.y);friend('four');puff(s.x,s.y,GOLD,14,240,1);Snd.fx.power();say(s.x,s.y-30,'!',GOLD);Dir.line('four')}

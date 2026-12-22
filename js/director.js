@@ -72,7 +72,7 @@ const React={
   count(k,n){const c=COUNTS[k],h=save.heard[k]??=0;for(const m in c)if(n>=+m&&h<+m){if(!Dir.free(4))return;save.heard[k]=+m;const s=c[m];Dir.say(typeof s=='function'?s():s,{p:1});return}},
   line(id,wait=0){if(Run.said[id])return;Run.said[id]=1;setTimeout(()=>{if(mode=='play'&&Run)Dir.line(id)},wait*1000)},
   on(name,d){
-    const i=Run?.i,S=save.stats;
+    const i=Run?.i,S=save.stats;if(i==AUD&&mode=='play'&&name!='friend')return;       // in the audition he has a script
     switch(name){
      case'jump':this.jumps.push(t);if(this.jumps.length>7)this.jumps.shift();if(i==0&&!Run.said.jumped&&S.jumps<4&&Dir.free(1))this.line('jumped',.3);
        if(this.jumps.length>6&&t-this.jumps[0]<5&&Math.abs(P.x-this.jx)<T*3)this.from('jumpy',0,{gap:3});if(this.jumps.length<2||t-this.jumps[this.jumps.length-2]>2)this.jx=P.x;this.count('jumps',S.jumps);if(S.jumps>=1000)award('thumb');break;
@@ -107,7 +107,7 @@ const React={
   /* small things that he does when the Director tells the player to do them */
   mirror(n){if(n==2)setTimeout(()=>{if(P)P.force={drop:1,shut:0}},2600),setTimeout(()=>{if(P)P.force=null},6500);if(n==4){setTimeout(()=>{if(P)P.force={shut:1}},900);setTimeout(()=>{if(P)P.force=null},1150)}},
   step(dt){
-    if(mode!='play'||!P||lock){return}
+    if(mode!='play'||!P||lock||Run.i==AUD)return;
     const S=save.stats;S.time+=dt;this.play+=dt;if(P.still>0)S.still+=dt;
     /* standing still */
     if(P.still>8&&this.saidIdle<1){const n=this.from('idle',0,{gap:3});if(n){this.saidIdle=1;this.mirror(n)}}

@@ -12,7 +12,7 @@ const START=3,G=2200,RUN=285,JUMP=830,FLING=1000,NECK=125;
 let SIM=0;                           // set by the automated play tests while they think ahead
 const ev=(name,data)=>{if(!SIM&&typeof React!='undefined')React.on(name,data)};
 /* the mirror cut: the picture is shown the other way round, so his right is your left */
-const flipped=()=>!!(save.set.mirror&&save.done&&L);
+const flipped=()=>!!(save.set.mirror&&save.done&&L&&L.i!=7);
 const dirNow=()=>lock?0:(axis||(keys.right?1:0)-(keys.left?1:0))*(flipped()?-1:1);
 const jumpHeld=()=>!lock&&keys.jump,upHeld=()=>!lock&&keys.up,downHeld=()=>!lock&&keys.down;
 function press(k,on){
@@ -34,7 +34,7 @@ const groundUnder=(x,y)=>{for(let ty=Math.floor(y/T);ty<ROWS+1;ty++)if(cell(Math
 /* ================= starting a scene ================= */
 function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,pet:maxPet(),inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,fit:save.fit}}
 function loadScene(i,cur){
-  dropWorld();L=build(i);
+  dropWorld();Aud.clear();L=build(i);
   Run={i,mark:0,hearts:0,since:0,gold:[0,0,0],reel:0,spot:0,blooms:0,time:0,takes:1,cuts:0,hits:0,bops:0,chain:0,chainT:0,chainMax:0,flips:0,far:0,holes:{},said:{}};
   St={};
   if(cur&&cur.i==i){for(const k of['mark','hearts','since','gold','reel','spot','blooms','time','takes','cuts','hits','flips'])if(cur[k]!=null)Run[k]=cur[k];Run.gold=[...Run.gold];St={...cur.st};Run.said={...cur.said};
@@ -50,6 +50,7 @@ function dropWorld(){if(L)L=null}
 const markAt=()=>{const f=L.flags[Run.mark-1];return f?[f.x,f.y]:L.start};
 /* remember exactly where we are, so closing the page loses nothing */
 function saveMark(quiet){
+  if(Run.i==AUD)return;                                 // an audition is over quickly, and leaves everything else alone
   const q=[];for(const x in L.used)for(const y in L.used[x])q.push([+x,+y]);
   save.cur={i:Run.i,mark:Run.mark,hearts:Run.hearts,since:Run.since,gold:Run.gold,reel:Run.reel,spot:Run.spot,blooms:Run.blooms,time:Math.round(Run.time),takes:Run.takes,cuts:Run.cuts,hits:Run.hits,flips:Run.flips,st:{...St},said:{...Run.said},h:L.hearts.map(h=>h.got?1:0).join(''),d:L.decor.map(f=>f.on?1:0).join(''),q};
   persist();if(!quiet&&typeof UI!='undefined')UI.saved();
@@ -69,6 +70,7 @@ const jolt=(n,s=.05)=>{if(SIM)return;if(save.set.shake)shake=Math.max(shake,n);s
 function hurt(by,x){
   if(P.inv>0||mode!='play'||lock)return;
   if(SIM){P.bad=(P.bad||0)+1;P.inv=.8;P.vy=-480;P.vx=-P.face*270;P.ouch=.6;P.hook=null;return}
+  if(Run.i==AUD){STORY[AUD].bump(x??P.x+P.face);return}
   Run.hits++;save.stats.hits++;P.inv=1.5;P.ouch=.6;P.hook=null;P.fly=0;P.vy=-480;P.vx=(x!=null?(P.x<x?-1:1):-P.face)*270;P.boost=0;P.plat=null;
   if(!save.set.perennial)P.pet--;
   jolt(.25,.07);puff(P.x,P.y-80,PINK,12);Snd.fx.hurt();navigator.vibrate?.(45);snapSoon('hit',by);
@@ -363,7 +365,7 @@ const Four={
 const Echo={
   RATE:8,rec:null,old:null,
   key:i=>'flower-guy-take-'+i,
-  load(i,late){this.rec=late?null:[];this.old=null;if(save.set.echo===0||i==6)return;try{const o=JSON.parse(localStorage.getItem(this.key(i))||'null');if(o&&o.w==L.x){const a=o.s.split(' ').map(s=>s.split(',').map(Number));let x=0,y=0;this.old={take:o.take,p:a.map(([dx,dy,f])=>[x+=dx,y+=dy,f])}}}catch{}},
+  load(i,late){this.rec=late||i==AUD?null:[];this.old=null;if(save.set.echo===0||i>5)return;try{const o=JSON.parse(localStorage.getItem(this.key(i))||'null');if(o&&o.w==L.x){const a=o.s.split(' ').map(s=>s.split(',').map(Number));let x=0,y=0;this.old={take:o.take,p:a.map(([dx,dy,f])=>[x+=dx,y+=dy,f])}}}catch{}},
   step(){
     if(this.rec&&this.rec.length<4000&&Run.time*this.RATE>=this.rec.length)this.rec.push([Math.round(P.x),Math.round(P.y),(P.face>0?1:0)|(P.ground?2:0)|(P.glide?4:0)|Math.min(15,Math.round(P.n/9))<<3]);
     const o=this.old;if(!o)return;const k=Run.time*this.RATE,i=Math.floor(k),a=o.p[i],b=o.p[i+1];if(!a||!b){o.at=null;return}

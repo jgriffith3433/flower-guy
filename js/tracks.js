@@ -213,5 +213,17 @@ const TRACKS=(()=>{
     {d:'tam',l:0,v:.07,p:-.3,...beat('..o...o...o...oo')},
     {i:'mar',l:0,v:.19,p:.35,r:.2,...arp(pr,[3,null,4,5,null,4,3,null],.5,60)},
     {i:'str',l:0,v:.08,r:.35,...pads(pr,64)}],{swing:.57})}
+  /* a rehearsal room: somebody at an upright piano, and then the whole band */
+  {const ch=CA+' '+CB,pr=prog(ch),all=join(mel(THEME),mel(BRIDGE));
+  out.audition=T_(104,ch,[
+    {i:'pno',l:0,v:.3,p:-.1,r:.2,...all},
+    {i:'pno',l:0,v:.17,p:-.2,r:.2,...comp(pr,[0,2],55,.5,3)},
+    {i:'bas',l:1,v:.4,...bass(pr,[[0,0,1.6],[2,1,1.6]])},
+    {d:'brush',l:1,v:.12,p:.3,...beat('..x...xo',.5)},
+    {i:'cla',l:2,v:.09,p:.2,r:.35,...pads(pr,67,3,.5,.5)},
+    {i:'flu',l:3,v:.09,p:.15,r:.4,...up(all,12)},
+    {d:'kick',l:3,v:.22,...beat('x...o...',.5)},
+    {i:'str',l:3,v:.07,r:.4,...pads(pr,64)},
+    {i:'trp',l:4,v:.07,p:-.3,r:.3,...pads(pr,67,3,.3,.5)}],{swing:.62})}
   return out;
 })();

@@ -135,6 +135,31 @@ body[data-pop=shed] #cap{top:calc(12px + var(--t))!important;bottom:auto!importa
 .grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr))}.it.mv{grid-template-columns:118px minmax(0,1fr)}.it.mv canvas{width:118px;height:auto}.it.mv.no{grid-template-columns:62px minmax(0,1fr)}.it.mv.no canvas{width:62px;height:62px}
 @media(max-height:500px) and (orientation:landscape){.gin{display:grid;grid-template-columns:auto 1fr;column-gap:22px;width:min(100%,640px);align-items:center;text-align:left;padding:12px 24px}.gin canvas{grid-column:1;grid-row:1/8;margin:0}.gin>:not(canvas){grid-column:2}}
 
+/* the audition: buttons arrive one at a time, and a hand shows how */
+body.aud #gold{display:none!important}body.aud .skip{right:calc(72px + var(--r));min-height:48px!important;top:calc(10px + var(--t))}body.aud #take{display:none!important}body.aud #pz{margin-left:auto}
+#aj,#as{transition:transform .4s cubic-bezier(.3,1.8,.5,1),opacity .25s!important}body.noj #aj,body.nos #as{opacity:0;transform:scale(.3)!important}
+.coach{position:fixed;z-index:3;pointer-events:none;transition:opacity .25s}.coach.off,.coach.far,body.cine .coach{opacity:0}
+.coach span{position:absolute;left:-21px;top:-6px;filter:drop-shadow(0 4px 0 #0004)}.coach i{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;border:5px solid var(--lemon);opacity:0}
+.coach b{position:absolute;bottom:88px;left:0;transform:translateX(-50%);white-space:nowrap;background:var(--lemon);color:var(--ink);border:3px solid #fff;border-radius:14px;padding:4px 14px;font:400 19px "Lilita One","Arial Black",sans-serif}.coach:not(.r):not(.keys) b{left:-74px;transform:none}.coach.r b{left:auto;right:-62px;transform:none}.coach.k-stretch.r b{bottom:62px;right:-104px}
+.k-walk span{animation:c-lean 2.2s infinite}.k-jump span{animation:c-tap 1.3s infinite}.k-jump i{animation:c-ring 1.3s infinite}.k-float span,.k-stretch span{animation:c-hold 2.6s infinite}.k-float i,.k-stretch i{animation:c-long 2.6s infinite}
+body.c-walk #stick:not(.on){opacity:1}body.c-walk #stick:not(.on) i{animation:c-knob 2.2s infinite;background:var(--lemon)}body.c-jump #aj:not(.on){animation:c-press 1.3s infinite}body.c-float #aj:not(.on),body.c-stretch #as:not(.on){animation:c-down 2.6s infinite}
+@keyframes c-lean{0%,18%{transform:none}46%,78%{transform:translateX(44px)}100%{transform:none}}@keyframes c-knob{0%,18%{transform:none}46%,78%{transform:translateX(44px)}100%{transform:none}}
+@keyframes c-tap{0%,30%,100%{transform:translate(10px,16px)}42%,56%{transform:none}}@keyframes c-ring{0%,42%{opacity:0;transform:scale(.6)}46%{opacity:1}80%,100%{opacity:0;transform:scale(1.35)}}@keyframes c-press{0%,40%,62%,100%{transform:none}48%{transform:scale(.88);background:#fff}}
+@keyframes c-hold{0%,14%,100%{transform:translate(10px,16px)}22%,82%{transform:none}}@keyframes c-long{0%,20%{opacity:0;transform:scale(.7)}26%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1.12)}90%,100%{opacity:0;transform:scale(1.4)}}@keyframes c-down{0%,18%,90%,100%{transform:none}26%,80%{transform:scale(.88);background:#fff;color:var(--ink)}}
+.coach.keys{left:50%;bottom:calc(86px + var(--b));transform:translateX(-50%);display:flex;align-items:center;gap:14px}.coach.keys div{display:flex;gap:8px}.coach.keys b{position:static;transform:none}
+kbd{display:grid;place-items:center;min-width:56px;height:52px;padding:0 14px;border-radius:12px;background:var(--line);border:3px solid #fff;border-bottom-width:8px;font:800 20px Nunito,system-ui,sans-serif}kbd.on{animation:c-key 1.3s infinite}.k-float kbd.on,.k-stretch kbd.on,.k-walk kbd.on{animation:c-keyl 2.4s infinite}
+@keyframes c-key{0%,38%,66%,100%{transform:none;border-bottom-width:8px}46%,56%{transform:translateY(5px);border-bottom-width:3px;background:var(--lemon);color:var(--ink)}}@keyframes c-keyl{0%,16%,92%,100%{transform:none;border-bottom-width:8px}24%,84%{transform:translateY(5px);border-bottom-width:3px;background:var(--lemon);color:var(--ink)}}
+
+/* the contract */
+.contract{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:calc(10px + var(--t)) 14px calc(10px + var(--b));background:#101113a8;overflow-y:auto;animation:credits .3s both;transition:opacity .4s}.contract.bye{opacity:0}
+.paper{position:relative;background:#fbfaf4;color:#2a2c30;border-radius:6px;width:min(100%,540px);padding:20px 26px 22px;font:700 16px/1.42 "Courier Prime","Courier New",monospace;box-shadow:0 18px 40px #0009;animation:slip .55s cubic-bezier(.3,1.3,.5,1) both;transform:rotate(-1deg)}@keyframes slip{from{transform:translateY(70vh) rotate(8deg)}}
+.paper h2{text-align:center;font-size:27px;letter-spacing:.12em}.paper p{text-align:center;color:#6b7078;font-size:14px;margin-bottom:9px}.paper ol{margin:0 0 12px;padding-left:1.7em}.paper li{margin-bottom:3px}
+.sigbox{position:relative;border-bottom:3px solid #2a2c30;margin-bottom:14px;background:#22305f0a}.sigbox canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;position:relative;z-index:1}.sigbox b{position:absolute;left:6px;bottom:4px;font-size:20px;color:#c4303f}.sigbox .here{position:absolute;inset:0;display:grid;place-items:center;color:#8d949e;font-size:16px}
+.paper .b:not(.go){background:#e4e2d6;color:var(--ink)}
+.stamp{position:absolute;right:26px;top:34%;font:400 62px "Lilita One","Arial Black",sans-serif;color:#d92f45;border:8px solid #d92f45;border-radius:14px;padding:2px 22px;transform:rotate(-14deg) scale(3);opacity:0;pointer-events:none}.hired .stamp{animation:stamp .34s .12s cubic-bezier(.5,0,.8,.4) forwards}@keyframes stamp{to{transform:rotate(-14deg);opacity:.86}}
+.signed{margin-top:22px}.signed p{color:var(--dim);font-size:15px}.signed canvas{width:min(70%,300px)}
+@media(max-height:500px) and (orientation:landscape){.paper{padding:10px 22px 12px;width:min(100%,620px);font-size:14px;line-height:1.3}.paper h2{font-size:20px}.paper p{margin-bottom:3px;font-size:12px}.paper ol{margin-bottom:6px}.paper li{margin-bottom:0}.sigbox{margin-bottom:8px}.sigbox canvas{height:92px}.coach b{bottom:74px;font-size:17px}}
+
 /* a photo to send */
 .photo{position:fixed;inset:0;z-index:8;background:#101113e8;display:grid;place-content:center;justify-items:center;gap:14px;padding:calc(12px + var(--t)) 12px calc(12px + var(--b))}.photo img{max-width:min(92vw,560px);max-height:calc(100vh - 120px);border-radius:10px}.photo a{display:grid;place-items:center;text-decoration:none}
 
@@ -164,4 +189,4 @@ body[data-pop=shed] #cap{top:calc(12px + var(--t))!important;bottom:auto!importa
  .done{padding:14px 20px;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:20px}.done h2{font-size:30px}.done .say{margin:3px 0 7px;font-size:16px}.done .row{margin-top:9px}.stats{margin-bottom:7px}.stats b{font-size:22px}
  .card header{padding:8px 12px 6px 18px}#hud canvas{height:30px}#hud{font-size:20px;padding-top:calc(6px + var(--t))}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}#saved{animation-duration:1.9s!important}#toast div{animation-duration:3.4s!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#saved{animation-duration:1.9s!important}#toast div{animation-duration:3.4s!important}}

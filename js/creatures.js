@@ -77,6 +77,7 @@ function foeDraw(q,f){
     if(f.crew){q.fillStyle='#fff';q.font='800 7px '+BODY;q.textAlign='center';q.save();q.scale(d,1);q.fillText('CREW',d*-6,-11);q.restore()}
     q.fillStyle='#1c2440';el(q,14,-9,8,7.5);eyeball(q,16.5,-11,3,.9,.5,'#8e0f1a');line(q,'#0c1020',2.2,11.5,-16,19,-13);
     line(q,'#6b2f22',3.4,20,-7,31,-8,29,-18);line(q,'#6b2f22',2.6,20,-4,28,-1,31,-7);
+    if(f.stunt){q.fillStyle='#e2475a';q.beginPath();q.arc(13,-12,11,Math.PI*.98,Math.PI*2.02);q.fill();q.fillStyle='#fff';q.fillRect(11,-23,4,11);line(q,'#2b2f36',2,4,-11,9,-3);q.strokeStyle='#c49a54';q.lineWidth=2.6;q.beginPath();q.moveTo(-15,-8);q.quadraticCurveTo(-5,-30,6,-8);q.stroke()}
     if(f.crew){q.strokeStyle='#e8e8ec';q.lineWidth=2.4;q.beginPath();q.arc(13,-11,9.5,Math.PI*1.1,-.1);q.stroke();q.fillStyle='#e8e8ec';rrect(q,8,-13,6,8,2);q.fill();line(q,'#e8e8ec',1.6,11,-6,16,-1,21,-4)}
   }
   q.restore();

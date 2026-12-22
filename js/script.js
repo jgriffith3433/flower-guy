@@ -5,6 +5,7 @@
    A line can be a function when it depends on how somebody is playing. */
 
 const by=(touch,keys)=>()=>touchy()?touch:keys;          // different words for thumbs and for keyboards
+const knows=(a,b)=>()=>save.aud==2?a:words(b);           // different words for somebody who has done the audition
 
 const SCENES=[
  {slug:'EXT. A MEADOW. MORNING.',name:'The Bee Who Overslept',track:'morning',amb:{birds:.12,wind:.03}},
@@ -37,19 +38,20 @@ const PROLOGUE={
 const LINES=[
 { /* 1. the meadow */
  start:'Scene one. A meadow, early morning. You\u2019re a flower with legs. Try not to think about it.',
+ /* the ones that begin with knows() are shorter for somebody who has been to the audition */
  move:by('Put your left thumb anywhere on the left and lean it to the right. That\u2019s walking.','Use the arrow keys. Right is forwards. It\u2019s always right. Nobody knows why.'),
  leap:by('Tap anywhere on the right to jump. Anywhere at all. You can\u2019t miss. I\u2019ve seen people try.','Space to jump. The big one. You know where it is.'),
  left:'Left. Interesting.|There\u2019s nothing on the left. I\u2019d know. I drew it.',
  hearts:'Those are hearts. They make the number go up. You\u2019ll want the number to go up.|I\u2019ve never understood why that works. It just does.',
  bloom:'Did you see that? They opened when you walked past.|I\u2019ve walked past them for years. Nothing.',
  jumped:'You jumped. And you lifted your chin a little, just then. Everybody does.',
- gap:'That\u2019s a hole. Hold the jump, and your petals will slow you down.',
+ gap:knows('That\u2019s a real hole. There\u2019s no mattress under this one.','That\u2019s a hole. Hold the jump, and your petals will slow you down.'),
  gapdone:by('You tilted the phone. It doesn\u2019t do anything.|Please keep doing it.','You leaned, in your chair. It doesn\u2019t do anything.|Please keep doing it.'),
- gary:'That\u2019s Gary. He\u2019s walking to the end of the scene. He set off on Tuesday.',
- beetle:'That\u2019s a beetle. Land on his head. It\u2019s fine, he gets paid per landing.',
- stretch:by('Now stretch. Push your left thumb up. Long neck.','Now stretch. Hold the up arrow. Long neck.'),
+ gary:knows('There\u2019s Gary. He\u2019s walking to the end of the scene. He set off on Tuesday.','That\u2019s Gary. He\u2019s walking to the end of the scene. He set off on Tuesday.'),
+ beetle:knows('That\u2019s a real beetle. No helmet. Land on him anyway, he gets paid per landing.','That\u2019s a beetle. Land on his head. It\u2019s fine, he gets paid per landing.'),
+ stretch:knows('Stretch up for those. I\u2019ve seen you do it, so don\u2019t be shy.',by('Now stretch. Push your left thumb up, or hold the button. Long neck.','Now stretch. Hold the up arrow. Long neck.')),
  stretched:'You sat up straighter just then.|Didn\u2019t you.',
- bite:'See the bell hanging there? Stretch up and bite it.|Yes. With your face.',
+ bite:knows('There\u2019s a bell. You know what to do with your face.','See the bell hanging there? Stretch up and bite it.|Yes. With your face.'),
  bitten:'And he flings himself off a flower with his teeth.|I went to film school for this.',
  bee:'There\u2019s a bee asleep on the job. Go and stand by her.',
  four:'Her name\u2019s Four. She was the fourth bee I drew.|The first three looked like potatoes.',
@@ -474,6 +476,7 @@ const AWARDS={
  fan:['Fan Club','Find the Director in all seven scenes'],
  gold:['Heart of Gold','Find all 21 golden hearts'],
  wrap:['That\u2019s a Wrap','Finish the game'],
+ part:['You Got the Part','Pass the audition'],
  grow:['Green Fingers','Grow something in the greenhouse'],
  thumbs:['Full Bloom','Grow something as far as it goes'],
  garden:['Head Gardener','Grow everything in the greenhouse'],

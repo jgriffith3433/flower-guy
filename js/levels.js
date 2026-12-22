@@ -70,7 +70,7 @@ const PLAN=[
 b=>{
  b.at(15,2);
  b.g(23);b.prop('board',5,{s:['NOTHING','THIS WAY']});b.reel(1.2,2.4);b.say(11,'left',{left:1});b.hint(18.5,6.2,'walk');
- b.g(11);b.h(1,2,6);b.say(-1,'hearts');b.hint(9.2,6.6,'jump');b.say(6,'leap',{on:()=>!Run.said.jumped});
+ b.g(11);b.h(1,2,6);b.say(-1,'hearts');b.hint(9.2,6.6,'jump');b.say(6,'leap',{on:()=>!Run.said.jumped&&save.aud!=2});
  b.g(5,3);b.h(1,5.4,3,.6);
  b.g(6,4);b.c(0);b.h(1,4,3);b.say(1,'gap');b.hint(4.6,9.4,'float');
  b.gap(6);b.h(0,6.4,6,1.2);

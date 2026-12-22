@@ -22,6 +22,8 @@ const UI=(()=>{
   let seenHud='';
   function hud(){
     const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('under',!!(L?.flip>.5));document.body.classList.toggle('paper',!!L?.paper);document.body.classList.toggle('mirror',flipped());if(!on)return;if(later.length&&!cine)toast(...later.shift());
+    document.body.classList.toggle('aud',Run.i==AUD);
+    if(Run.i==AUD){/* one bud for each thing to learn */const k='aud'+Run.hearts+L.done;if(k==seenHud)return;seenHud=k;const c=$('pet');c.width=5+7*42;const q=c.getContext('2d');for(let i=0;i<7;i++){q.save();q.translate(24+i*42,40);if(i<L.done){q.scale(.62,.62);q.drawImage(bloomSpr(KINDS[0][i%5]),-42,-42,84,84)}else{q.fillStyle='#fff4';el2(q,0,0,9,9);q.fillStyle='#1e1f2180';el2(q,0,0,6,6)}q.restore()}$('cnt').innerHTML=HEARTSVG(RED,25)+Run.hearts;$('take').textContent=SCENES[AUD].no;return}
     const k=[Run.i,P.pet,maxPet(),Run.hearts,Run.gold,Run.reel,Run.takes,save.fit].join();if(k==seenHud)return;seenHud=k;
     const c=$('pet').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,400,76);const N=maxPet();if($('pet').width!=5+N*45){$('pet').width=5+N*45}const s=petalSpr(save.fit,'#fff');for(let i=0;i<N;i++){c.save();c.translate(25+i*45,72);c.scale(.2,.27);c.globalAlpha=i<P.pet?1:.22;c.drawImage(s,-130,-258,260,270);c.restore()}
     $('cnt').innerHTML=HEARTSVG(RED,25)+Run.hearts;$('gold').innerHTML=Run.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f2199',19)).join('')+(Run.reel?REELSVG(1,20):'');
@@ -59,24 +61,25 @@ const UI=(()=>{
   /* ---------- title ---------- */
   let greeted=0;
   function title(){
-    mode='title';cine=lock=0;acts=[];Dir.hush();ready(titleI=titlePlace());Snd.track('title',.35);Snd.place(SCENES[titleI].amb);const c=save.cur;
+    mode='title';cine=lock=0;acts=[];Aud.clear();Dir.hush();ready(titleI=titlePlace());Snd.track('title',.35);Snd.place(SCENES[titleI].amb);const c=save.cur;
     open('title',el('div.menu',{},el('h1',{},'Flower Guy'),el('div.sub.type',{},save.done?'The Director\u2019s Cut':'The Director\u2019s Cut'),
-      btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():go(Math.min(7,save.open)-1),'b.go'),
+      btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():!save.aud&&save.open<2?go(AUD):go(Math.min(7,save.open)-1),'b.go'),
       el('div.row',{},btn('Scenes',scenes),save.open>1||save.purse>24?shedBtn(null):null,btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)))));
     if(!greeted){greeted=1;if(save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(backLine(Date.now()-lastSeen),{p:2}),900)}
   }
   /* make sure the scenery for a place exists, and put the others away */
-  function ready(i){for(let k=0;k<7;k++)if(k!=i)dropScene(k);if(!cache.get('bg'+i+'front0'))for(const j of sceneJobs(i))j()}
+  function ready(i){for(let k=0;k<PLACE.length;k++)if(k!=i)dropScene(k);if(!cache.get('bg'+i+'front0'))for(const j of sceneJobs(i))j()}
 
   /* ---------- scene select ---------- */
   function finds(v,i){return el('div.finds',{html:v.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f21',18)).join('')+REELSVG(v.reel,19)+CACTUS(v.spot,21)})}
   function scenes(){
-    const g=el('div.scenes');SCENES.forEach((s,i)=>{const v=lvs(i),ok=i<save.open,shot=(save.shots[i]||[]).find(x=>x.k=='end'||x.k=='bloom');
+    const g=el('div.scenes');SCENES.slice(0,7).forEach((s,i)=>{const v=lvs(i),ok=i<save.open,shot=(save.shots[i]||[]).find(x=>x.k=='end'||x.k=='bloom');
       g.append(el('button.scene',{disabled:!ok,onclick:()=>{Snd.fx.ui();save.cur&&save.cur.i==i?ask('Start scene '+(i+1)+' again?','You have a saved place part of the way through.',['Carry on',()=>go(i,save.cur)],['Start again',()=>go(i)]):go(i)}},
         el('div.pic',{},shot?el('img',{src:shot.u,alt:''}):scenePic(i,ok),el('span.type',{},'SCENE '+(i+1))),
         el('div.in',{},el('h3',{},ok?s.name:'Not filmed yet'),ok?finds(v,i):null,v.done?el('div.finds',{},v.takes?plural(v.takes+1,'take'):'One take',' \u00b7 ',Math.round(v.bloom*100)+'% in bloom',' \u00b7 ',clock(v.time),v.mirror?' \u00b7 mirrored':''):null)))});
     const cutOf=save.done?el('div.line.cutof',{},el('span',{},'Mirror cut',el('small',{},'The whole game, the other way round. You earned it.')),el('div.seg',{},[[0,'Off'],[1,'On']].map(([v,n])=>el('button',{'aria-pressed':String(!!save.set.mirror==!!v),onclick:()=>{save.set.mirror=v;persist();Snd.fx.flip();scenes()}},n)))):null;
-    open('',card('Scenes',title,el('div.scroll',{},el('div.set',{},cutOf),g)));
+    const again=el('div.line.cutof',{},el('span',{},'The audition',el('small',{},save.aud==2?'You got the part. You can read for it again.':'Learn to walk, jump, float, stretch and bite.')),btn(save.aud==2?'Again':'Go',()=>go(AUD)));
+    open('',card('Scenes',title,el('div.scroll',{},el('div.set',{},cutOf,again),g)));
   }
   const SKY=[['#48a6da','#fdf3cf','#63a550'],['#4f6c78','#cdd6c2','#33604a'],['#a75585','#ffc069','#8f4a44'],['#2b1f28','#463139','#1d141b'],['#24262d','#3d414b','#6b4c30'],['#ffffff','#eef0ee','#fbfaf4'],['#060a20','#4a5c98','#16224a']];
   function scenePic(i,ok){const c=document.createElement('canvas');c.width=480;c.height=270;const q=c.getContext('2d'),k=SKY[i];q.fillStyle=lin(q,0,270,k[0],k[1]);q.fillRect(0,0,480,270);q.fillStyle=k[2];q.beginPath();q.moveTo(0,270);for(let x=0;x<=480;x+=10)q.lineTo(x,205+Math.sin(x*.016+i)*14);q.lineTo(480,270);q.fill();
@@ -125,8 +128,9 @@ const UI=(()=>{
   /* ---------- pause ---------- */
   let pausedAt=0;
   function pause(again){
+    if(giftBox||Aud.box?.isConnected){saveNow();return}                            // a card is waiting to be read: that is already a pause
     if(mode=='play'){mode='pause';pausedAt=Date.now();save.stats.pauses++;Dir.chop();letGo();saveNow()}else if(mode!='pause'&&!again)return;from='pause';
-    open('',el('div.menu',{},el('h1',{},'Paused'),btn('Keep going',resume,'b.go'),el('div.row',{},btn('Scrapbook',()=>book()),btn('Settings',()=>settings(()=>pause(1)))),el('div.row',{},btn('Last mark',()=>{close();mode='play';P.pet=0;Run.takes--;Run.cuts--;cut('again')}),btn('Leave the set',()=>{saveNow();from='title';leave()}))));
+    open('',el('div.menu',{},el('h1',{},'Paused'),btn('Keep going',resume,'b.go'),el('div.row',{},btn('Scrapbook',()=>book()),btn('Settings',()=>settings(()=>pause(1)))),el('div.row',{},Run?.i==AUD?null:btn('Last mark',()=>{close();mode='play';P.pet=0;Run.takes--;Run.cuts--;cut('again')}),btn('Leave the set',()=>{saveNow();from='title';leave()}))));
   }
   function resume(){close();from='title';mode='play';letGo();const s=(Date.now()-pausedAt)/1e3;Snd.sleep(false);if(awayT){const a=awayT;awayT=0;React.from('away',a,{gap:0,p:2});return}if(s>4&&s<900)React.from('paused',s,{gap:0,p:2,chance:.75})}
   /* a mark is only saved at marks, so note what has been found since */
@@ -173,7 +177,7 @@ const UI=(()=>{
     try{await navigator.clipboard.writeText(text+' '+PAGE);b.textContent='Copied, ready to paste'}catch{b.replaceWith(el('p',{style:'user-select:text;-webkit-user-select:text'},text+' '+PAGE))}}
   function credits(){
     mode='credits';L=null;P=null;cine=lock=0;acts=[];ready(titleI=6);Snd.track('credits',1,.6);Snd.place(SCENES[6].amb);const S=save.stats,F=save.friends,out=shotList(),cast=[['Flower Guy','You'],['Your '+(touchy()?'thumbs':'fingers'),'Themselves'],['Four','A bee'],['Franklin','Early'],['Josephine','Also early'],['Carol','A vegetarian'],['Duchess','Herself'],['Harold','Turned'],['Maybe','A flower'],['Keith','Hoping'],['The 8:15','On time'],['Temp','A tree'],['One, Two and Three','Bees'],['The Weed','Extremely scary'],['The duck','Not a platform'],['Gary','Gary'],['The Director',save.trueEnd?'A flower':'Not in the game']];
-    const roll=el('div.roll',{},el('div',{},el('h1',{},'Flower Guy'),el('p.type',{},'The Director\u2019s Cut')),el('div',{},el('h2',{},'Cast'),el('dl',{},cast.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]))),
+    const roll=el('div.roll',{},el('div',{},el('h1',{},'Flower Guy'),el('p.type',{},'The Director\u2019s Cut'),save.sig?signed():null),el('div',{},el('h2',{},'Cast'),el('dl',{},cast.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]))),
       out.length?el('div',{},el('h2',{},'Outtakes'),el('div.out',{},out.slice(0,14).map(s=>el('div.pola',{},el('img',{src:s.u,alt:''}),plaque(s))))):el('div',{},el('h2',{},'Outtakes'),el('p',{},'There weren\u2019t any. The Director checked twice.')),
       el('div',{},el('h2',{},'Your part in it'),el('dl',{},[['Flowers opened',S.blooms.toLocaleString('en')],['Hearts',S.hearts.toLocaleString('en')],['Jumps',S.jumps.toLocaleString('en')],['Bells bitten',S.bites],['Falls',S.falls+S.takes],['Times you got up',S.falls+S.takes],['Stood still, just looking',spoken(S.still)],['Time on set',spoken(S.time)],['Found the Director',spotTotal()+' of 7']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},String(b))]))),
       el('p',{},'No flowers were harmed. Several were startled.'),el('div',{},el('h2',{},'Thank you for looking.'),el('div.row',{style:'margin-top:20px'},btn('Tell somebody',share,'b.go'),lastShot?btn('Photo',sharePhoto):null,btn('Back to the garden',()=>{slate(title,1)}))));
@@ -181,6 +185,8 @@ const UI=(()=>{
     (function crawl(n){if(mode!='credits'){pop.onwheel=pop.ontouchstart=pop.onpointerdown=null;return}const d=Math.min(60,n-last||0);last=n;if(n>hold&&!calm)creep+=d*.052;else creep=pop.scrollTop;if(n>hold)pop.scrollTop=creep;requestAnimationFrame(crawl)})(t0);
     setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1})}},calm?9000:42000);
   }
+  /* their own name on it, the way they signed it */
+  function signed(){const c=el('canvas.sig',{width:640,height:170,'aria-label':'Your signature'}),q=c.getContext('2d');signature(q,save.sig,0,0,640,170,7,'#dde288');return el('div.signed',{},el('p',{},'Starring'),c)}
   let creep=0;
   return Object.assign(api,{open,heartSvg:HEARTSVG,gift,giftDone,gone,films,filmOf,title,scenes,book,settings,pause,resume,finish,results,credits,hud,saved,toast,close,open,ready,leave,ask,saveNow,el,btn,reset(){seenHud='';from='title';creep=0;gone()}});
 })();
