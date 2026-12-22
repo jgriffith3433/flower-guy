@@ -41,7 +41,7 @@ function loadScene(i,cur){
     [...(cur.h||'')].forEach((c,k)=>{if(c=='1'&&L.hearts[k])L.hearts[k].got=1});[...(cur.d||'')].forEach((c,k)=>{if(c=='1'&&L.decor[k]){L.decor[k].on=1;L.decor[k].b=1}});
     L.golds.forEach((g,k)=>{if(Run.gold[k])g.got=1});if(L.reel&&Run.reel)L.reel.got=1;
     (cur.q||[]).forEach(([x,y])=>{L.col[x][y]=2;(L.used[x]??={})[y]=1})}
-  Run.time=Run.time||0;L.flags.forEach((f,k)=>{if(k<Run.mark)f.on=1});
+  Run.time=Run.time||0;Echo.load(i,!!cur);L.flags.forEach((f,k)=>{if(k<Run.mark)f.on=1});
   const m=markAt();P=newPlayer(m[0],m[1]);trail.length=0;acts=[];lock=cine=0;stop=0;bits=[];pops=[];shake=flash=0;axis=0;for(const k in keys)keys[k]=0;
   Four.reset();STORY[i]?.begin?.(!!cur);
   cam.x=0;cam.y=0;cam.base=P.y;camera(9);
@@ -275,7 +275,7 @@ const friend=k=>{if(!save.friends[k]){save.friends[k]=Date.now();persist();ev('f
 function bank(){const v=lvs(Run.i);Run.gold.forEach((g,k)=>{if(g)v.gold[k]=1});if(Run.reel)v.reel=1;if(Run.spot)v.spot=1;persist()}
 function wrapScene(){
   if(mode!='play')return;mode='win';lock=1;winT=0;const v=lvs(Run.i),bl=L.decor.length?Run.blooms/L.decor.length:1;
-  Run.newBest=Run.hearts>v.best;v.best=Math.max(v.best,Run.hearts);v.bloom=Math.max(v.bloom,Math.min(1,bl));if(!v.done||Run.time<v.time)v.time=Math.round(Run.time);if(!Run.cuts&&!Run.pit)v.clean=1;v.done=1;if(flipped()){v.mirror=1;award('mirror')}bank();
+  Run.newBest=Run.hearts>v.best;v.best=Math.max(v.best,Run.hearts);v.bloom=Math.max(v.bloom,Math.min(1,bl));if(!v.done||Run.time<v.time||!Echo.old&&Echo.rec){v.time=v.done?Math.min(v.time,Math.round(Run.time)):Math.round(Run.time);Echo.keep()}if(!Run.cuts&&!Run.pit)v.clean=1;v.done=1;if(flipped()){v.mirror=1;award('mirror')}bank();
   save.open=Math.max(save.open,Math.min(7,Run.i+2));save.cur=null;persist(1);Snd.fx.win();STORY[Run.i]?.end?.();ev('win',{bloom:bl});if(typeof UI!='undefined')UI.finish();
 }
 let winT=0;
@@ -305,6 +305,18 @@ const Four={
     const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy)||1,m=Math.min(d,Math.max(sp,d*2.4)*dt);b.x+=dx/d*m;b.y+=dy/d*m;b.f=Math.abs(dx)>14?sgn(dx):P.face;b.lx=cl(dx/60,-.6,.6);
   }
 };
+/* ================= the player's own best take, played back beside them ================= */
+const Echo={
+  RATE:8,rec:null,old:null,
+  key:i=>'flower-guy-take-'+i,
+  load(i,late){this.rec=late?null:[];this.old=null;if(save.set.echo===0||i==6)return;try{const o=JSON.parse(localStorage.getItem(this.key(i))||'null');if(o&&o.w==L.x){const a=o.s.split(' ').map(s=>s.split(',').map(Number));let x=0,y=0;this.old={take:o.take,p:a.map(([dx,dy,f])=>[x+=dx,y+=dy,f])}}}catch{}},
+  step(){
+    if(this.rec&&this.rec.length<4000&&Run.time*this.RATE>=this.rec.length)this.rec.push([Math.round(P.x),Math.round(P.y),(P.face>0?1:0)|(P.ground?2:0)|(P.glide?4:0)|Math.min(15,Math.round(P.n/9))<<3]);
+    const o=this.old;if(!o)return;const k=Run.time*this.RATE,i=Math.floor(k),a=o.p[i],b=o.p[i+1];if(!a||!b){o.at=null;return}
+    const far=Math.hypot(b[0]-a[0],b[1]-a[1])>140,u=far?0:k-i,x=lerp(a[0],b[0],u);o.at={x,y:lerp(a[1],b[1],u),vx:far?0:(b[0]-a[0])*this.RATE,vy:far?0:(b[1]-a[1])*this.RATE,face:a[2]&1?1:-1,ground:a[2]&2?1:0,glide:a[2]&4?1:0,n:(a[2]>>3)*9,step:x/22};
+  },
+  keep(){if(!this.rec||this.rec.length<20)return;let x=0,y=0;const s=this.rec.map(([a,b,f])=>{const r=(a-x)+','+(b-y)+','+f;x=a;y=b;return r}).join(' ');try{localStorage.setItem(this.key(Run.i),JSON.stringify({w:L.x,take:Run.takes,s}))}catch{}}
+};
 /* people who walk behind him: they follow exactly where he has been */
 const trail=[];
 function stepTrail(){trail.push([P.x,P.y,P.face,P.ground,P.vx]);if(trail.length>260)trail.shift();
@@ -322,7 +334,7 @@ function step(dt){
     if(L.rings){for(const r of L.rings)r.t+=dt;L.rings=L.rings.filter(r=>r.t<1.6)}
     if(L.carol){L.carol.t+=dt;if(L.carol.t>1.3)L.carol=null}
     stepPlats(dt);stepPlayer(dt);if(P.fell||P.cut){camera(dt);return}
-    stepTrail(dt);Run.far=Math.max(Run.far,P.x/T);
+    if(mode=='play')Echo.step();stepTrail(dt);Run.far=Math.max(Run.far,P.x/T);
     for(const f of L.foes){if(f.dead||(Math.abs(f.x-P.x)>1500&&!f.shell))continue;stepFoe(f,dt);if(mode=='play'&&!lock)touchFoe(f)}
     if(mode=='play')pickups(dt);
     Four.step(dt);STORY[Run.i]?.step?.(dt);for(const n of L.npcs)n.step?.(n,dt);

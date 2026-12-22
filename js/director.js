@@ -118,6 +118,8 @@ const React={
     if(Run.far-P.x/T>18&&d<0)this.from('back',0,{gap:4});
     if(Run.i==0&&P.x>L.w*.5&&S.still<2&&Run.time<75&&!Run.mark)this.from('rush',0,{gap:3});
     if(Snd.level>.55&&Run.i<3)this.from('hum',0,{gap:6});
+    /* racing yourself */
+    const e=Echo.old?.at;if(e&&Run.time>4){const d=(e.x-P.x)/T;if(Math.abs(d)<7)this.from('echo',0,{gap:2});else if(d>9)this.from('echoahead',0,{gap:6});else if(d<-9)this.from('echobehind',0,{gap:6})}
     /* pointing at things for a while */
     this.looked=t-pointer.look<.3?(this.looked||0)+dt:Math.max(0,(this.looked||0)-dt*.3);if(this.looked>2.2&&this.play>12&&this.from('look',0,{gap:4}))this.looked=-40;
     /* the person holding it */

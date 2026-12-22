@@ -55,6 +55,7 @@ function drawScene(v){
   for(const f of L.foes)if(!f.dead&&seen(f.x,40))f.kind=='pike'?drawPike(q,f):f.kind=='bag'?(f.skin?rock(q,f):sandbag(q,f)):foeDraw(q,f.bossy?{...f}:f);
   for(const n of L.npcs)if(seen(n.x,140))drawNpc(q,n);
   STORYART[i]?.mid?.(q,v,seen);
+  const e=Echo.old?.at;if(e&&mode=='play'&&!cine&&seen(e.x,60)){const k=cl(Math.hypot(e.x-P.x,e.y-P.y)/70-.35,0,1);if(k>0){q.globalAlpha=.5*k;guy(q,{...P,...e,out:L.paper?'#3b4149':'#fff',fit:save.fit,inv:0,happy:0,ouch:0,sq:0,spin:t*6,pet:5,fly:0,hook:null});q.globalAlpha=.85*k;q.save();q.translate(e.x,e.y-e.n-134);if(flipped())q.scale(-1,1);lettering(q,'You, take '+Echo.old.take,0,0,17,'#fff');q.restore();q.globalAlpha=1}}
   if(!L.mirror)drawHero(q);
   if(!L.paper&&i!=4)drawTufts(q,v,i);
   STORYART[i]?.front?.(q,v,seen);
