@@ -1,0 +1,132 @@
+'use strict';
+/* Flower Guy: menus, counters, the scrapbook, results and the credits. */
+
+const PAGE=/github\.io/.test(location.host)?location.origin+location.pathname.replace(/index\.html$/,''):'https://jgriffith3433.github.io/flower-guy/';
+const UI=(()=>{
+  const pop=$('pop');
+  /* a tiny helper: el('button.b.go',{onclick},'Play') */
+  const el=(spec,o={},...kids)=>{const[tag,...cl]=spec.split('.'),e=document.createElement(tag||'div');if(cl.length)e.className=cl.join(' ');if(tag=='button')e.type='button';
+    for(const k in o){const v=o[k];if(v==null||v===false)continue;if(k.startsWith('on'))e[k]=v;else if(k=='html')e.innerHTML=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c);return e};
+  const btn=(s,f,cls='b',o={})=>el('button.'+cls,{...o,onclick:e=>{Snd.fx.ui();f(e)}},s);
+  const HEARTSVG=(c,w=20)=>'<svg width="'+w+'" height="'+w+'" viewBox="-19 -18 38 36"><path fill="'+c+'" stroke="#fff" stroke-width="3.4" d="M0 15C-22 0 -18 -15 -8 -15C-3 -15 0 -11 0 -8C0 -11 3 -15 8 -15C18 -15 22 0 0 15Z"/></svg>';
+  const REELSVG=(on,w=20)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" opacity="'+(on?1:.4)+'"><circle cx="12" cy="12" r="11" fill="'+(on?'#e8ebf0':'#1e1f21')+'" stroke="#fff" stroke-width="1.6"/><g fill="'+(on?'#2b2f36':'#fff')+'"><circle cx="12" cy="6.4" r="2.5"/><circle cx="17.3" cy="10.3" r="2.5"/><circle cx="15.3" cy="16.5" r="2.5"/><circle cx="8.7" cy="16.5" r="2.5"/><circle cx="6.7" cy="10.3" r="2.5"/></g></svg>';
+  const CACTUS=(on,w=20)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24" opacity="'+(on?1:.4)+'"><path d="M8 19V9a4 4 0 0 1 8 0v10z" fill="'+(on?'#6fb563':'#1e1f21')+'" stroke="#fff" stroke-width="1.4"/><path d="M5 9v3a2 2 0 0 0 3 2M19 8v3a2 2 0 0 1-3 2" fill="none" stroke="'+(on?'#6fb563':'#fff')+'" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="11.4" cy="5" rx="5.4" ry="2.2" fill="#111" stroke="#fff" stroke-width="1"/></svg>';
+  /* a small drawing for a card. f(q) draws around 0,0 in a space 100 wide */
+  const pic=(size,f)=>{const c=document.createElement('canvas'),d=2;c.width=c.height=size*d;const q=c.getContext('2d');q.scale(size*d/100,size*d/100);q.translate(50,50);try{f(q)}catch(e){console.warn(e)}return c};
+
+  function open(cls,...kids){pop.className=cls||'';pop.replaceChildren(...kids);pop.hidden=false;pop.scrollTop=0;if(!touchy())requestAnimationFrame(()=>pop.querySelector('.go,.b:not([disabled]),.x')?.focus({preventScroll:true}))}
+  function close(){pop.hidden=true;pop.replaceChildren();document.activeElement?.blur?.()}
+  const card=(title,back,...kids)=>el('div.card',{role:'dialog','aria-label':title},el('header',{},el('h2',{},title),el('button.x',{'aria-label':'Close',onclick:()=>{Snd.fx.ui();back()},html:'<svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>'})),...kids);
+
+  /* ---------- counters ---------- */
+  let seenHud='';
+  function hud(){
+    const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('under',!!(L?.flip>.5));if(!on)return;
+    const k=[P.pet,Run.hearts,Run.gold,Run.reel,Run.takes,save.fit].join();if(k==seenHud)return;seenHud=k;
+    const c=$('pet').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,76);const s=petalSpr(save.fit,'#fff');for(let i=0;i<MAXP;i++){c.save();c.translate(25+i*45,72);c.scale(.2,.27);c.globalAlpha=i<P.pet?1:.22;c.drawImage(s,-130,-258,260,270);c.restore()}
+    $('cnt').innerHTML=HEARTSVG(RED,25)+Run.hearts;$('gold').innerHTML=Run.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f2199',19)).join('')+(Run.reel?REELSVG(1,20):'');
+    $('take').textContent='SC '+(Run.i+1)+(innerWidth<350?'':'  TK '+Run.takes);
+  }
+  let savedT=0;function saved(){const e=$('saved');e.hidden=true;void e.offsetWidth;e.hidden=false;clearTimeout(savedT);savedT=setTimeout(()=>e.hidden=true,1900)}
+  function toast(s,small){const e=el('div',{},small?el('small',{},small):null,el('b',{},s));$('toast').append(e);setTimeout(()=>e.remove(),3400);while($('toast').children.length>3)$('toast').firstChild.remove()}
+
+  /* ---------- title ---------- */
+  let greeted=0;
+  function title(){
+    mode='title';cine=lock=0;Dir.hush();ready(titleI=titlePlace());Snd.track('title',.35);Snd.place(SCENES[titleI].amb);const c=save.cur;
+    open('title',el('div.menu',{},el('h1',{},'Flower Guy'),el('div.sub.type',{},save.done?'The Director\u2019s Cut':'The Director\u2019s Cut'),
+      btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():go(Math.min(7,save.open)-1),'b.go'),
+      el('div.row',{},btn('Scenes',scenes),btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)))));
+    if(!greeted){greeted=1;if(save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(backLine(Date.now()-lastSeen),{p:2}),900)}
+  }
+  /* make sure the scenery for a place exists, and put the others away */
+  function ready(i){for(let k=0;k<7;k++)if(k!=i)dropScene(k);if(!cache.get('bg'+i+'front0'))for(const j of sceneJobs(i))j()}
+
+  /* ---------- scene select ---------- */
+  function finds(v,i){return el('div.finds',{html:v.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f21',18)).join('')+REELSVG(v.reel,19)+CACTUS(v.spot,21)})}
+  function scenes(){
+    const g=el('div.scenes');SCENES.forEach((s,i)=>{const v=lvs(i),ok=i<save.open,shot=(save.shots[i]||[]).find(x=>x.k=='end'||x.k=='bloom');
+      g.append(el('button.scene',{disabled:!ok,onclick:()=>{Snd.fx.ui();save.cur&&save.cur.i==i?ask('Start scene '+(i+1)+' again?','You have a saved place part of the way through.',['Carry on',()=>go(i,save.cur)],['Start again',()=>go(i)]):go(i)}},
+        el('div.pic',{},shot?el('img',{src:shot.u,alt:''}):scenePic(i,ok),el('span.type',{},'SCENE '+(i+1))),
+        el('div.in',{},el('h3',{},ok?s.name:'Not filmed yet'),ok?finds(v,i):null,v.done?el('div.finds',{},v.takes?plural(v.takes+1,'take'):'One take',' \u00b7 ',Math.round(v.bloom*100)+'% in bloom',' \u00b7 ',clock(v.time)):null)))});
+    open('',card('Scenes',title,el('div.scroll',{},g)));
+  }
+  const SKY=[['#48a6da','#fdf3cf','#63a550'],['#4f6c78','#cdd6c2','#33604a'],['#a75585','#ffc069','#8f4a44'],['#2b1f28','#463139','#1d141b'],['#24262d','#3d414b','#6b4c30'],['#ffffff','#eef0ee','#fbfaf4'],['#060a20','#4a5c98','#16224a']];
+  function scenePic(i,ok){const c=document.createElement('canvas');c.width=480;c.height=270;const q=c.getContext('2d'),k=SKY[i];q.fillStyle=lin(q,0,270,k[0],k[1]);q.fillRect(0,0,480,270);q.fillStyle=k[2];q.beginPath();q.moveTo(0,270);for(let x=0;x<=480;x+=10)q.lineTo(x,205+Math.sin(x*.016+i)*14);q.lineTo(480,270);q.fill();
+    if(ok){const f=KINDS[i];for(let n=0;n<7;n++){const F=f[n%f.length];drawFlower(q,{x:40+n*66,y:226+Math.sin(n*2)*8,k:F,s:1.25,b:1,push:0,tilt:0},LOOK[i],0)}}return c}
+
+  /* ---------- scrapbook ---------- */
+  function book(tab='flowers'){
+    const names={flowers:'Flowers',friends:'Friends',scenes:'Deleted scenes',awards:'Awards',wear:'Petals'},body=el('div.scroll');
+    const item=(on,draw,h,p,extra)=>el('div.it'+(on?'':'.no'),{},pic(62,draw),el('div',{},el('h3',{},on?h:'?'),el('p',{},p),extra||null));
+    if(tab=='flowers'){const all=Object.keys(FLOWERS),n=all.filter(k=>save.flowers[k]).length;body.append(el('p.lead',{},n+' of '+all.length+' kinds opened. Everything written here is true, except the paper one.'),el('div.grid',{},all.map(k=>{const on=!!save.flowers[k];return item(on,q=>{q.scale(1.5,1.5);if(k=='queen')q.scale(.86,.86);q.drawImage(bloomSpr(k),-42,-42,84,84)},FLOWERS[k][0],on?FLOWERS[k][1]:k=='queen'?'Almost nobody has seen this one open.':'Not opened yet.')})))}
+    if(tab=='friends'){const all=Object.keys(FRIENDS),n=all.filter(k=>save.friends[k]).length;body.append(el('p.lead',{},n+' of '+all.length+' met.'),el('div.grid',{},all.map(k=>{const on=!!save.friends[k],d=FRIENDS[k][1];return item(on,q=>FACE[k](q),FRIENDS[k][0],on?(typeof d=='function'?d(save.friends[k]):d):'You haven\u2019t met.')})))}
+    if(tab=='scenes'){body.append(el('p.lead',{},reelTotal()+' of 7 found. There is one hidden in every scene.'));REELS.forEach((r,i)=>{const on=save.lv[i]?.reel;body.append(el('div.page'+(on?'':'.no'),{},el('h3',{},'DELETED SCENE '+(i+1)+(on?': '+r[0].toUpperCase():'')),el('p',{},on?r[1]:'Hidden somewhere in scene '+(i+1)+'.')))})}
+    if(tab=='awards'){const all=Object.keys(AWARDS),n=all.filter(k=>save.awards[k]).length;body.append(el('p.lead',{},n+' of '+all.length+' won.'),el('div.grid',{},all.map(k=>{const on=!!save.awards[k];return el('div.it'+(on?'':'.no'),{},pic(62,trophy),el('div',{},el('h3',{},AWARDS[k][0]),el('p',{},AWARDS[k][1]+'.')))})))}
+    if(tab=='wear'){checkPetals();const had=save.petals||['rose'];body.append(el('p.lead',{},'Golden hearts found: '+goldTotal()+' of 21. Find more to unlock new petals.'),el('div.grid',{},Object.keys(PETALS).map(k=>{const on=had.includes(k);
+      const e=el('button.it.wear'+(on?'':'.no'),{'aria-pressed':String(save.fit==k),disabled:!on,onclick:()=>{save.fit=k;if(P)P.fit=k;persist();Snd.fx.bloom();Snd.fx.power();book('wear')}},pic(104,q=>{q.translate(0,34);q.scale(.72,.72);guy(q,{x:0,y:0,vx:0,vy:0,face:1,sq:0,step:0,n:0,pet:5,spin:0,ground:1,ouch:0,happy:0,fly:0,fit:k,out:'#fff'})}),el('h3',{},on?PETALS[k][0]:'?'),el('p',{},on?(save.fit==k?'Wearing':'Put on'):PETALS[k][2]));return e})))}
+    const top=pop.querySelector('.scroll')?.scrollTop,was=pop.dataset.tab;open('',card('Scrapbook',back,el('div.tabs',{role:'tablist'},Object.keys(names).map(k=>el('button',{role:'tab','aria-selected':String(k==tab),onclick:()=>{Snd.fx.paper();book(k)}},names[k]))),body));
+    if(was==tab&&top)body.scrollTop=top;pop.dataset.tab=tab;pop.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+  }
+  let from='title';const back=()=>from=='pause'?pause(1):title();
+  const trophy=q=>{q.fillStyle='#ffcf3f';rrect(q,-22,-36,44,40,14);q.fill();q.lineWidth=6;q.strokeStyle='#ffcf3f';q.beginPath();q.arc(-24,-20,11,1.4,4.8);q.stroke();q.beginPath();q.arc(24,-20,11,-1.7,1.7);q.stroke();q.fillRect(-5,2,10,18);q.fillStyle='#8a5a36';rrect(q,-20,18,40,14,4);q.fill();q.save();q.translate(0,-18);q.scale(.52,.52);q.drawImage(bloomSpr('daisy'),-42,-42,84,84);q.restore()};
+  const still={vx:0,vy:0,ph:0,x:0,y:0};
+  const FACE={four:q=>bee(q,{x:0,y:4,on:1,s:2.2}),gary:q=>snail(q,{x:0,y:26,gary:1,d:1,s:1.35}),dot:q=>ladybug(q,{x:0,y:18}),flutter:q=>{q.scale(1.25,1.25);wings(q,.95,.9,'#ff9a2e','#ffd877');q.fillStyle='#2a1a22';el2(q,0,0,2.6,12)},franklin:q=>frog(q,{x:0,y:26,tie:1,s:1.25}),josephine:q=>frog(q,{x:0,y:26,pearls:1,s:1.2,c:['#dfe58a','#9fb044','#5f7422']}),carol:q=>carol(q,6,2,-.25,.2,.9),duchess:q=>{q.scale(.72,.72);duchess(q,{x:-64,y:0,w:120})},harold:q=>{q.scale(.29,.29);q.drawImage(haroldSpr(1),-170,-170,340,340)},maybe:q=>{if(save.lv[3]?.done){q.scale(1.35,1.35);q.drawImage(bloomSpr('dandelion'),-42,-42,84,84)}else{q.scale(1.6,1.6);maybe(q,{x:0,y:24,noglow:1})}},worm:q=>{q.scale(.62,.62);worm(q,{x:-74,y:-18,w:110})},keith:q=>{q.translate(0,8);q.scale(1.2,1.2);mole(q,{up:1,w:0})},temp:q=>{if(save.done)q.scale(.8,.8);temp(q,{x:0,y:save.done?44:24,tree:save.done})},potatoes:q=>{for(let i=0;i<3;i++)bee(q,{x:-24+i*24,y:i%2?-14:12,on:1,pot:i+1,s:.95})},weed:q=>{q.scale(.29,.29);q.drawImage(weedHead(),-180,-165,360,330);for(const s of[-1,1]){q.fillStyle='#1d2126';el2(q,s*40,-24,10,12)}q.fillStyle=RED;el2(q,0,34,25,23)},duck:q=>{q.scale(.72,.72);duck(q,{x:-56,y:-12,w:100,tint:1})},director:q=>{q.translate(0,42);q.scale(1.12,1.12);director(q,{happy:1,bloom:save.trueEnd?1:0})}};
+  const el2=(q,x,y,a,b)=>{q.beginPath();q.ellipse(x,y,a,b,0,0,TAU);q.fill()};
+
+  /* ---------- settings ---------- */
+  function settings(goBack){
+    const S=save.set,seg=(k,opts,f)=>el('div.seg',{},opts.map(([v,n])=>el('button',{'aria-pressed':String(S[k]==v),onclick:()=>{S[k]=v;persist();f?.(v);Snd.fx.ui();settings(goBack)}},n)));
+    const slide=(k,name)=>el('label',{},el('span',{},name),el('input',{type:'range',min:0,max:1,step:.05,value:S[k],'aria-label':name,oninput:e=>{S[k]=+e.target.value;Snd.volume(k,S[k]);persist()},onchange:()=>k=='sfx'&&Snd.fx.heart(3)}));
+    const top=pop.querySelector('.set')?.parentNode.scrollTop;
+    open('',card('Settings',goBack,el('div.scroll',{},el('div.set',{},
+      slide('music','Music'),slide('sfx','Sounds'),
+      el('div.line',{},el('span',{},'The Director',el('small',{},Dir.can?'How he does his commentary':'This browser has no voice, so he mumbles')),seg('voice',[...(Dir.can?[['speak','Out loud']]:[]),['mumble','Mumbled'],['off','Subtitles'],['none','Off']],v=>{Dir.hush();if(v!='none')Dir.say(v=='speak'?'Can you hear me? Good. That goes for both of us.':v=='mumble'?'I\u2019ll keep my voice down.':'I\u2019ll just write it down for you.',{p:2})})),
+      Dir.can&&S.voice=='speak'?el('div.line',{},el('span',{},'Recast the Director',el('small',{},'Try another of your device\u2019s voices')),btn('Next actor',()=>{const n=Dir.recast();Dir.hush();Dir.say(pick(['Hello. I\u2019m the new Director. I\u2019ve always been the Director.','I\u2019ve been replaced. By me.','This is my real voice. The other one was an impression.','Same cactus. New throat.']),{p:2,must:1});if(n)toast(n)})):null,
+      el('div.line',{},el('span',{},'Perennial mode',el('small',{},'His petals never fall off. Good for relaxing, or for small children.')),seg('perennial',[[0,'Off'],[1,'On']])),
+      el('div.line',{},el('span',{},'Thumb controls',el('small',{},'Which side the stick is on')),seg('swap',[[0,'Stick left'],[1,'Stick right']],v=>document.body.classList.toggle('swap',!!v))),
+      el('div.line',{},el('span',{},'Screen shake'),seg('shake',[[1,'On'],[0,'Off']])),
+      el('div.line',{},el('span',{},'Start all over',el('small',{},'Forgets everything saved on this device')),btn('Erase',()=>ask('Erase everything?','Scenes, golden hearts, friends and outtakes will all be gone.',['Keep it',()=>settings(goBack)],['Erase it all',()=>{try{localStorage.removeItem(SKEY)}catch{}save=freshSave();location.reload()}])))
+    ))));if(top)pop.querySelector('.set').parentNode.scrollTop=top;
+  }
+  function ask(title,text,a,b){open('',el('div.card',{style:'width:min(100%,460px)',role:'alertdialog','aria-label':title},el('div',{style:'padding:24px 24px 26px;text-align:center'},el('h2',{style:'font-size:30px;margin-bottom:8px'},title),el('p',{style:'color:var(--dim);margin-bottom:18px'},text),el('div.row',{},btn(a[0],a[1],'b.go'),btn(b[0],b[1])))))}
+
+  /* ---------- pause ---------- */
+  let pausedAt=0;
+  function pause(again){
+    if(mode=='play'){mode='pause';pausedAt=Date.now();save.stats.pauses++;Dir.chop();letGo();saveNow()}else if(mode!='pause'&&!again)return;from='pause';
+    open('',el('div.menu',{},el('h1',{},'Paused'),btn('Keep going',resume,'b.go'),el('div.row',{},btn('Scrapbook',()=>book()),btn('Settings',()=>settings(()=>pause(1)))),el('div.row',{},btn('Last mark',()=>{close();mode='play';P.pet=0;Run.takes--;Run.cuts--;cut('again')}),btn('Leave the set',()=>{saveNow();from='title';leave()}))));
+  }
+  function resume(){close();from='title';mode='play';letGo();const s=(Date.now()-pausedAt)/1e3;Snd.sleep(false);if(awayT){const a=awayT;awayT=0;React.from('away',a,{gap:0,p:2});return}if(s>4&&s<900)React.from('paused',s,{gap:0,p:2,chance:.75})}
+  /* a mark is only saved at marks, so note what has been found since */
+  const saveNow=()=>{if(save.cur&&Run&&save.cur.i==Run.i){save.cur.time=Math.round(Run.time);save.cur.gold=Run.gold;save.cur.reel=Run.reel;save.cur.spot=Run.spot}persist(1)};
+  function leave(){slate(()=>{L=null;P=null;title()},1)}
+
+  /* ---------- end of a scene ---------- */
+  function finish(){setTimeout(()=>{snapNow('end')},120);setTimeout(()=>{if(mode=='win')Dir.line('finish',{must:1})},500);setTimeout(()=>{if(mode=='win')results()},2500)}
+  function verdict(b){if(b>=.995)return'Every flower in the scene. Every single one.';if(!Run.cuts&&!Run.hits)return'One take, not a scratch. I didn\u2019t even sit down.';if(!Run.cuts)return'One take. We\u2019re ahead of schedule. We\u2019ve never been ahead of schedule.';if(Run.takes<4)return'Take '+Run.takes+'. That\u2019s the one we\u2019ll use.';return Run.takes+' takes. You know what they call that? Wanting to.'}
+  function results(){
+    const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';
+    open('',el('div.card',{style:'width:min(100%,780px)'},el('div.done',{},el('div.pola',{},sh?el('img',{src:sh.u,alt:'The moment the scene ended'}):null,'Scene '+(i+1)+', take '+Run.takes),
+      el('div',{},el('h2',{},'Cut. Print it.'),el('p.say',{},verdict(b)),el('div.stats',{},stat(Run.hearts,Run.newBest?'hearts, a best':'hearts'),stat(Math.round(b*100)+'%','in bloom'),stat(clock(Run.time),'on film'),stat(Run.takes,Run.takes==1?'take':'takes')),finds(v,i),
+        el('div.row',{},i<6?btn('Next scene',()=>go(i+1),'b.go'):btn('Title',leave,'b.go'),btn('Again',()=>go(i)),btn('Menu',leave))))));
+    if(b>=.995)React.from('allbloom',0,{gap:0,p:2});else if(!Run.hits)React.from('clean',0,{gap:3});
+  }
+
+  /* ---------- credits, made out of how the player actually played ---------- */
+  function shareText(){const S=save.stats;return'I finished Flower Guy. '+S.blooms.toLocaleString('en')+' flowers opened, '+plural(S.falls+S.takes,'fall')+', one cactus.'}
+  async function share(e){const text=shareText(),b=e.target;try{if(navigator.share&&touchy()){await navigator.share({title:'Flower Guy',text,url:PAGE});return}}catch(x){if(x.name=='AbortError')return}
+    try{await navigator.clipboard.writeText(text+' '+PAGE);b.textContent='Copied, ready to paste'}catch{b.replaceWith(el('p',{style:'user-select:text;-webkit-user-select:text'},text+' '+PAGE))}}
+  function credits(){
+    mode='credits';L=null;P=null;cine=lock=0;ready(titleI=6);Snd.track('credits',1,.6);Snd.place(SCENES[6].amb);const S=save.stats,F=save.friends,out=shotList(),cast=[['Flower Guy','You'],['Your '+(touchy()?'thumbs':'fingers'),'Themselves'],['Four','A bee'],['Franklin','Early'],['Josephine','Also early'],['Carol','A vegetarian'],['Duchess','Herself'],['Harold','Turned'],['Maybe','A flower'],['Keith','Hoping'],['The 8:15','On time'],['Temp','A tree'],['One, Two and Three','Bees'],['The Weed','Extremely scary'],['The duck','Not a platform'],['Gary','Gary'],['The Director',save.trueEnd?'A flower':'Not in the game']];
+    const roll=el('div.roll',{},el('div',{},el('h1',{},'Flower Guy'),el('p.type',{},'The Director\u2019s Cut')),el('div',{},el('h2',{},'Cast'),el('dl',{},cast.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]))),
+      out.length?el('div',{},el('h2',{},'Outtakes'),el('div.out',{},out.slice(0,14).map(s=>el('div.pola',{},el('img',{src:s.u,alt:''}),plaque(s))))):el('div',{},el('h2',{},'Outtakes'),el('p',{},'There weren\u2019t any. The Director checked twice.')),
+      el('div',{},el('h2',{},'Your part in it'),el('dl',{},[['Flowers opened',S.blooms.toLocaleString('en')],['Hearts',S.hearts.toLocaleString('en')],['Jumps',S.jumps.toLocaleString('en')],['Bells bitten',S.bites],['Falls',S.falls+S.takes],['Times you got up',S.falls+S.takes],['Stood still, just looking',spoken(S.still)],['Time on set',spoken(S.time)],['Found the Director',spotTotal()+' of 7']].flatMap(([a,b])=>[el('dt',{},a),el('dd',{},String(b))]))),
+      el('p',{},'No flowers were harmed. Several were startled.'),el('div',{},el('h2',{},'Thank you for looking.'),el('div.row',{style:'margin-top:20px'},btn('Tell somebody',share,'b.go'),btn('Back to the garden',()=>{slate(title,1)}))));
+    open('credits',roll);let hold=0;pop.onwheel=pop.ontouchstart=pop.onpointerdown=()=>{hold=performance.now()+2600};const t0=performance.now();let last=t0;
+    (function crawl(n){if(mode!='credits'){pop.onwheel=pop.ontouchstart=pop.onpointerdown=null;return}const d=Math.min(60,n-last||0);last=n;if(n>hold&&!calm)creep+=d*.052;else creep=pop.scrollTop;if(n>hold)pop.scrollTop=creep;requestAnimationFrame(crawl)})(t0);
+    setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1})}},calm?9000:42000);
+  }
+  let creep=0;
+  return{title,scenes,book,settings,pause,resume,finish,results,credits,hud,saved,toast,close,open,ready,leave,ask,saveNow,el,btn,get shown(){return !pop.hidden},reset(){seenHud='';from='title';creep=0}};
+})();

@@ -1,0 +1,154 @@
+'use strict';
+/* Flower Guy: starts everything, listens to thumbs, keys and game pads, and runs the clock. */
+
+/* ================= going to a scene ================= */
+function go(i,cur){
+  UI.close();UI.reset();Dir.hush();Snd.track(null,0,.7);Snd.place({});acts=[];mode='card';if(!cur&&save.cur?.i==i)save.cur=null;
+  const jobs=[()=>{for(let k=0;k<7;k++)if(k!=i)dropScene(k)},...(cache.get('bg'+i+'front0')?[]:sceneJobs(i)),()=>loadScene(i,cur)];
+  card={i,age:0,done:0,n:0,jobs,take:cur?.takes||(lvs(i).done||lvs(i).takes?lvs(i).takes+2:1)};if(!cur)card.fresh=card.take;
+}
+function stepCard(dt){
+  const c=card;if(c.out!=null){if(t-c.out>.5)card=null;return}
+  c.age+=dt;if(c.age<.4)return;const till=performance.now()+12;while(c.n<c.jobs.length&&performance.now()<till)c.jobs[c.n++]();c.done+=(c.n/c.jobs.length-c.done)*.3;
+  if(c.n>=c.jobs.length&&c.age>1.9){Snd.fx.slate();c.out=t;c.done=1;mode='play';if(c.fresh)Run.takes=1;letGo();React.saidIdle=0;if(!Snd.name)Snd.track(SCENES[c.i].track,.12,.1);Snd.place(SCENES[c.i].amb);if(!save.cur)saveMark(1)}
+}
+
+/* ================= listening ================= */
+/* keys, thumbs and game pads each keep their own list; a control is on if any of them says so */
+const kb={},pad={},gp={};let stickX=0,padX=0;
+function sync(){for(const k in keys){const on=kb[k]||pad[k]||gp[k]?1:0;if(keys[k]!=on)press(k,on)}axis=stickX||padX}
+function letGo(){for(const o of[kb,pad,gp])for(const k in o)o[k]=0;stickX=padX=0;stick=null;fingers.clear();for(const k in keys)keys[k]=0;axis=0;jbuf=0;paint()}
+const MAP={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'jump',z:'jump',k:'jump',ArrowUp:'up',w:'up',x:'up',l:'up'};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;wakeUp();const k=e.key.length==1?e.key.toLowerCase():e.key;
+  if(k=='Escape'||k=='p'){if(mode=='play'){e.preventDefault();UI.pause()}else if(mode=='pause'){e.preventDefault();UI.resume()}return}
+  if(mode=='prologue'&&(k==' '||k=='Enter')){e.preventDefault();if(!e.repeat)poke(innerWidth/2,innerHeight*.66);return}
+  if(UI.shown&&/^Arrow/.test(k)){const b=[...$('pop').querySelectorAll('button:not([disabled]),input')],i=b.indexOf(document.activeElement);if(document.activeElement?.type=='range'&&/Left|Right/.test(k))return;e.preventDefault();b[(i+(/Right|Down/.test(k)?1:-1)+b.length)%b.length]?.focus();return}
+  if(mode!='play')return;const m=MAP[k];if(m){e.preventDefault();document.body.classList.remove('touch');if(!e.repeat){kb[m]=1;sync()}}
+});
+addEventListener('keyup',e=>{const m=MAP[e.key.length==1?e.key.toLowerCase():e.key];if(m&&kb[m]){kb[m]=0;sync()}});
+
+/* ---------- thumbs ----------
+   One side of the screen is an analog stick that appears wherever the thumb lands and follows it.
+   Push it up to stretch. The whole of the other side is a button: near Stretch it stretches,
+   anywhere else it jumps, so there is nothing to miss. */
+let stick=null;const fingers=new Map(),taps=new Map();
+const REACH=46,DEAD=7;
+const upper=()=>innerHeight*(innerHeight>innerWidth?.36:.15);              // above this line, touching is only pointing
+const stickSide=x=>save.set.swap?x>innerWidth*.54:x<innerWidth*.46;
+let spots=null;function measure(){const f=id=>{const r=$(id).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,r:r.width/2}};spots=touchy()?{j:f('aj'),s:f('as')}:null}
+addEventListener('resize',()=>{spots=null;measureSoon()});const measureSoon=()=>setTimeout(()=>{spots=null;paint()},120);
+function steer(e){
+  const s=stick;let dx=e.clientX-s.x,dy=e.clientY-s.y;
+  /* the base trails along behind the thumb, so turning round is instant */
+  if(Math.abs(dx)>REACH)s.x=e.clientX-Math.sign(dx)*REACH;if(dy>REACH*.5)s.y=e.clientY-REACH*.5;if(dy<-REACH*1.5)s.y=e.clientY+REACH*1.5;
+  dx=e.clientX-s.x;dy=e.clientY-s.y;s.dx=dx;s.dy=dy;const m=Math.max(0,Math.abs(dx)-DEAD)/(REACH-DEAD);stickX=m?Math.sign(dx)*Math.min(1,m**.75):0;
+  pad.up1=pad.up1?dy<-17:dy<-29&&-dy>Math.abs(dx)*.55;
+}
+function aim(e,f){
+  if(!spots?.j?.r)measure();const S=spots,dj=Math.hypot(e.clientX-S.j.x,e.clientY-S.j.y),ds=Math.hypot(e.clientX-S.s.x,e.clientY-S.s.y);
+  if(!f.k){f.k=ds<S.s.r*1.42&&ds<dj?'up':'jump';f.y=e.clientY;f[f.k]=1;return}
+  /* sliding up from Jump stretches as well; sliding from Stretch onto Jump jumps as well */
+  if(f.k=='jump')f.up=e.clientY<f.y-42||ds<S.s.r*1.1;else if(dj<S.j.r)f.jump=1;
+}
+function thumbs(){pad.jump=0;let up=pad.up1;for(const f of fingers.values()){if(f.jump)pad.jump=1;if(f.up)up=1}pad.up=up?1:0;sync();paint()}
+function paint(){
+  const e=$('stick');if(!touchy())return;const x=stick?stick.x:save.set.swap?innerWidth-92:92,y=stick?stick.y:innerHeight-(innerHeight>innerWidth?98:86);e.classList.toggle('on',!!stick);e.style.left=x+'px';e.style.top=y+'px';
+  e.firstChild.style.transform=stick?'translate('+cl(stick.dx||0,-REACH,REACH)+'px,'+cl(stick.dy||0,-REACH,REACH*.6)+'px)':'';$('aj').classList.toggle('on',!!pad.jump);$('as').classList.toggle('on',!!pad.up);
+}
+const point=e=>{pointer.x=e.clientX/innerWidth;pointer.y=e.clientY/innerHeight;pointer.at=t};
+addEventListener('pointerdown',e=>{
+  if(e.pointerType!='mouse'&&!touchy()){document.body.classList.add('touch');measureSoon()}
+  wakeUp();point(e);if(e.target.closest?.('button,input,#pop,#load'))return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0});
+  if(L?.hold&&mode=='play'){STORY[6].pressed();return}
+  if(mode!='play'||e.pointerType=='mouse')return;if(cine){hurry();return}
+  if(e.clientY<upper())return;
+  if(stickSide(e.clientX)){if(!stick){stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};steer(e)}}
+  else{const f={};fingers.set(e.pointerId,f);aim(e,f);if(f.jump)navigator.vibrate?.(8)}
+  thumbs();
+},{passive:false});
+addEventListener('pointermove',e=>{
+  point(e);const p=taps.get(e.pointerId);if(p)p.far=Math.max(p.far,Math.hypot(e.clientX-p.x,e.clientY-p.y));
+  if(Run?.i==1&&L?.lens&&(e.pointerType!='mouse'||e.buttons&1))STORY[1].wipe(e.clientX,e.clientY);
+  if(stick?.id==e.pointerId){steer(e);thumbs()}else if(fingers.has(e.pointerId)){aim(e,fingers.get(e.pointerId));thumbs()}
+});
+const lift=e=>{
+  const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(stick?.id==e.pointerId){stick=null;stickX=0;pad.up1=0;thumbs()}if(fingers.delete(e.pointerId))thumbs();
+  if(p&&e.type=='pointerup'&&p.far<14&&performance.now()-p.t<420)poke(e.clientX,e.clientY);
+};
+addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+for(const x of['contextmenu','dblclick','gesturestart'])addEventListener(x,e=>e.preventDefault());
+addEventListener('touchmove',e=>{if(!e.target.closest?.('.scroll,.done,.tabs,#pop.credits,input'))e.preventDefault()},{passive:false});
+
+/* touching things that aren't buttons */
+function poke(x,y){
+  if(mode=='prologue'){tapSeed();return}
+  if(mode=='title'){if(Math.hypot(x-innerWidth/2,y-innerHeight*(innerHeight>innerWidth?.42:.4))<Math.min(innerWidth,innerHeight)*.24){faceLook.poke=t;Snd.fx.heart(Math.random()*8|0);React.on('poke')}return}
+  if(mode!='play'||!P)return;
+  if(spotAt&&Math.hypot(x-spotAt.x,y-spotAt.y)<spotAt.r&&L.found==null){L.found=t;Run.spot=1;bank();friend('director');Snd.fx.shut();const w=[(x/Z)+cam.x,(y/Z)+sceneV.top+cam.y];say(w[0],w[1]-60,Run.i==5?'!':'Found the Director!',LEM,1.8);ev('spot');return}
+  const wx=x/Z+cam.x,wy=y/Z+sceneV.top+cam.y;if(Math.hypot(wx-P.x,wy-(P.y-80-P.n))<58){P.happy=1;P.sq=.25;puff(P.x,P.y-100,PINK,5,150,1);Snd.fx.heart(4);ev('poke');return}
+  for(const n of L.npcs)if(n.k=='gary'&&Math.hypot(wx-n.x,wy-n.y+20)<60){friend('gary');ev('pokegary');say(n.x,n.y-60,'...');return}
+}
+
+/* game pads */
+function readPad(){
+  const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!p)return;const b=i=>p.buttons[i]?.pressed?1:0,a=p.axes[0]||0;padX=Math.abs(a)>.2?a:b(15)-b(14);
+  gp.jump=b(0)||b(1);gp.up=b(2)||b(3)||b(12)||(p.axes[1]||0)<-.6?1:0;const st=b(9);if(st&&!gp.st){if(mode=='play')UI.pause();else if(mode=='pause')UI.resume()}gp.st=st;if(UI.shown&&gp.jump&&!gp.jw)document.activeElement?.click?.();gp.jw=gp.jump;if(mode=='play')sync();
+}
+
+/* going away and coming back */
+let awayT=0,hidAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hidAt=Date.now();if(mode=='play'){save.stats.away++;UI.pause()}persist(1);Snd.sleep(true)}
+  else{Snd.sleep(false);if(mode=='pause'&&hidAt)awayT=(Date.now()-hidAt)/1e3;hidAt=0;last=0}
+});
+addEventListener('pagehide',()=>{if(Run&&mode=='play')UI.saveNow();persist(1)});
+addEventListener('blur',()=>{letGo()});
+let tall=innerHeight>innerWidth;addEventListener('resize',()=>{const n=innerHeight>innerWidth;if(n!=tall&&mode=='play'&&touchy())setTimeout(()=>React.from('rotate',0,{gap:0,p:2}),700);tall=n});
+$('pz').onclick=()=>UI.pause();
+/* a browser only lets a page make sound after somebody touches it */
+let awake=0;function wakeUp(){Snd.start();if(!awake){awake=1;for(const k of['music','sfx'])Snd.volume(k,save.set[k]);Dir.wake()}}
+
+/* ================= the very beginning ================= */
+function prologue(){
+  mode='prologue';Snd.track('title',.05);const by=id=>{const s=PROLOGUE[id];Dir.say(typeof s=='function'?s():s,{p:2,must:1})},tap=n=>()=>seed.n>=n;
+  act(function*(){
+    yield .9;by('a');yield hush;yield .3;by('b');yield hush;by('c');seed.ask=1;yield tap(1);yield .5;by('d');yield hush;by('e');yield tap(2);yield .5;by('f');yield tap(3);yield .4;by('g');yield tap(4);
+    Snd.fx.power();for(let k=0;k<1;k+=1/60){seed.open=k;yield 1/50}seed.open=1;seed.openAt=t;Snd.fx.gold();Snd.grow(.4);yield 1;by('h');yield hush;yield 1.5;seed.look=1;by('i');yield hush;yield 1.6;by('j');yield hush;yield .7;by('k');yield hush;by('l');yield hush;yield .9;
+    save.intro=1;persist();slate(()=>UI.title(),1)});
+}
+function tapSeed(){if(!seed.ask||seed.n>=4)return;seed.n++;seed.tap=t;Snd.fx.heart(seed.n*2);Snd.fx.drip()}
+
+/* ================= the clock ================= */
+let last=0,acc=0,slowT=0,ticks=0;
+function frame(n){
+  const ms=last?Math.min(250,n-last):16;last=n;const dt=Math.min(.1,ms/1000);
+  /* on a slow phone, trade a little sharpness for smoothness */
+  if(mode=='play'&&ms<200){slowT=slowT*.97+ms*.03;if(slowT>23&&sharp>1){sharp-=.25;slowT=14}}
+  if(!window.manual){
+    readPad();
+    if((mode=='play'||mode=='win')&&!card?.jobs||clapper||(card&&card.out!=null&&mode=='play')){acc=Math.min(.1,acc+dt);while(acc>=1/120){step(1/120);acc-=1/120}}
+    else{t+=dt;if(mode!='pause'&&mode!='card')stepActs(dt)}
+    if(card)stepCard(dt);Dir.step(dt);React.step(dt);Snd.tick();
+    /* the music grows with the garden */
+    if(mode=='play'&&!lock&&!cine&&!L.fin&&!L.er&&(ticks++%30==0)&&!(L.boss?.on==1))Snd.grow(cl(.1+.42*P.x/L.w+.7*Run.blooms/Math.max(1,L.decor.length),0,1));
+    if(!(card&&card.out==null&&card.age>.34&&card.jobs))draw();else{base();g.textAlign='center';drawCard(g,sceneV,card)}
+    UI.hud();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= loading ================= */
+const lastSeen=save.stats.last||0;
+(async function boot(){
+  save.stats.visits++;document.body.classList.toggle('swap',!!save.set.swap);if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+  titleI=titlePlace();const jobs=[...Snd.jobs(),...sceneJobs(save.intro?titleI:0),()=>{for(const k in FL)bloomSpr(k)},()=>{for(const k of KINDS[0])bloomSpr(k);petalSpr(save.fit,'#fff')}];
+  const fonts=Promise.race([Promise.all([document.fonts?.load('20px "Lilita One"'),document.fonts?.load('800 20px Nunito'),document.fonts?.load('700 20px "Courier Prime"')]).catch(()=>0),new Promise(r=>setTimeout(r,3000))]);
+  let t0=performance.now();
+  try{for(let i=0;i<jobs.length;i++){jobs[i]();if(performance.now()-t0>14||i==jobs.length-1){LOAD.set(.3+.66*(i+1)/jobs.length,LOADING[Math.min(LOADING.length-1,Math.floor(i/jobs.length*LOADING.length))]);await new Promise(r=>requestAnimationFrame(r));t0=performance.now()}}}
+  catch(e){console.error(e);LOAD.fail();return}
+  await fonts;LOAD.set(1,'');requestAnimationFrame(frame);
+  const l=$('load');LOAD.ok=1;l.classList.add('ready');$('lp').textContent=touchy()?'Tap to begin':'Click to begin';$('lt').textContent=save.intro?'He kept your place.':'Turn the sound on, if you can.';l.setAttribute('aria-label','Begin');l.focus({preventScroll:true});
+  const begin=()=>{if(l.gone)return;l.gone=1;wakeUp();Snd.fx.power();l.classList.add('gone');setTimeout(()=>l.remove(),600);save.intro?UI.title():prologue()};l.onclick=begin;l.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();begin()}};
+  if('serviceWorker'in navigator&&/github\.io|localhost|127\.0\.0\.1/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();

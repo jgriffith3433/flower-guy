@@ -225,5 +225,5 @@ const Snd=(()=>{
   return{jobs,start,track,grow,tick,place,ambient,mumble,volume,fx:F,play,hit,
     duck(d){if(ac)duckG.gain.setTargetAtTime(d?.42:1,now(),d?.12:.5)},
     sleep(z){if(ac&&!ac.startRendering)z?ac.suspend():ac.resume()},
-    get ctx(){return ac},get name(){return cur?.name},get ready(){return !!ac}};
+    get ctx(){return ac},get name(){return cur?.name},get level(){return cur?.k||0},get ready(){return !!ac}};
 })();
