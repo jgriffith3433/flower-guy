@@ -6,6 +6,8 @@
 
 [![Flower Guy. A flower with legs, a bee, a snail and a cactus with a megaphone, in front of seven different scenes.](images/preview.png)](https://jgriffith3433.github.io/flower-guy/)
 
+![A few seconds from each of the seven scenes.](images/gameplay.gif)
+
 You are a flower with legs. Somebody called the Director is recording a commentary while you play. He can see everything you do, and he has notes.
 
 - **Seven scenes, and each one plays differently**: a meadow, a pond in the rain, windy cliffs, the dark underground, a film studio, a page that nobody finished drawing, and a lake at midnight.
@@ -40,4 +42,12 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 | The music | `js/tracks.js` |
 | How he runs and jumps | `js/world.js` |
 
-To try it on your own computer, download the repository and open `index.html`. When you change a file, raise the number after `?v=` in `index.html`, so that nobody gets half of an old version.
+### Testing
+
+```
+node test/run.js
+```
+
+This plays the whole game without a browser in about two seconds. It replays recorded performances of every scene, collects every golden heart and deleted scene, reloads from every save point, and tries the touch controls. If you change a scene so that a recording no longer works, it works out a new one by itself. To check a single scene, add its number, as in `node test/run.js 3`.
+
+To try the game on your own computer, download the repository and open `index.html`. When you change a file, raise the number after `?v=` in `index.html`, so that nobody gets half of an old version.
