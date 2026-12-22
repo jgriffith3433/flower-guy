@@ -88,6 +88,9 @@ for(const page of['UI.title()',"UI.book('story')","UI.book('post')","for(let i=0
 /* the best take is kept, and plays back beside him next time */
 if(scenes.includes(0)&&tapes['1 start to finish']){js('i=>PLAY.begin(i)',0);js('a=>Bot.replay(a)',js('s=>Bot.unpack(s)',tapes['1 start to finish']));js('i=>PLAY.begin(i)',0);const r=js('()=>{const n=Echo.old?.p.length||0;for(let k=0;k<400;k++)PLAY.idle();for(const j of sceneJobs(0))j();draw();const a=Echo.old?.at;return{n,ahead:a?a.x>P.x+T*5:0}}');check(r.n>100&&r.ahead,'the last take plays back',JSON.stringify(r));js('()=>localStorage.removeItem(Echo.key(0))')}
 
+/* the page itself wears some of these names, so a style must never belong to one of them on its own */
+{const css=fs.readFileSync(path.join(__dirname,'../css/game.css'),'utf8').replace(/\/\*[\s\S]*?\*\//g,''),worn=[...new Set(['game','ui','audition','sketchbook','main','greenhouse'].flatMap(f=>{try{return[...fs.readFileSync(path.join(__dirname,'../js/'+f+'.js'),'utf8').matchAll(/document\.body\.classList\.(?:toggle|add)\(([^)]*)/g)].flatMap(m=>[...m[1].matchAll(/'([a-z]+)'/g)].map(x=>x[1]))}catch{return[]}}))],clash=worn.filter(n=>new RegExp('(^|[,}])\\s*\\.'+n+'\\s*[{,]').test(css));check(worn.length>8&&!clash.length,'no style is meant for the whole page by accident',clash.join())}
+
 lap(5);
 /* ---------- 6. nothing is missing from the script ---------- */
 for(const i of scenes){const r=js(`i=>{PLAY.begin(i);return{card:!!L.card,cues:L.cues.filter(c=>c.id&&!LINES[i][c.id]).map(c=>c.id),npc:L.npcs.filter(n=>!FRIENDS[n.k]&&n.k!='gary').map(n=>n.k),golds:L.golds.length,reel:!!L.reel,goal:L.goal||i==6}}`,i);check(!r.cues.length&&!r.npc.length&&r.golds==3&&r.reel&&r.goal&&r.card,'scene '+(i+1)+' is complete',JSON.stringify(r))}

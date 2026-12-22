@@ -180,7 +180,7 @@ const Aud={
   c.onpointerup=c.onpointercancel=()=>{cur=null};
   const done=()=>{if(!S.length||L?.signed)return;save.sig=S;persist(1);ok.disabled=true;box.classList.add('hired');Snd.fx.slam();navigator.vibrate?.(60);setTimeout(()=>{Snd.fx.applause();box.classList.add('bye')},1300);setTimeout(()=>{box.remove();if(L)L.signed=1},1750)};
   const ok=btn('Sign it',done,'b.go',{disabled:true}),hint=el('span.here',{},touchy()?'Sign here, with your finger':'Sign here, with the mouse');
-  const box=this.box=el('div.contract',{role:'dialog','aria-label':'The contract'},el('div.paper',{},el('h2.type',{},'CONTRACT'),el('p',{},'between the Director and Number 44'),el('ol',{},CONTRACT.map(s=>el('li',{},s))),el('div.sigbox',{},el('b',{},'\u2715'),c,hint),el('div.row',{},ok,btn('Just put an X',()=>{if(S.length&&S[0].x)return;S.length=0;S.push([[.4,.2],[.47,.5],[.56,.84]],[[.57,.18],[.48,.5],[.39,.86]]);hint.hidden=true;Snd.fx.scratch();paint();ok.disabled=false;done()})),el('i.stamp',{},'HIRED')));
+  const box=this.box=el('div.contract',{role:'dialog','aria-label':'The contract'},el('div.deed',{},el('h2.type',{},'CONTRACT'),el('p',{},'between the Director and Number 44'),el('ol',{},CONTRACT.map(s=>el('li',{},s))),el('div.sigbox',{},el('b',{},'\u2715'),c,hint),el('div.row',{},ok,btn('Just put an X',()=>{if(S.length&&S[0].x)return;S.length=0;S.push([[.4,.2],[.47,.5],[.56,.84]],[[.57,.18],[.48,.5],[.39,.86]]);hint.hidden=true;Snd.fx.scratch();paint();ok.disabled=false;done()})),el('i.stamp',{},'HIRED')));
   document.body.append(box);Snd.fx.paper();this.sign=()=>{S.push([[.1,.5],[.9,.5]]);save.sig=S;box.remove();L.signed=1};
  }
 };

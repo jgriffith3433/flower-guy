@@ -162,13 +162,13 @@ body.book #cap{background:#1e1f21e8}@media(orientation:portrait){body.book #cap{
 
 /* the contract */
 .contract{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:calc(10px + var(--t)) 14px calc(10px + var(--b));background:#101113a8;overflow-y:auto;animation:credits .3s both;transition:opacity .4s}.contract.bye{opacity:0}
-.paper{position:relative;background:#fbfaf4;color:#2a2c30;border-radius:6px;width:min(100%,540px);padding:20px 26px 22px;font:700 16px/1.42 "Courier Prime","Courier New",monospace;box-shadow:0 18px 40px #0009;animation:slip .55s cubic-bezier(.3,1.3,.5,1) both;transform:rotate(-1deg)}@keyframes slip{from{transform:translateY(70vh) rotate(8deg)}}
-.paper h2{text-align:center;font-size:27px;letter-spacing:.12em}.paper p{text-align:center;color:#6b7078;font-size:14px;margin-bottom:9px}.paper ol{margin:0 0 12px;padding-left:1.7em}.paper li{margin-bottom:3px}
+.deed{position:relative;background:#fbfaf4;color:#2a2c30;border-radius:6px;width:min(100%,540px);padding:20px 26px 22px;font:700 16px/1.42 "Courier Prime","Courier New",monospace;box-shadow:0 18px 40px #0009;animation:slip .55s cubic-bezier(.3,1.3,.5,1) both;transform:rotate(-1deg)}@keyframes slip{from{transform:translateY(70vh) rotate(8deg)}}
+.deed h2{text-align:center;font-size:27px;letter-spacing:.12em}.deed p{text-align:center;color:#6b7078;font-size:14px;margin-bottom:9px}.deed ol{margin:0 0 12px;padding-left:1.7em}.deed li{margin-bottom:3px}
 .sigbox{position:relative;border-bottom:3px solid #2a2c30;margin-bottom:14px;background:#22305f0a}.sigbox canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;position:relative;z-index:1}.sigbox b{position:absolute;left:6px;bottom:4px;font-size:20px;color:#c4303f}.sigbox .here{position:absolute;inset:0;display:grid;place-items:center;color:#8d949e;font-size:16px}
-.paper .b:not(.go){background:#e4e2d6;color:var(--ink)}
+.deed .b:not(.go){background:#e4e2d6;color:var(--ink)}
 .stamp{position:absolute;right:26px;top:34%;font:400 62px "Lilita One","Arial Black",sans-serif;color:#d92f45;border:8px solid #d92f45;border-radius:14px;padding:2px 22px;transform:rotate(-14deg) scale(3);opacity:0;pointer-events:none}.hired .stamp{animation:stamp .34s .12s cubic-bezier(.5,0,.8,.4) forwards}@keyframes stamp{to{transform:rotate(-14deg);opacity:.86}}
 .signed{margin-top:22px}.signed p{color:var(--dim);font-size:15px}.signed canvas{width:min(70%,300px)}
-@media(max-height:500px) and (orientation:landscape){.paper{padding:10px 22px 12px;width:min(100%,620px);font-size:14px;line-height:1.3}.paper h2{font-size:20px}.paper p{margin-bottom:3px;font-size:12px}.paper ol{margin-bottom:6px}.paper li{margin-bottom:0}.sigbox{margin-bottom:8px}.sigbox canvas{height:92px}.coach b{bottom:74px;font-size:17px}}
+@media(max-height:500px) and (orientation:landscape){.deed{padding:10px 22px 12px;width:min(100%,620px);font-size:14px;line-height:1.3}.deed h2{font-size:20px}.deed p{margin-bottom:3px;font-size:12px}.deed ol{margin-bottom:6px}.deed li{margin-bottom:0}.sigbox{margin-bottom:8px}.sigbox canvas{height:92px}.coach b{bottom:74px;font-size:17px}}
 
 /* a photo to send */
 .photo{position:fixed;inset:0;z-index:8;background:#101113e8;display:grid;place-content:center;justify-items:center;gap:14px;padding:calc(12px + var(--t)) 12px calc(12px + var(--b))}.photo img{max-width:min(92vw,560px);max-height:calc(100vh - 120px);border-radius:10px}.photo a{display:grid;place-items:center;text-decoration:none}
