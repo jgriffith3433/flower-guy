@@ -18,7 +18,7 @@ function stepCard(dt){
 const kb={},pad={},gp={};let stickX=0,padX=0;
 function sync(){for(const k in keys){const on=kb[k]||pad[k]||gp[k]?1:0;if(keys[k]!=on)press(k,on)}axis=stickX||padX}
 function letGo(){for(const o of[kb,pad,gp])for(const k in o)o[k]=0;stickX=padX=0;stick=null;fingers.clear();for(const k in keys)keys[k]=0;axis=0;jbuf=0;paint()}
-const MAP={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'jump',z:'jump',k:'jump',ArrowUp:'up',w:'up',x:'up',l:'up'};
+const MAP={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'jump',z:'jump',k:'jump',ArrowUp:'up',w:'up',x:'up',l:'up',ArrowDown:'down',s:'down',c:'down'};
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;wakeUp(e);const k=e.key.length==1?e.key.toLowerCase():e.key;
   if(k=='Escape'||k=='p'){if(mode=='play'){e.preventDefault();UI.pause()}else if(mode=='pause'){e.preventDefault();UI.resume()}return}
@@ -41,20 +41,21 @@ addEventListener('resize',()=>{spots=null;measureSoon()});const measureSoon=()=>
 function steer(e){
   const s=stick;let dx=e.clientX-s.x,dy=e.clientY-s.y;
   /* the base trails along behind the thumb, so turning round is instant */
-  if(Math.abs(dx)>REACH)s.x=e.clientX-Math.sign(dx)*REACH;if(dy>REACH*.5)s.y=e.clientY-REACH*.5;if(dy<-REACH*1.5)s.y=e.clientY+REACH*1.5;
+  if(Math.abs(dx)>REACH)s.x=e.clientX-Math.sign(dx)*REACH;if(dy>REACH*.9)s.y=e.clientY-REACH*.9;if(dy<-REACH*1.5)s.y=e.clientY+REACH*1.5;
   dx=e.clientX-s.x;dy=e.clientY-s.y;s.dx=dx;s.dy=dy;const m=Math.max(0,Math.abs(dx)-DEAD)/(REACH-DEAD);stickX=m?Math.sign(dx)*Math.min(1,m**.75):0;
   pad.up1=pad.up1?dy<-17:dy<-29&&-dy>Math.abs(dx)*.55;
+  pad.down1=pad.down1?dy>16:dy>28&&dy>Math.abs(dx)*1.15;                    // straight down, on purpose
 }
 function aim(e,f){
   if(!spots?.j?.r)measure();const S=spots,dj=Math.hypot(e.clientX-S.j.x,e.clientY-S.j.y),ds=Math.hypot(e.clientX-S.s.x,e.clientY-S.s.y);
   if(!f.k){f.k=ds<S.s.r*1.42&&ds<dj?'up':'jump';f.y=e.clientY;f[f.k]=1;return}
   /* sliding up from Jump stretches as well; sliding from Stretch onto Jump jumps as well */
-  if(f.k=='jump')f.up=e.clientY<f.y-42||ds<S.s.r*1.1;else if(dj<S.j.r)f.jump=1;
+  if(f.k=='jump'){f.up=e.clientY<f.y-42||ds<S.s.r*1.1;f.down=e.clientY>f.y+40}else if(dj<S.j.r)f.jump=1;
 }
-function thumbs(){pad.jump=0;let up=pad.up1;for(const f of fingers.values()){if(f.jump)pad.jump=1;if(f.up)up=1}pad.up=up?1:0;sync();paint()}
+function thumbs(){pad.jump=0;let up=pad.up1,down=pad.down1;for(const f of fingers.values()){if(f.jump)pad.jump=1;if(f.up)up=1;if(f.down)down=1}pad.up=up?1:0;pad.down=down?1:0;sync();paint()}
 function paint(){
   const e=$('stick');if(!touchy())return;const x=stick?stick.x:save.set.swap?innerWidth-92:92,y=stick?stick.y:innerHeight-(innerHeight>innerWidth?98:86);e.classList.toggle('on',!!stick);e.style.left=x+'px';e.style.top=y+'px';
-  e.firstChild.style.transform=stick?'translate('+cl(stick.dx||0,-REACH,REACH)+'px,'+cl(stick.dy||0,-REACH,REACH*.6)+'px)':'';$('aj').classList.toggle('on',!!pad.jump);$('as').classList.toggle('on',!!pad.up);
+  e.firstChild.style.transform=stick?'translate('+cl(stick.dx||0,-REACH,REACH)+'px,'+cl(stick.dy||0,-REACH,REACH*.9)+'px)':'';$('aj').classList.toggle('on',!!pad.jump);$('as').classList.toggle('on',!!pad.up);
 }
 const mx=x=>flipped()?innerWidth-x:x;                                       // where a touch lands in the mirrored picture
 const point=e=>{pointer.x=mx(e.clientX)/innerWidth;pointer.y=e.clientY/innerHeight;pointer.at=t};
@@ -74,7 +75,7 @@ addEventListener('pointermove',e=>{
   if(stick?.id==e.pointerId){steer(e);thumbs()}else if(fingers.has(e.pointerId)){aim(e,fingers.get(e.pointerId));thumbs()}
 });
 const lift=e=>{
-  const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(stick?.id==e.pointerId){stick=null;stickX=0;pad.up1=0;thumbs()}if(fingers.delete(e.pointerId))thumbs();
+  const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(stick?.id==e.pointerId){stick=null;stickX=0;pad.up1=pad.down1=0;thumbs()}if(fingers.delete(e.pointerId))thumbs();
   if(p&&e.type=='pointerup'&&p.far<14&&performance.now()-p.t<420)poke(mx(e.clientX),e.clientY,p.free);
 };
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
@@ -107,7 +108,7 @@ addEventListener('contextmenu',()=>{if(mode=='play'&&!touchy())React.from('right
 /* game pads */
 function readPad(){
   const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!p)return;const b=i=>p.buttons[i]?.pressed?1:0,a=p.axes[0]||0;padX=Math.abs(a)>.2?a:b(15)-b(14);
-  gp.jump=b(0)||b(1);gp.up=b(2)||b(3)||b(12)||(p.axes[1]||0)<-.6?1:0;const st=b(9);if(st&&!gp.st){if(mode=='play')UI.pause();else if(mode=='pause')UI.resume()}gp.st=st;if(UI.shown&&gp.jump&&!gp.jw)document.activeElement?.click?.();gp.jw=gp.jump;if(mode=='play')sync();
+  gp.jump=b(0)||b(1);gp.down=b(13)||(p.axes[1]||0)>.65?1:0;gp.up=b(2)||b(3)||b(12)||(p.axes[1]||0)<-.6?1:0;const st=b(9);if(st&&!gp.st){if(mode=='play')UI.pause();else if(mode=='pause')UI.resume()}gp.st=st;if(UI.shown&&gp.jump&&!gp.jw)document.activeElement?.click?.();gp.jw=gp.jump;if(mode=='play')sync();
 }
 
 /* going away and coming back */

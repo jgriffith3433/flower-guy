@@ -112,6 +112,14 @@ body.cine #stick,body.cine #acts,body.cine #hud{opacity:0;transition:opacity .3s
 input[type=range]{width:min(44vw,220px);height:44px;accent-color:var(--lemon);background:none;touch-action:none}
 .seg{display:flex;background:#22272c;border-radius:13px;padding:4px;flex:none;flex-wrap:wrap}.seg button{min-height:42px;padding:0 13px;border-radius:10px;font-size:15px;color:var(--dim)}.seg button[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
 
+/* a new move */
+.gift{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:calc(12px + var(--t)) 14px calc(12px + var(--b));background:radial-gradient(circle at 50% 46%,#ffe9a03d,#101113d9 62%);animation:credits .35s both;cursor:pointer}
+.gin{background:var(--slate);border:4px solid var(--gold);border-radius:30px 26px 34px 24px;box-shadow:0 0 0 8px #ffcf3f2e,0 16px 0 #0004;padding:16px 26px 14px;text-align:center;width:min(100%,430px);max-height:100%;overflow:hidden;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.7) rotate(-3deg);opacity:0}}
+.gin small{color:var(--gold);font-size:15px}.gin h2{font-size:clamp(28px,7.4vmin,42px);margin:1px 0}.gin .from{color:var(--dim);font-size:15px}.gin canvas{display:block;margin:4px auto;max-width:100%}.gin .how{font-size:20px;line-height:1.3}.gin .more{color:var(--lemon);font-size:16px;line-height:1.35;margin-top:3px}.gin .tap{font-size:14px;color:var(--dim);margin-top:9px;animation:rec 1.2s steps(2,jump-none) infinite}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr))}.it.mv{grid-template-columns:118px minmax(0,1fr)}.it.mv canvas{width:118px;height:auto}.it.mv.no{grid-template-columns:62px minmax(0,1fr)}.it.mv.no canvas{width:62px;height:62px}
+@media(max-height:500px) and (orientation:landscape){.gin{display:grid;grid-template-columns:auto 1fr;column-gap:22px;width:min(100%,640px);align-items:center;text-align:left;padding:12px 24px}.gin canvas{grid-column:1;grid-row:1/8;margin:0}.gin>:not(canvas){grid-column:2}}
+
 /* a photo to send */
 .photo{position:fixed;inset:0;z-index:8;background:#101113e8;display:grid;place-content:center;justify-items:center;gap:14px;padding:calc(12px + var(--t)) 12px calc(12px + var(--b))}.photo img{max-width:min(92vw,560px);max-height:calc(100vh - 120px);border-radius:10px}.photo a{display:grid;place-items:center;text-decoration:none}
 

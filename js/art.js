@@ -88,7 +88,7 @@ const petalSpr=(fit,out)=>spr('pet'+fit+out,260,270,q=>{q.translate(130,258);WEA
 
 /* the head. o: pet (petals left), all (a full double ring), spin, lw, fit, out, look x/y, and moods */
 function face(q,o){
-  const out=o.out||'#fff',ps=petalSpr(o.fit||'rose',out),n=o.all?MAXP*2:MAXP;
+  const out=o.out||'#fff',ps=petalSpr(o.fit||'rose',out),n=o.all?MAXP*2:o.of||MAXP;
   q.save();q.translate(355,505);
   for(let i=0;i<n;i++){if(!o.all&&i>=o.pet)continue;q.save();q.rotate(o.spin+i/n*TAU+(o.open!=null?(1-o.open)*(i%2?.5:-.5):0));const k=o.open!=null?outBack(cl(o.open*1.6-i/n*.6,0,1)):1;q.scale(1.16*k,1.05*k);q.drawImage(ps,-130,-258,260,270);q.restore()}
   q.restore();
@@ -138,7 +138,7 @@ function guy(q,p){
   q.beginPath();q.moveTo(-9,-66-n);q.bezierCurveTo(-1,-55-n*.7,2,-44,-1,-34);q.quadraticCurveTo(-4,-22,-14,-14);q.lineTo(15,-14);q.lineTo(6,-26);q.lineTo(12,-38);q.lineTo(3,-39);q.lineTo(3,-66-n);q.closePath();
   q.lineJoin='miter';q.strokeStyle=out;q.lineWidth=6;q.stroke();q.fillStyle=SAGE;q.fill();
   const s=.2;q.translate(-1,-64-n-br);q.rotate(cl(p.vy/900,-.25,.2)*(p.glide||p.ground?0:1)+(p.ouch>0?Math.sin(t*45)*.1:0)+run*.05+(p.tilt||0));q.scale(s,s);q.translate(-340,-590);
-  face(q,{pet:p.pet,spin:p.spin,lw:15,eye:1.35,ouch:p.ouch>0,happy:p.happy>0||p.glide,fit:p.fit,out,lx:p.lx,ly:p.ly,wow:p.wow,sad:p.sad,bite:p.bite,blush:p.blush,all:p.all,shut:p.shut||(t%3.4<.11?1:0)});
+  face(q,{pet:p.pet,of:p.of,spin:p.spin,lw:15,eye:1.35,ouch:p.ouch>0,happy:p.happy>0||p.glide,fit:p.fit,out,lx:p.lx,ly:p.ly,wow:p.wow,sad:p.sad,bite:p.bite,blush:p.blush,all:p.all,shut:p.shut||(t%3.4<.11?1:0)});
   q.restore();
 }
 /* butterfly wings, borrowed by all sorts of people */
@@ -163,6 +163,8 @@ const turf=(li,v)=>spr('w'+li+'turf'+v,T+12,56,q=>{const k=LOOK[li];q.translate(
 /* cardboard grass, for the part of the studio that pretends to be outdoors */
 const cardTurf=v=>spr('w4card'+v,T+12,56,q=>{q.translate(6,22);q.fillStyle='#c9a46e';poly(q,-1,3,T+1,3,T+1,16,-1,16);q.fill();for(const[dy,c]of[[3,'#c9a46e'],[0,'#7cbf52']]){q.fillStyle=c;q.beginPath();q.moveTo(-1,12+dy);for(let x=0;x<=T;x+=8){q.lineTo(x,-1+dy);q.lineTo(x+4,-9+dy-rnd(x+v)*5)}q.lineTo(T+1,-1+dy);q.lineTo(T+1,12+dy);q.fill()}q.fillStyle='#ffffff30';q.fillRect(-1,9,T+2,2)});
 const tuftSpr=(li,v)=>spr('w'+li+'tuft'+v,70,44,q=>{const k=LOOK[li];q.translate(35,40);for(let i=0;i<15;i++){const x=(i-7)*3.4,h=16+rnd(i*3+v)*20-Math.abs(i-7)*1.6,b=(rnd(i+v*7)-.5)*18+(i-7)*1.3;q.fillStyle=k.g[i%3];q.beginPath();q.moveTo(x-2.2,3);q.quadraticCurveTo(x-1,-h*.5,x+b,-h);q.quadraticCurveTo(x+2,-h*.4,x+2.4,3);q.fill()}});
+/* planks with a crack in them, which are asking for it */
+const cracked=(li,v)=>spr('w'+li+'crack'+v,T,T,q=>{q.fillStyle='#b98a58';q.fillRect(0,0,T,T);for(let i=0;i<3;i++){q.fillStyle=['#a87a4a','#b98a58','#9a6c40'][(i+v)%3];q.fillRect(0,i*16,T,15)}q.fillStyle='#5a3c22';for(let i=1;i<3;i++)q.fillRect(0,i*16-1,T,2);q.strokeStyle='#3a2412';q.lineWidth=3;q.lineJoin='miter';const c=[[24,0],[18,10],[29,19],[19,29],[31,38],[25,48]];q.beginPath();c.forEach(([x,y])=>q.lineTo(x+(v-1)*3,y));q.stroke();q.lineWidth=2;for(const[a,b,x,y]of[[18,10,4,16],[29,19,44,13],[19,29,5,36],[31,38,45,34]]){q.beginPath();q.moveTo(a+(v-1)*3,b);q.lineTo(x,y);q.stroke()}q.fillStyle='#ffffff22';q.fillRect(0,0,T,2)});
 const wood=(li,v)=>spr('w'+li+'wood'+v,T,T,q=>{
   if(li==4){q.fillStyle='#c79a62';rrect(q,0,0,T,T,3);q.fill();q.strokeStyle='#8a6238';q.lineWidth=5;q.strokeRect(3.5,3.5,T-7,T-7);line(q,'#a87a48',5,6,6,T-6,T-6);q.fillStyle='#ffffff2a';q.fillRect(1,1,T-2,2);if(v==1){q.save();q.translate(24,28);q.rotate(-.08);q.fillStyle='#3a2a1a';q.font='800 9px '+TYPE;q.textAlign='center';q.fillText('PROPS',0,0);q.restore()}return}
   if(li==6){q.fillStyle=lin(q,0,T,'#5d6490','#373b60');rrect(q,0,0,T,T,7);q.fill();q.strokeStyle='#8f97c440';q.lineWidth=2;q.strokeRect(6,6,T-12,T-12);q.fillStyle='#ffffff22';q.fillRect(3,2,T-6,3);return}

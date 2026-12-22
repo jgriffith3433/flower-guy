@@ -22,11 +22,24 @@ const UI=(()=>{
   let seenHud='';
   function hud(){
     const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('under',!!(L?.flip>.5));document.body.classList.toggle('paper',!!L?.paper);document.body.classList.toggle('mirror',flipped());if(!on)return;if(later.length&&!cine)toast(...later.shift());
-    const k=[Run.i,P.pet,Run.hearts,Run.gold,Run.reel,Run.takes,save.fit].join();if(k==seenHud)return;seenHud=k;
-    const c=$('pet').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,230,76);const s=petalSpr(save.fit,'#fff');for(let i=0;i<MAXP;i++){c.save();c.translate(25+i*45,72);c.scale(.2,.27);c.globalAlpha=i<P.pet?1:.22;c.drawImage(s,-130,-258,260,270);c.restore()}
+    const k=[Run.i,P.pet,maxPet(),Run.hearts,Run.gold,Run.reel,Run.takes,save.fit].join();if(k==seenHud)return;seenHud=k;
+    const c=$('pet').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,400,76);const N=maxPet();if($('pet').width!=5+N*45){$('pet').width=5+N*45}const s=petalSpr(save.fit,'#fff');for(let i=0;i<N;i++){c.save();c.translate(25+i*45,72);c.scale(.2,.27);c.globalAlpha=i<P.pet?1:.22;c.drawImage(s,-130,-258,260,270);c.restore()}
     $('cnt').innerHTML=HEARTSVG(RED,25)+Run.hearts;$('gold').innerHTML=Run.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f2199',19)).join('')+(Run.reel?REELSVG(1,20):'');
     $('take').textContent='SC '+(Run.i+1)+'  TK '+Run.takes;
   }
+  /* ---------- a new move: what it is, and a small film of how it's done ---------- */
+  let giftBox=null,giftAt=0;
+  const api={get giftOpen(){return giftBox?1:0},get shown(){return !pop.hidden}};
+  /* run a set of demonstrations for as long as they are on the screen */
+  function films(list){const go=()=>{const live=list.filter(([c])=>c.isConnected);if(!live.length)return;for(const[c,k]of live){const r=c.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)drawDemo(c,k,performance.now()/1000)}requestAnimationFrame(go)};go()}
+  const filmOf=(k,size)=>{const c=document.createElement('canvas');c.width=size*2;c.height=size*2*300/280;c.style.width=size+'px';return c};
+  function gift(k){
+    const G=GIFTS[k],c=filmOf(k,Math.min(280,innerHeight*.42));giftAt=t;giftBox=el('div.gift',{role:'dialog','aria-label':'New move: '+G.name},el('div.gin',{},el('small.type',{},'NEW MOVE'),el('h2',{},G.name),el('p.from',{},G.from),c,el('p.how',{},words(G.how)+'.'),G.more?el('p.more',{},G.more):null,el('p.type.tap',{},touchy()?'Tap to go on':'Space to go on')));
+    document.body.append(giftBox);films([[c,k]]);Snd.fx.award();
+  }
+  function giftDone(){if(giftBox&&t-giftAt>.9){giftBox.remove();giftBox=null;Snd.fx.ui()}}
+  function gone(){if(giftBox){giftBox.remove();giftBox=null}}
+
   let savedT=0;function saved(){const e=$('saved');e.hidden=true;void e.offsetWidth;e.hidden=false;clearTimeout(savedT);savedT=setTimeout(()=>e.hidden=true,1900)}
   const later=[];                              // nothing pops up over a scene that somebody is watching
   function toast(s,small){if(cine&&mode=='play'){later.push([s,small]);return}const e=el('div',{},small?el('small',{},small):null,el('b',{},s));$('toast').append(e);setTimeout(()=>e.remove(),3400);while($('toast').children.length>3)$('toast').firstChild.remove()}
@@ -65,9 +78,11 @@ const UI=(()=>{
     if(ok){const f=KINDS[i];for(let n=0;n<7;n++){const F=f[n%f.length];drawFlower(q,{x:40+n*66,y:226+Math.sin(n*2)*8,k:F,s:1.25,b:1,push:0,tilt:0},LOOK[i],0)}}return c}
 
   /* ---------- scrapbook ---------- */
-  function book(tab='flowers'){
-    const names={flowers:'Flowers',friends:'Friends',scenes:'Deleted scenes',awards:'Awards',wear:'Petals'},body=el('div.scroll');
+  function book(tab='moves'){
+    const names={moves:'Moves',flowers:'Flowers',friends:'Friends',scenes:'Deleted scenes',awards:'Awards',wear:'Petals'},body=el('div.scroll');
     const item=(on,draw,h,p,extra)=>el('div.it'+(on?'':'.no'),{},pic(62,draw),el('div',{},el('h3',{},on?h:'?'),el('p',{},p),extra||null));
+    if(tab=='moves'){const list=[],one=(k,G,on)=>{const c=filmOf(k,118);if(on)list.push([c,k]);return el('div.it.mv'+(on?'':'.no'),{},on?c:pic(62,q=>badgeOf(q,k,0,0,1.5)),el('div',{},el('h3',{},on?G.name:'?'),el('p',{},on?words(G.how)+'.':'A friend will show you, at the end of scene '+(MOVES.indexOf(k)+1)+'.'),on&&G.more?el('p',{},G.more):null))};
+      body.append(el('p.lead',{},Object.keys(save.can).length+' of 6 moves learned from friends.'),el('div.grid.wide',{},Object.keys(GIFTS).map(k=>one(k,GIFTS[k],save.can[k])),Object.keys(BASICS).map(k=>one(k,BASICS[k],1))));setTimeout(()=>films(list),30)}
     if(tab=='flowers'){const all=Object.keys(FLOWERS),n=all.filter(k=>save.flowers[k]).length;body.append(el('p.lead',{},n+' of '+all.length+' kinds opened. Everything written here is true, except the paper one.'),el('div.grid',{},all.map(k=>{const on=!!save.flowers[k];return item(on,q=>{q.scale(1.5,1.5);if(k=='queen')q.scale(.86,.86);q.drawImage(bloomSpr(k),-42,-42,84,84)},FLOWERS[k][0],on?FLOWERS[k][1]:k=='queen'?'Almost nobody has seen this one open.':'Not opened yet.')})))}
     if(tab=='friends'){const all=Object.keys(FRIENDS),n=all.filter(k=>save.friends[k]).length;body.append(el('p.lead',{},n+' of '+all.length+' met.'),el('div.grid',{},all.map(k=>{const on=!!save.friends[k],d=FRIENDS[k][1];return item(on,q=>FACE[k](q),FRIENDS[k][0],on?(typeof d=='function'?d(save.friends[k]):d):'You haven\u2019t met.')})))}
     if(tab=='scenes'){body.append(el('p.lead',{},reelTotal()+' of 7 found. There is one hidden in every scene.'));REELS.forEach((r,i)=>{const on=save.lv[i]?.reel;body.append(el('div.page'+(on?'':'.no'),{},el('h3',{},'DELETED SCENE '+(i+1)+(on?': '+r[0].toUpperCase():'')),el('p',{},on?r[1]:'Hidden somewhere in scene '+(i+1)+'.')))})}
@@ -161,5 +176,5 @@ const UI=(()=>{
     setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1})}},calm?9000:42000);
   }
   let creep=0;
-  return{title,scenes,book,settings,pause,resume,finish,results,credits,hud,saved,toast,close,open,ready,leave,ask,saveNow,el,btn,get shown(){return !pop.hidden},reset(){seenHud='';from='title';creep=0}};
+  return Object.assign(api,{gift,giftDone,gone,films,filmOf,title,scenes,book,settings,pause,resume,finish,results,credits,hud,saved,toast,close,open,ready,leave,ask,saveNow,el,btn,reset(){seenHud='';from='title';creep=0;gone()}});
 })();

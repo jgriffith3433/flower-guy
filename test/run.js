@@ -14,10 +14,10 @@ const errors=[];console.error=(...a)=>errors.push(a.map(e=>e?.stack||e).join(' '
 
 /* ---------- performances: something to do, and how to know that it was done ---------- */
 js(`globalThis.PLAY={
-  goal:[(x,y)=>x+y*.1,(x,y)=>x+y*.12,(x,y)=>x+y*.5,(x,y)=>y>22&&x<40?20-Math.abs(x-15):x>L.x-39&&y<23&&!St.up?L.x-33-Math.abs(x-(L.x-32.4)):x+y*.05,(x,y)=>x<84?x+y*.05:x<96&&y<13.5?84+Math.max(0,y-3)*1.2+x*.02:x+16+y*.05,(x,y)=>x+y*.12,(x,y)=>L.markOn?L.x-10-Math.abs(x-L.mark/T):x+y*.05],
+  goal:[(x,y)=>x+y*.1,(x,y)=>x+y*.12+(L.pit&&x>L.pit-.3&&x<L.pit+10&&y<4.6?5:0),(x,y)=>x+y*.5,(x,y)=>y>22&&x<40?20-Math.abs(x-15):x>L.hole&&x<L.hole+9&&y<23&&!St.up?L.hole+6-Math.abs(x-(L.hole+6.6)):x+y*.05,(x,y)=>x<84?x+y*.05:x<96&&y<13.5?84+Math.max(0,y-3)*1.2+x*.02:L.boss&&St.boss&&x>L.boss.door-2.5&&x<L.boss.door?x+10+y*1.5:x+16+(x>=L.boss.door?16:0)+y*.05,(x,y)=>x+y*.12,(x,y)=>L.markOn?L.x-10-Math.abs(x-L.mark/T):x+y*.05],
   /* stepping stones for the things that take more than one move */
   way:{'0.0':[[134.2,2.6],[137.5,8,1]],'0.1':[[175.2,5,1]],'1.2':[[161.8,3],[163.6,11.6],[167.8,15],[170,16]],'3.0':[[86.5,3.6],[89.5,10,1],[94.9,14.2],[98.5,14,1]],'3.2':[[189.5,9]],'4.0':[[93.6,5,1],[89.2,7.6,1],[93.6,10.2,1],[89.2,12.6,1]],'4.2':[[143.5,12.6],[149.9,19,1]],'4.3':[[143.5,12.6],[150.9,19,1]],'4.tower':[[93.6,5,1],[89.2,7.6,1],[93.6,10.2,1],[89.2,12.6,1],[97.5,14,1]]},
-  begin(i,cur){UI.close();save=freshSave();save.open=7;save.intro=1;save.set.voice='off';if(i)save.friends.four=1;Dir.hush();DICE.set(7+i);t=1;acts=[];clapper=null;SIM=0;React.jumps=[];React.play=0;view();loadScene(i,cur);mode='play';jbuf=0},
+  begin(i,cur){UI.close();save=freshSave();save.open=7;save.intro=1;save.set.voice='off';if(i)save.friends.four=1;MOVES.forEach((k,n)=>{if(n<i)save.can[k]=1});Dir.hush();DICE.set(7+i);t=1;acts=[];clapper=null;SIM=0;React.jumps=[];React.play=0;view();loadScene(i,cur);mode='play';jbuf=0},
   /* near a golden heart (0 to 2) or the deleted scene (3), on firm ground */
   beginFind(i,k){this.begin(i);const o=k==3?L.reel:L.golds[k];L.cues=[];let x0=null,y0=2;const c=x=>L.col[x]||[],top=x=>{for(let q=1;q<=c(x).length;q++)if(c(x)[q-1]&&![4,6].includes(c(x)[q-1])&&!c(x)[q]&&!c(x)[q+1]&&(!L.dark||q<20))return q;return 0};
     if(i==0&&k==3){x0=4;y0=2}else for(let x=Math.floor(o.x/T)-2;x>1&&x0==null;x--){const y=top(x);if(y&&y<ROWS-o.y/T+3&&c(x-1).length&&c(x-2).length){x0=x-.5;y0=y}}
@@ -48,6 +48,9 @@ for(const i of scenes){const n=js('i=>{PLAY.begin(i);return L.flags.length}',i);
   for(let m=1;m<=n;m++){const r=js(`(i,m)=>{PLAY.begin(i,{i,mark:m,st:i==3?{maybe:1,up:m==L_FLAGS?1:0}:i==4?{out:1,temp:1,spuds:m>2?1:0}:i==5?{cold:1,duck:1}:{},hearts:9,gold:[0,1,0],h:'101',d:'01',q:[],takes:3});for(let k=0;k<90;k++)PLAY.idle();const f=L.flags[m-1];saveMark(1);const c=JSON.parse(JSON.stringify(save.cur));return{near:Math.abs(P.x-f.x)<30||i==6&&m==L.flags.length,alive:!P.fell&&!P.cut&&mode=='play'&&!!P.ground,kept:c.hearts>=9&&c.gold[1]==1&&L.hearts[0].got&&!L.hearts[1].got||L.hearts[1].got,takes:c.takes}}`.replace(/L_FLAGS/g,n),i,m);check(r.near&&r.alive&&r.kept&&r.takes==3,'scene '+(i+1)+' carries on from mark '+m,JSON.stringify(r))}}
 
 lap(2);
+/* every scene ends with a new move, and every move has a film that shows it */
+for(const i of scenes)if(i<6&&tapes[(i==4?'5 to the end':(i+1)+' start to finish')]){const id=i==4?'5 to the end':(i+1)+' start to finish',p=parts.find(p=>p.id==id);let ok=0;try{ok=attempt(p)}catch{}check(ok&&js('i=>!!save.can[MOVES[i]]',i),'scene '+(i+1)+' gives him a new move')}
+try{js('()=>{const c=document.createElement("canvas");for(const k in DEMO)for(let s=0;s<6;s+=.13)drawDemo(c,k,s);for(const k of MOVES)badgeOf(c.getContext("2d"),k,0,0)}');good.push('films')}catch(e){check(0,'the films of his moves',e.stack.split('\n').slice(0,3).join(' '))}
 /* ---------- 3. knocks, falls and retakes leave him in one piece ---------- */
 for(const i of scenes)for(const how of['hurt','fall','lastfall','cut','again']){
   const r=js(`(i,how)=>{PLAY.begin(i,{i,mark:1,st:i==3?{maybe:1}:i==4?{out:1,temp:1}:i==5?{cold:1}:{}});for(let k=0;k<20;k++)PLAY.idle();if(how=='hurt')hurt('wasp',P.x+9);if(how=='fall')P.y=ROWS*T+400;if(how=='lastfall'){P.pet=1;P.y=ROWS*T+400}if(how=='cut'){P.pet=1;hurt('wasp',P.x)}if(how=='again'){P.pet=0;Run.takes--;Run.cuts--;cut('again')}for(let k=0;k<200;k++)PLAY.idle();return{ghost:P.fell||P.cut||0,pet:P.pet,ground:P.ground,lock}}`,i,how);

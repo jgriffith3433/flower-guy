@@ -61,6 +61,8 @@ const LINES=[
  hive:'That\u2019s Four\u2019s hive. They\u2019ve been out looking for her all morning.',
  hive2:'She isn\u2019t going in.|She\u2019s looking at you.',
  hive3:'All right, Four. I\u2019ll tell them.',
+ gift:'She wants to help you jump.|She\u2019s a bee. She can carry about a gram.||She\u2019s going to try anyway.',
+ gift2:'She did it.|Don\u2019t say anything. She\u2019ll get embarrassed.',
  garyend:'How did Gary get here before you?',
  finish:'And cut. Lovely.|I only pointed the camera. That was you.'
 },
@@ -81,6 +83,9 @@ const LINES=[
  jo:'And that\u2019s Josephine.|Green. Damp. Perfect.',
  jo2:'It\u2019s a round pond. They\u2019ve been waiting across from each other the whole time.',
  end:'I never wrote those two an ending.|You just carried one across.',
+ gift:'They want to give you something. It\u2019s how to fall over properly.|They\u2019re frogs. It\u2019s all they\u2019ve got.',
+ gift2:'And everything near you opened.|That\u2019s what happens when you plant yourself somewhere.',
+ crack:'Those boards are cracked. Jump, and come down like you mean it.',
  garyend:'Gary\u2019s here. Gary can\u2019t swim. I\u2019m not going to ask.',
  finish:'Cut. Somebody get him a towel.'
 },
@@ -98,6 +103,8 @@ const LINES=[
  top:'Quietly, now. He doesn\u2019t like a fuss.',
  turn:'Oh.||He turned round.',
  turn2:'I had something clever to say here.',
+ gift:'He\u2019s been saving that light for nine years. Don\u2019t waste it.|Actually, do. Waste all of it.',
+ gift2:'Look at you. You\u2019re a sunset with legs.',
  garyend:'Don\u2019t say anything to Gary. He gets embarrassed.',
  finish:'Cut.|Give me a minute.'
 },
@@ -121,6 +128,8 @@ const LINES=[
  rise:'Hold on to something. You haven\u2019t got hands.|Just think about holding on.',
  back:'You fell back in the hole.|She\u2019s sending the leaf down.',
  dandy:'She\u2019s a dandelion.||Some people would call that a weed.|Nobody tell her.',
+ gift:'That\u2019s her hair.|She\u2019s giving you some of her hair.',
+ gift2:'Look down. No, don\u2019t look down.|You\u2019re the first flower to do that on purpose.',
  garyend:'Gary. Obviously.',
  finish:'Cut. That\u2019s a flower. I\u2019ve decided. It\u2019s my game.'
 },
@@ -145,6 +154,9 @@ const LINES=[
  yes:'Tell him yes.|Jump for yes.',
  waiting:'He\u2019s waiting. Jump for yes.',
  yes2:'Thank you.|He practises that face in the dark.',
+ gift:'Weeds only know one thing, but they know it very well.|They don\u2019t let go.',
+ door:'That door\u2019s painted on. We ran out of money at the hinges.|You\u2019ll have to go over it.',
+ gift2:'He\u2019s watching you climb. He\u2019s so proud. He\u2019s chewing the curtain.',
  garyend:'Gary has a trailer now. I don\u2019t know who signed that off.',
  finish:'Cut. Best boss fight we\u2019ve ever had.|It\u2019s the only one. But still.'
 },
@@ -166,6 +178,9 @@ const LINES=[
  er3:'Nearly. Nearly. Nearly.',
  off:'Got it. It\u2019s off. It\u2019s off.',
  breathe:'You can breathe out now.|You were holding it. I could hear you not breathing.',
+ edge:'And that\u2019s the end of the page. I never drew any further than this.',
+ leap:'Jump.||I\u2019ll catch you.',
+ caught:'Got you.||I\u2019ve always got you. I should have said that earlier.',
  dawn:'It\u2019s getting light.',
  fourup:'She\u2019s moving.|Four?||There she is.',
  garyend:'I drew Gary first, you know. Before anybody.|I needed someone who would wait.',
@@ -215,7 +230,7 @@ const BUBBLES={
  maybe2:['I\u2019m scared.','Stand with me?'],maybe3:['What am I?'],maybe4:['I\u2019m a FLOWER!'],
  temp:['Hi! I\u2019m a tree!','I\u2019m going to be a tree.','Is this the game?','Am I in it?'],
  weed:['AT LAST! A PLAYER!','I HAVE REHEARSED FOR NINE YEARS!','PREPARE TO BE...','LINE?'],
- weed1:['OW! YES! JUST LIKE THE SCRIPT!'],weed2:['YOU\u2019RE SO GOOD! IS ANYONE FILMING THIS?'],weed3:['Was I scary?'],weed4:['HE SAID YES!'],
+ weed1:['OW! YES! JUST LIKE THE SCRIPT!'],weed2:['YOU\u2019RE SO GOOD! IS ANYONE FILMING THIS?'],weed3:['Was I scary?'],weed4:['HE SAID YES!'],weed5:['I\u2019LL TEACH YOU HOW TO HOLD ON!'],frogs:['We made you a dance.','It\u2019s mostly falling.'],harold2:['Take some of this.'],maybe5:['Have some fluff!'],
  potato:['bzz?','bz.','BZZ!'],
  gary:['...']
 };
@@ -308,6 +323,12 @@ const POOL={
  echo:['See the see-through one? That\u2019s you. From last time.|Don\u2019t stare. You\u2019ll put yourself off.'],
  echoahead:['You\u2019re behind yourself. Try not to take it personally.','You\u2019ve gone on without you.'],
  echobehind:['You\u2019re ahead of yourself. People have said that about you before.','You left yourself back there. You\u2019ll catch up.'],
+ boost:['Buzz.|That was both of you.'],
+ sunrun:['There it is. You\u2019ve caught the light. Don\u2019t stop.'],
+ bowled:['You went straight through him.|He\u2019s telling everyone.'],
+ wall:['You\u2019re holding on to a wall. With leaves.|I\u2019m not going to question it.'],
+ caught:['Got you.','And again. I\u2019m quite fast, when I want to be.','I drew that one with my eyes shut.'],
+ planted:['Everything heard that.'],
  pokegary:['Don\u2019t rush him.'],
  paused:[n=>'You paused. We all held very still.',n=>plural(Math.round(n),'second')+'. He didn\u2019t breathe.',n=>'Welcome back. Everybody\u2019s exactly where you left them. That\u2019s the nice thing about us.'],
  away:['You left. It\u2019s all right. I just want you to know it went dark in here.','You went and looked at something else. Was it as strange as this?','Back again. Whatever that was, it wasn\u2019t a flower.'],
@@ -321,6 +342,25 @@ const POOL={
  linkedin:['You came here from LinkedIn. So this counts as work.|Good. We\u2019re networking.'],
  dizzy:['Pick a side. Left or right. I\u2019m getting seasick.']
 };
+/* ---------- the moves his friends give him ---------- */
+const GIFTS={
+ boost:{name:'Four\u2019s Push',from:'From Four, who believes in you',how:by('Tap jump again in the air','Press Space again in the air')},
+ plant:{name:'Plant Yourself',from:'From Franklin and Josephine',how:by('In the air, pull the stick straight down','In the air, press the down arrow'),more:'Flowers nearby open. Jump as you land to go very high.'},
+ sun:{name:'Golden Hour',from:'From Harold, who saved it for you',how:'Keep running and you catch the light',more:'Nothing small can stop you.'},
+ fluff:{name:'A Bit of Fluff',from:'From Maybe\u2019s own head',how:by('Hold jump. You float much further','Hold Space. You float much further')},
+ grip:{name:'The Weed\u2019s Grip',from:'From the Weed, with both hands',how:by('Lean into a wall to hold on. Tap jump to climb','Lean into a wall to hold on. Press Space to climb')},
+ net:{name:'The Pencil',from:'From me',how:'If you fall, I\u2019ll draw a line under you',more:'Once between marks. I can\u2019t be everywhere.'}
+};
+/* the ones he was born with */
+const BASICS={
+ walk:{name:'Walk',how:by('Left thumb anywhere on the left, then lean','Left and right arrows')},
+ jump:{name:'Jump',how:by('Tap anywhere on the right','Space')},
+ float:{name:'Float',how:by('Keep holding jump','Keep holding Space')},
+ stretch:{name:'Stretch',how:by('Push the left thumb up','Hold the up arrow')},
+ bite:{name:'Bite a bell',how:by('Stretch up under a bell','Hold the up arrow under a bell')}
+};
+const words=x=>typeof x=='function'?x():x;
+
 /* reached once, when a total passes a number */
 const COUNTS={
  jumps:{100:by('That\u2019s one hundred jumps. Your thumb would like a word.','That\u2019s one hundred jumps. That\u2019s one finger, one hundred times.'),400:'Four hundred jumps. Some of those were just for fun. I could tell.',1000:'One thousand jumps. In a real garden that would be a problem.'},

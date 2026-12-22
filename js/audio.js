@@ -182,6 +182,10 @@ const Snd=(()=>{
   const F={
     jump(){syn({f:270,f2:540,d:.13,v:.09});drum('shk',.08,.6)},
     land(){if(every('land',.09))drum('kick',.22,1.5)},
+    boost(){drum('brush',.2,1.4);syn({t:'sawtooth',f:190,f2:400,d:.17,v:.035});syn({t:'sine',f:470,f2:1020,d:.2,v:.08})},
+    dive(){syn({t:'sine',f:640,f2:180,d:.17,v:.08});drum('brush',.2,.6)},
+    crack(){drum('wood',.4,.6);drum('snare',.22,.7);drum('rim',.2,.6,.04)},
+    glow(){if(!on())return;const o=wet(.6);[2,4,6].forEach((i,j)=>play('kal',chordNote(i,72),now()+j*.05,0,.16,o));play('str',chordNote(0,60),now(),.9,.06,o)},
     heart(i){if(!on())return;const m=chordNote(Math.min(i,13),67),o=wet(.3);play('kal',m,now(),0,.42,o);play('box',m+12,now()+.02,0,.09,o)},
     gold(){if(!on())return;const o=wet(.6);for(let i=0;i<7;i++)play('box',chordNote(i,72),now()+i*.065,0,.24,o);play('vox',chordNote(0,60),now(),1.1,.12,o)},
     reel(){for(let i=0;i<14;i++)drum('rim',.12,1.5+i*.02,i*.055);if(on()){const o=wet(.5);[0,2,3].forEach((i,j)=>play('pno',chordNote(i,60),now()+.75+j*.12,1.6,.34,o))}},

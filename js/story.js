@@ -7,7 +7,15 @@ const hush=()=>Dir.quiet();                                            // wait u
 function*speak(n,lines){for(const s of lines){n.say=s;n.sayT=t;n.talk=1;for(let w=.8+s.length*.055;w>0;w-=.1){yield .1;if(n.hurry)break}n.talk=0;yield .15}n.say=null;n.hurry=0}
 const film=on=>{cine=on?1:0;lock=on?1:0;if(on){P.vx=0;axis=0}};                        // widescreen bars, hands off
 /* jump during a scene hurries it along */
-function hurry(){Dir.skip();for(const n of L.npcs)n.hurry=1;if(L.boss)L.boss.hurry=1;for(const a of acts)if(typeof a.w=='number')a.w=Math.min(a.w,.05)}
+function hurry(){if(typeof UI!='undefined'&&UI.giftOpen){UI.giftDone();return}Dir.skip();for(const n of L.npcs)n.hurry=1;if(L.boss)L.boss.hurry=1;for(const a of acts)if(typeof a.w=='number')a.w=Math.min(a.w,.05)}
+/* somebody gives him something: it drifts over, he lights up, and a card says what it does */
+function*gift(k,x,y){
+  film(1);P.vx=0;L.zoom=1.35;const g=L.gift={k,x0:x,y0:y,u:0};Snd.fx.power();yield .35;
+  for(let u=0;u<1;u+=1/52){g.u=smooth(u);yield 1/60}
+  g.u=1;Snd.fx.gold();flash=.6;P.happy=1.4;P.sq=.35;puff(P.x,P.y-70,GOLD,26,400);puff(P.x,P.y-70,PINK,16,300,1);save.can[k]??=Date.now();Run.net=nets();persist();yield .55;L.gift=null;
+  if(typeof UI!='undefined'){UI.gift(k);yield ()=>!UI.giftOpen}
+  L.zoom=1;film(0);
+}
 const wander=(o,x,dt,v=90)=>{const d=x-o.x;if(Math.abs(d)<3)return true;o.x+=sgn(d)*Math.min(Math.abs(d),v*dt);o.f=sgn(d);return false};
 
 const STORY=[
@@ -23,11 +31,14 @@ const STORY=[
  },
  hive(){
   if(St.hive)return;St.hive=1;const h=prop('hive');
+  if(!Four.b){St.four=1;L.sleeper=null;Four.wake(P.x-260,P.y-220);friend('four')}
   act(function*(){
    film(1);Dir.line('hive');L.swarm=1;if(Four.b)Four.b.post=[h.x-60,h.y-150];yield hush;yield .7;
    if(Four.b)Four.b.post=[h.x-150,h.y-120];Dir.line('hive2');yield hush;yield .6;
-   if(Four.b){Four.b.post=null;puff(Four.b.x,Four.b.y,RED,8,180,1)}L.swarm=2;Dir.line('hive3');yield 1.2;film(0)});
- }
+   if(Four.b){Four.b.post=null;puff(Four.b.x,Four.b.y,RED,8,180,1)}L.swarm=2;Dir.line('hive3');yield hush;yield .3;Dir.line('gift');yield hush;yield*gift('boost',Four.b.x,Four.b.y);St.gift=1});
+ },
+ /* up on the ledge, with her help */
+ boosted(){if(St.pushed)return;St.pushed=1;Dir.line('gift2')}
 },
 /* ================= 2. two frogs, one umbrella ================= */
 {
@@ -49,7 +60,10 @@ const STORY=[
   if(St.met)return;const n=npc('jo');n.done=1;
   act(function*(){film(1);Dir.line('jo');yield*speak(n,BUBBLES.jo0);L.fly={u:0,x:P.x,y:P.y-90,x2:n.x-20,y2:n.y-26};Snd.fx.paper();yield 1.1;St.met=1;St.letter=2;friend('josephine');puff(n.x,n.y-40,RED,12,220,1);yield*speak(n,BUBBLES.jo);Dir.line('jo2');yield .4;film(0)});
  },
- ending(){if(St.met)Dir.line('end')}
+ ending(){
+  if(St.gift)return;St.gift=1;const c=prop('couple');act(function*(){film(1);if(St.met){Dir.line('end');yield hush;yield .2}yield*speak(c,BUBBLES.frogs);Dir.line('gift');yield hush;yield*gift('plant',c.x,c.y-70);if(P.x<c.x+T*9)Dir.line('crack')})
+ },
+ through(){if(St.through)return;St.through=1;Dir.line('gift2')}
 },
 /* ================= 3. the sunflower who wouldn't turn ================= */
 {
@@ -65,7 +79,7 @@ const STORY=[
    film(1);Snd.grow(.05);yield 1.1;L.cam={x:h.x-sceneV.w*.52,y:Math.min(cam.y,h.y-h.tall-250-sceneV.top)};yield 1.2;
    for(let k=0;k<1;k+=1/70){h.turn=lerp(-1,1,smooth(k));if(near(h.turn,0,.03))Snd.fx.bloom();yield 1/30}h.turn=1;friend('harold');
    Snd.fx.gold();puff(h.x,h.y-h.tall,GOLD,40,420);Dir.line('turn');yield hush;yield .3;yield*speak({get say(){return h.say},set say(v){h.say=v},set sayT(v){h.sayT=v},set talk(v){}},BUBBLES.harold);
-   L.cam=null;Snd.grow(1);Dir.line('turn2');yield .8;film(0)});
+   Dir.line('turn2');yield hush;yield .3;h.say=BUBBLES.harold2[0];h.sayT=t;Dir.line('gift');yield hush;h.say=null;L.cam=null;Snd.grow(1);yield .3;yield*gift('sun',h.x,h.y-h.tall);yield ()=>P.sun>.5||P.x>h.x+T*22;if(P.sun>.4)Dir.line('gift2')});
  }
 },
 /* ================= 4. a seed called Maybe ================= */
@@ -82,7 +96,7 @@ const STORY=[
  },
  /* the leaf that Maybe grows. Once she is up there, it comes back down for anyone who falls in again */
  leaf(top){
-  const x=L.w-(30+9-5.4)*T,y0=(ROWS-4)*T-4,y1=(ROWS-24)*T-2;
+  const x=(L.hole+5.4)*T,y0=(ROWS-4)*T-4,y1=(ROWS-24)*T-2;
   const r=L.rise={k:'rise',x,x0:x,y:top?y1:y0,y0,w:T*3,dx:0,dy:0,go:0,v:0,off:top?0:1,step(r,dt,on){
    if(St.up){const low=P.y>(ROWS-15)*T&&P.x>r.x0-7*T&&P.x<r.x0+9*T;
     if(low&&!on&&r.go!=1&&r.y<y0){if(r.go!=-1){r.go=-1;Dir.line('back')}}else if(on&&r.go!=1&&r.y>y1+4){r.go=1;r.v=40}
@@ -92,7 +106,7 @@ const STORY=[
   L.plats.push(r);return r;
  },
  shaft(){
-  if(St.up)return;const m=npc('maybe'),x=L.w-(30+9-5.4)*T,floor=(ROWS-4)*T;
+  if(St.up)return;const m=npc('maybe'),x=(L.hole+5.4)*T,floor=(ROWS-4)*T;
   const r=this.leaf();
   act(function*(){
    m.follow=0;m.fear=1;while(!wander(m,x+r.w*.72,1/30,150)){m.hop=Math.abs(Math.sin(t*9))*9;yield 1/30}m.hop=0;m.y=floor;m.f=-1;
@@ -100,9 +114,9 @@ const STORY=[
    yield ()=>Math.abs(P.x-(x+r.w*.4))<T*1.3&&P.ground;
    film(1);P.x=cl(P.x,x+24,x+r.w-60);P.y=r.y-2;P.vy=0;r.off=0;m.fear=0;puff(m.x,m.y-20,'#ffe9a0',18,260);Snd.fx.power();Dir.line('rise');yield .5;r.go=1;film(0);lock=1;Snd.grow(1);
    yield ()=>r.y<=(ROWS-24)*T;
-   lock=0;St.up=1;const s=STORY[3];s.grown(m,1);film(1);yield .9;yield*speak(m,BUBBLES.maybe3);Dir.line('dandy');yield hush;yield .2;puff(m.x,m.y-70,GOLD,24,300);yield*speak(m,BUBBLES.maybe4);film(0)});
+   lock=0;St.up=1;const s=STORY[3];s.grown(m,1);film(1);yield .9;yield*speak(m,BUBBLES.maybe3);Dir.line('dandy');yield hush;yield .2;puff(m.x,m.y-70,GOLD,24,300);yield*speak(m,BUBBLES.maybe4);yield .2;yield*speak(m,BUBBLES.maybe5);Dir.line('gift');yield hush;yield*gift('fluff',m.x,m.y-70)});
  },
- grown(m,now){m.follow=0;m.grow=1;m.at=t;m.f=1;m.x=L.w-(30+9-5.4)*T+T*2.4;m.y=(ROWS-24)*T;if(now)save.flowers.dandelion??=Date.now();
+ grown(m,now){m.follow=0;m.grow=1;m.at=t;m.f=1;m.x=(L.hole+5.4)*T+T*2.4;m.y=(ROWS-24)*T;if(now)save.flowers.dandelion??=Date.now();
   if(!L.rise)this.leaf(1);L.rise.go=0}
 },
 /* ================= 5. the boss we cut ================= */
@@ -161,9 +175,10 @@ const STORY=[
    if(B.hp>0){Snd.grow(3-B.hp>1?.5:.3);yield*speak(B.who,BUBBLES[B.hp==2?'weed1':'weed2']);if(B.hp==1)Dir.line('boss2');B.st='idle';B.tm=0;return}
    P.inv=99;film(1);L.hard=0;Snd.track(null,0,.5);B.st='down';yield 1.6;Snd.fx.slam();jolt(.3);yield .6;yield*speak(B.who,BUBBLES.weed3);Dir.line('yes',{must:1});yield hush;film(0);L.yes=0;let w=0;
    while(!L.yes){yield .1;w+=.1;if(w>7){w=-8;Dir.line('waiting',{again:1})}}
-   B.st='down';B.joy=1;friend('weed');yield .3;Snd.fx.award();for(let i=0;i<5;i++)puff(B.hx+R(-90,90),B.hy-R(20,120),pick([RED,PINK,GOLD]),8,300,1);yield*speak(B.who,BUBBLES.weed4);Dir.line('yes2');St.boss=1;P.inv=0;S.beaten();gain(20,B.hx,B.hy-60);saveMark();Snd.track('studio',1,.8)});
+   B.st='down';B.joy=1;friend('weed');yield .3;Snd.fx.award();for(let i=0;i<5;i++)puff(B.hx+R(-90,90),B.hy-R(20,120),pick([RED,PINK,GOLD]),8,300,1);yield*speak(B.who,BUBBLES.weed4);Dir.line('yes2');St.boss=1;P.inv=0;S.beaten();gain(20,B.hx,B.hy-60);Snd.track('studio',1,.8);yield hush;film(1);yield*speak(B.who,BUBBLES.weed5);Dir.line('gift');yield hush;yield*gift('grip',B.hx,B.hy);saveMark();Dir.line('door')});
  },
- beaten(){const B=L.boss;Object.assign(B,{on:2,st:'down',joy:1,hp:0,hx:B.x+B.w*.5,hy:B.floor-92,tilt:.18,hurt:0,hands:[{s:-1,x:B.x+B.w*.22,y:B.floor-28},{s:1,x:B.x+B.w*.78,y:B.floor-28}],bags:[],plat:{},who:B.who});L.camAt=null;L.plats=L.plats.filter(m=>m.k!='hand');for(let y=2;y<12;y++)setCell(B.door,y,0);L.doorAt=t}
+ beaten(){const B=L.boss;Object.assign(B,{on:2,st:'down',joy:1,hp:0,hx:B.x+B.w*.5,hy:B.floor-92,tilt:.18,hurt:0,hands:[{s:-1,x:B.x+B.w*.22,y:B.floor-28},{s:1,x:B.x+B.w*.78,y:B.floor-28}],bags:[],plat:{},who:B.who});L.camAt=null;L.plats=L.plats.filter(m=>m.k!='hand')},
+ over(){if(St.over)return;St.over=1;Dir.line('gift2')}
 },
 /* ================= 6. the one I didn't finish ================= */
 {
@@ -216,6 +231,8 @@ const STORY=[
   Snd.track('chase',1,.1);Snd.fx.boom();shake=.3;Dir.line('eraser',{must:1,again:1});
  },
  safe(){if(St.safe)return;St.safe=1;L.hard=0;if(L.er)L.er.on=2;Snd.track(null,0,.6);saveMark(1);act(function*(){Dir.chop();yield .3;Dir.line('off',{must:1});yield hush;yield 1.2;Snd.track('paper',.4,1);Dir.line('breathe')})},
+ /* the end of the page: nothing to stand on, and somebody with a pencil */
+ leap(){if(St.leapt)return;act(function*(){save.can.net??=Date.now();Run.net=Math.max(1,Run.net);yield hush;Dir.line('edge',{must:1});yield hush;yield .3;Dir.line('leap',{must:1});yield ()=>L.nets.length||P.x>L.leap[1]-T;St.leapt=1;Run.said.leapt=1;yield .75;Dir.line('caught',{must:1});yield ()=>P.ground&&P.x>L.leap[0]+T*4;yield .3;yield*gift('net',P.x-160,P.y-260);saveMark(1)})},
  dawn(){if(St.warm)return;act(function*(){
    L.dawn=.02;Dir.line('dawn');Snd.grow(.8);yield hush;yield .8;film(1);const b=Four.b;if(b){b.ride=0;b.rest=0;b.chill=1;b.post=[P.x+70,P.y-150]}Dir.line('fourup');yield 2.6;if(b){b.chill=0;puff(b.x,b.y,GOLD,16,260,1)}Snd.fx.power();yield hush;St.warm=1;if(b)b.post=null;Snd.grow(1);film(0)})}
 },

@@ -17,6 +17,7 @@ function build(i){
     b(dx,y,n=1,m=1){for(let k=0;k<n;k++)for(let j=0;j<m;j++)set(L.s+dx+k,y+j,2)},     // wooden blocks
     q(dx,y){set(L.s+dx,y,3)},                                                         // honeycomb: knock it with your head
     p(dx,top,n){for(let k=0;k<n;k++)set(L.s+dx+k,top-1,4)},                           // a branch you can jump up through
+    crack(dx,y,n=1,m=1){for(let k=0;k<n;k++)for(let j=0;j<m;j++)set(L.s+dx+k,y+j,5)}, // cracked planks: plant yourself to break them
     ghost(dx,top,n){for(let k=0;k<n;k++)set(L.s+dx+k,top-1,6)},                       // only visible in the reflection
     h(dx,y,n=1,arc=0){for(let k=0;k<n;k++)L.hearts.push({x:X(dx+k+.5),y:Y(y+.5+(n>1?arc*Math.sin(k/(n-1)*Math.PI):0))})},
     col(dx,y,n){for(let k=0;k<n;k++)b.h(dx,y+k)},
@@ -87,7 +88,10 @@ b=>{
  b.g(6,3);b.c(2);
  b.g(27,2);b.sn(5);b.say(1,'bowl');b.e(11);b.e(14);b.e(17);b.h(9,2,8);b.b(21,2,2,2);b.k(21.5,9);
  b.gap(5);b.h(0,5,5,1);
- b.g(31,2);b.prop('hivetree',12,{id:'hive'});b.on(7,()=>STORY[0].hive());b.npc('gary',21,{f:1,end:1});b.say(18.5,'garyend');b.goal(25);
+ b.g(19,2);b.prop('hivetree',12,{id:'hive'});b.on(7,()=>STORY[0].hive());b.hint(16.6,9.6,'boost');b.col(17,4.8,4);
+ b.g(9,7);b.on(.6,()=>STORY[0].boosted());b.h(1,7,6);
+ b.gap(8);b.path(7,[0,9],[3.4,12],[7.4,8.4]);
+ b.g(24,6);b.h(1,6,4);b.npc('gary',13,{f:1,end:1});b.say(10,'garyend');b.goal(17);
 },
 /* ================= 2. THE POND: things that hold you for a moment ================= */
 b=>{
@@ -108,7 +112,10 @@ b=>{
  b.gap(9);b.p(6.4,15,3);b.k(7.4,19.6);b.pad(2);b.pad(5.8);b.pike(4.8,.8,4.4);
  b.g(17,3);b.c(1);b.npc('josephine',9,{f:-1,id:'jo'});b.on(5,()=>STORY[1].deliver());b.h(12,3,4);
  b.gap(6);b.pad(1.8);b.h(0,5,6,1);
- b.g(29,2);b.prop('couple',12,{id:'couple'});b.on(6,()=>STORY[1].ending());b.npc('gary',19,{f:1,end:1,hat:'snorkel'});b.say(16.6,'garyend');b.goal(23);
+ b.g(17,5);b.prop('couple',9,{id:'couple'});b.on(3.6,()=>STORY[1].ending());b.hint(17.6,10.4,'plant');
+ b.g(4,2);b.L.pit=b.L.s;b.crack(0,3,4,2);
+ b.g(6,2);b.roof(0,5,6,8);b.on(1,()=>STORY[1].through());b.h(1,2,4);
+ b.g(26,2);b.h(2,2,5);b.npc('gary',14,{f:1,end:1,hat:'snorkel'});b.say(11,'garyend');b.goal(18);
 },
 /* ================= 3. THE CLIFFS: climb with the wind ================= */
 b=>{
@@ -129,12 +136,12 @@ b=>{
  b.g(8,22);b.sn(4);b.hook(6.4,26.8);
  b.g(7,28);b.reel(-8.4,31.4);b.h(1,28,4);b.c(4);
  b.gap(9);b.m(.8,28,5.4);b.f(4.4,31.6,1.3);b.h(1,31.4,7,1);b.k(4.6,35.2);
- b.g(34,28);b.say(3,'top');b.prop('harold',17,{id:'harold',tall:300});b.on(11.4,()=>STORY[2].turn());b.npc('gary',25,{f:1,end:1});b.say(22.6,'garyend');b.goal(29);
+ b.g(72,28);b.say(3,'top');b.prop('harold',17,{id:'harold',tall:300});b.on(11.4,()=>STORY[2].turn());b.hint(23,34,'sun');b.h(24,28,28);b.e(33);b.e(37);b.e(41);b.e(45);b.e(49);b.npc('gary',61,{f:1,end:1});b.say(58,'garyend');b.goal(66);
 },
 /* ================= 4. UNDER THE MEADOW: find your way by what glows ================= */
 (b,L)=>{
  const TOP=24,tun=(n,fl,room)=>{b.g(n,fl);b.roof(0,fl+room,n,TOP-fl-room)},pit=(n,y)=>{b.gap(n);b.roof(0,y,n,TOP-y)};
- L.dark=TOP;L.flora=(x,y)=>y>=TOP?KINDS[0]:null;L.thin=x=>.52;L.bare=(x,y)=>y>=TOP&&x>30&&x<L.x-32;
+ L.dark=TOP;L.flora=(x,y)=>y>=TOP?KINDS[0]:null;L.thin=x=>.52;L.bare=(x,y)=>y>=TOP&&x>30&&x<L.hole+7;
  b.at(3,TOP);
  b.g(12,TOP);b.h(5,TOP,4);b.prop('board',7,{s:['PLEASE','JUMP IN']});
  b.g(6,11);b.col(2.6,13,8);
@@ -150,8 +157,10 @@ b=>{
  tun(9,5,9);b.c(3);b.lady(6);
  tun(25,4,7);b.say(.6,'mole');b.mole(5,0);b.mole(10,1.6);b.mole(15,.7);b.mole(20,2.3);b.h(3,4,4);b.h(8,6.6,3,.6);b.h(13,6.6,3,.6);b.h(18,6.6,3,.6);
  tun(17,4,12);b.say(1,'wait');b.say(7,'nursery');b.prop('nursery',8);b.k(14.6,12.4);b.hook(12,9.4);
- b.g(9,4);b.say(-1.5,'shaft');b.on(1.2,()=>STORY[3].shaft());b.col(6,9,5);b.col(6,16,5);
- b.g(30,TOP);b.c(2);b.npc('gary',19,{f:1,end:1});b.say(16.6,'garyend');b.goal(24);
+ b.g(9,4);L.hole=L.s;b.say(-1.5,'shaft');b.on(1.2,()=>STORY[3].shaft());b.col(6,9,5);b.col(6,16,5);
+ b.g(13,TOP);b.c(2);b.hint(9,TOP+7.4,'fluff');
+ b.gap(23);b.m(9.6,TOP+.4,0,0,3);b.path(9,[-1,TOP+3],[3,TOP+6],[8.6,TOP+2.6]);b.path(9,[13,TOP+3.4],[16,TOP+6],[21.6,TOP+2.4]);b.on(4,()=>Dir.line('gift2'));
+ b.g(25,TOP);b.npc('gary',13,{f:1,end:1});b.say(10,'garyend');b.goal(18);
 },
 /* ================= 5. THE STUDIO: every jump changes the set ================= */
 (b,L)=>{
@@ -169,7 +178,8 @@ b=>{
  b.gap(8);b.p(1.4,19,5);b.h(1.4,19,4);b.reel(5.6,23.4);b.k(3.4,25.6);b.path(5,[6,17],[8,9.6]);
  b.g(11,7);b.c(2);b.say(5,'bosspre');
  b.g(28,2);L.boss={x:b.X(0),w:28*T,floor:b.Y(2),door:L.x};b.on(3,()=>STORY[4].boss());
- b.g(1,12);b.g(26,2);b.npc('gary',15,{f:1,end:1,hat:'set'});b.say(12.6,'garyend');b.goal(20);
+ b.g(3,11);b.hint(-1.6,9.4,'grip');b.col(-2,5,6);b.on(.4,()=>STORY[4].over());b.h(0,11,3);
+ b.g(28,2);b.npc('gary',16,{f:1,end:1,hat:'set'});b.say(13,'garyend');b.goal(21);
 },
 /* ================= 6. THE UNFINISHED PAGE: it is drawn as you go ================= */
 (b,L)=>{
@@ -190,7 +200,8 @@ b=>{
  b.g(10,5);b.h(1,5,6);b.g(5,7);b.g(5,9);b.gap(5);b.h(0,11,5,1);b.g(8,8);b.t(4);b.gap(4);b.ink(0,8,4,-5,{v:11});b.g(6,8);b.b(3,8,1,2);b.gap(6);b.ink(1,7,4,-4,{v:11});b.h(1,8,4);
  b.g(9,5);b.t(5);b.h(3,8,5,.6);b.g(5,7);b.gap(7);b.ink(2,8,3,-4,{v:10});b.g(7,6);b.b(4,6,1,2);b.gap(5);b.h(0,8,5,1);b.g(8,5);b.k(5.5,10.6);
  b.g(14,3);b.on(5,()=>STORY[5].safe());
- b.g(34,2);b.c(3);b.on(8,()=>STORY[5].dawn());b.h(6,2,8);b.npc('gary',22,{f:1,end:1,sketch:1});b.say(19.6,'garyend');b.goal(27);
+ b.gap(21);b.on(-5,()=>STORY[5].leap());L.leap=[L.s*T,(L.s+23)*T,b.Y(4)];
+ b.g(36,4);b.c(5);b.on(10,()=>STORY[5].dawn());b.h(8,4,8);b.npc('gary',24,{f:1,end:1,sketch:1});b.say(21,'garyend');b.goal(29);
 },
 /* ================= 7. THE MIRROR: trust the reflection ================= */
 (b,L)=>{

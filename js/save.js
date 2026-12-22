@@ -7,6 +7,7 @@ const freshSave=()=>({
   cur:null,                      // where to carry on: {i,mark,...}
   fit:'rose',                    // the petals he is wearing
   flowers:{},friends:{},awards:{},heard:{},
+  can:{},up:{},purse:0,          // moves he has been given, what has been grown in the greenhouse, and hearts to spend
   shots:{},                      // outtakes: small pictures of the player's own falls
   stats:{jumps:0,falls:0,hits:0,bops:0,hearts:0,time:0,still:0,float:0,bites:0,pokes:0,pauses:0,away:0,takes:0,blooms:0,left:0,first:Date.now(),last:0,visits:0},
   set:{music:.75,sfx:.8,voice:'speak',voiceName:'',perennial:0,swap:0,shake:1,mirror:0,echo:1},
@@ -15,7 +16,9 @@ const freshSave=()=>({
 let save=freshSave();
 try{
   const s=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(s&&s.v==2){const f=freshSave();save={...f,...s,stats:{...f.stats,...s.stats},set:{...f.set,...s.set}}}
+  if(s&&s.v==2){const f=freshSave();save={...f,...s,stats:{...f.stats,...s.stats},set:{...f.set,...s.set}};
+    /* somebody who played before there were moves to learn: they have earned them */
+    if(!s.can){['boost','plant','sun','fluff','grip','net'].forEach((k,i)=>{if(save.lv[i]?.done)save.can[k]=Date.now()});save.purse=Object.values(save.lv).reduce((n,v)=>n+(v.best||0),0)}}
 }catch{}
 let saveT=0;
 function persist(now){
