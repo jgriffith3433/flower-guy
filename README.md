@@ -4,22 +4,24 @@
 
 ### ▶ [Play Flower Guy](https://jgriffith3433.github.io/flower-guy/)
 
-[![Flower Guy. A flower with legs, a bee, a snail and a cactus with a megaphone, in front of seven different scenes.](images/preview.png)](https://jgriffith3433.github.io/flower-guy/)
+[![Flower Guy, with a petal in every color, in front of a meadow, a purple sky, a jungle of grass, a kite at sunset, a dream with a piano in it, a film studio and a lake at midnight.](images/preview.png)](https://jgriffith3433.github.io/flower-guy/)
 
-![A few seconds of the game: the title growing like a plant, the audition, some of the moves, a page of the sketchbook, a boss made of weeds, and a pencil that draws a line under him when he falls.](images/gameplay.gif)
+![A few seconds of the game: the wind takes his petals, he borrows some wings, he shrinks to the size of a ladybird, he climbs the rain, he rides a kite, he falls through somebody's dream, and he dives into a heart.](images/gameplay.gif)
 
-You are a flower with legs. Somebody called the Director is recording a commentary while you play. He can see everything you do, and he has notes.
+*Once upon a time, there was a flower with a petal for every color there is. Then came the wind. It took all of his colors, and it left him two petals. Most flowers would have stayed exactly where they were. But he had feet.*
 
-- **An audition** that teaches you everything in two minutes, on a dark stage, with nothing that can hurt you.
-- **Seven scenes, and each one plays differently**: a meadow, a pond in the rain, windy cliffs, the dark underground, a film studio, a page that nobody finished drawing, and a lake at midnight.
-- **Six new moves**. A friend teaches you one at the end of each scene: a push in mid-air, planting yourself, running until you catch the sunset, a very long float, climbing walls, and a pencil that catches you when you fall.
-- **Gary's Greenhouse**, where hearts grow into eight upgrades that last.
-- **The Director's sketchbook**: eight animated pages that tell you where all of this came from.
-- **Things to go back for**: 7 lost postcards behind the new moves, 21 golden hearts, 7 deleted scenes, 24 kinds of flower, new petals to wear, and somebody hiding in the background.
-- **It's kind**. Fall into the same hole three times and somebody draws a bridge over it.
-- **Something small every day**: a few hearts he saved for you, and a note from the Director with something to try.
-- **Music that grows** as you open more flowers.
-- **It saves by itself**, so you can close the page and carry on later.
+So he goes to get them back, and you go with him.
+
+- **Seven chapters, and each one plays differently**: a meadow, a pond in the rain, the cliffs where the wind lives, a hole in the ground, the back of the story, a page that nobody finished, and a lake at midnight.
+- **Petals are dances.** You start with two. Every friend gives one back, in a new color, and every color is a different dance with a different kind of magic. Dancing uses up the petal. Hearts grow it back.
+- **The butterfly effect.** Borrow some wings, and every beat of them changes something in the world below. Some of it is still changed in the next chapter.
+- **The small hours.** One drop of dew, and he's the size of a ladybird. There's an ants' regatta, and you can climb the rain.
+- **Maybe's dream.** Somebody falls asleep, so he goes in after her. You can jump on nothing, walk on a piano, count on the sheep, and fall awake.
+- **Things to play with**: a kite that somebody let go of, seeds that want kicking into flowerpots, clouds that don't mind being bounced on, and paper stars full of hearts.
+- **Six moves**, one from each friend, and **Gary's Greenhouse**, where hearts grow into upgrades that last.
+- **A handmade world** of cut paper, felt and stitches, drawn entirely by code.
+- **It's kind.** Fall into the same hole three times and somebody draws a bridge over it. It saves by itself.
+- **Things to go back for**: 21 golden hearts, 7 lost postcards, 7 deleted scenes, a sketchbook with eight animated pages, and somebody hiding in the background.
 
 ## How to play
 
@@ -28,10 +30,11 @@ You are a flower with legs. Somebody called the Director is recording a commenta
 | Walk | Left thumb anywhere on the left, then lean | Arrow keys, or A and D | Left stick |
 | Jump, and hold to float | Tap or hold anywhere on the right | Space | A |
 | Stretch your neck, bite bells | Push the left thumb up, or press Stretch | Up arrow, or W | X or Y |
+| Dance | Hold the Dance button, slide to a petal, let go | Hold E, press an arrow, let go. Or 1 to 7 | Hold a shoulder button, lean, let go |
 | Plant yourself, once you have learned it | In the air, pull the left thumb straight down | In the air, down arrow, or S | In the air, stick down |
 | Pause | Button at the top right | Esc | Start |
 
-In Settings you can turn the commentary off, keep it to the story, or hear everything the Director thinks. You can also swap the thumbs, or turn on Perennial mode, where petals never fall off.
+Somebody tells the story while you play. In Settings you can turn him off, keep him to the story, or hear his full director's commentary on everything you do. You can also swap the thumbs, or turn on Perennial mode, where petals never fall off.
 
 Tip: on a phone, use "Add to Home Screen" to play it full screen.
 
@@ -41,16 +44,27 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 
 | To change | Edit |
 |---|---|
-| Anything the Director says, and every other word | `js/script.js` |
+| The story, as he tells it | `js/tale.js` |
+| The director's commentary, and every other word | `js/script.js` |
 | The layout of the scenes | `js/levels.js` |
 | What happens in the story | `js/story.js` |
 | The scenery | `js/scenes.js` |
 | The music | `js/tracks.js` |
 | How he runs and jumps | `js/world.js` |
+| Petals and dances | `js/petals.js` |
+| The butterfly effect, the small hours, the dream | `js/flutter.js`, `js/elsewhere.js`, `js/dream.js` |
+| Seeds, pots and the kite | `js/toys.js` |
+| The storybook opening | `js/opening.js` |
 | What the moves and the upgrades do | `js/gifts.js` |
 | The audition | `js/audition.js` |
 | The greenhouse | `js/greenhouse.js` |
 | The sketchbook | `js/sketchbook.js` |
+
+### His voice
+
+The storyteller's voice is made by [ElevenLabs](https://elevenlabs.io), from a description of a very old, very dry cactus. GitHub does it by itself, in `.github/workflows/voice.yml`, whenever a line changes. It needs one repository secret called `ELEVENLABS_API_KEY`. Without it he mumbles, which is also fine.
+
+`node tools/lines.js` collects everything he says into `voice/lines.json`, and `tools/voice.js` speaks the lines that are new. The recordings go into `voice/`, with the time that each word starts, so that the subtitles can follow him. The key is never written anywhere.
 
 ### Testing
 
@@ -58,9 +72,9 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 node test/run.js
 ```
 
-This plays the whole game without a browser in about three seconds. It replays recorded performances of every scene, collects every golden heart, deleted scene and postcard, reads the whole sketchbook, reloads from every save point, falls into every hole, and tries the touch controls. If you change a scene so that a recording no longer works, it works out a new one by itself. To check a single scene, add its number, as in `node test/run.js 3`.
+This plays the whole game without a browser in a few seconds. It replays recorded performances of every scene, collects every golden heart, deleted scene and postcard, reads the whole sketchbook, reloads from every save point, falls into every hole, and tries the touch controls. If you change a scene so that a recording no longer works, it works out a new one by itself. To check a single scene, add its number, as in `node test/run.js 3`.
 
-`node test/storm.js` plays every scene while everything goes wrong: he is hit, dropped, paused, turned sideways, closed and opened again, with moves that he shouldn't have yet. Anything that gets stuck is a bug. It takes about two minutes.
+`node test/storm.js` plays every scene while everything goes wrong: he is hit, dropped, paused, turned sideways, closed and opened again, with moves that he shouldn't have yet. Anything that gets stuck is a bug. It takes a few minutes.
 
 `node test/feel.js` plays every scene like a clumsy person and shows how many petals each one costs, and where. It is the quickest way to see whether a scene is fair.
 

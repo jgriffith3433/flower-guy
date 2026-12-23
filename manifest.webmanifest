@@ -1,7 +1,7 @@
 {
   "name": "Flower Guy: The Director's Cut",
   "short_name": "Flower Guy",
-  "description": "You are a flower with legs. A Director is watching you play, and he has notes.",
+  "description": "The wind took all of his colors. Most flowers would have stayed where they were. But he had feet.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

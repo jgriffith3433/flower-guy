@@ -43,7 +43,7 @@ const Dir=(()=>{
   /* one line from the script of the scene that is playing */
   function line(id,o={}){
     const i=Run.i;let s=(save.set.talk<2&&TALE[i]?.[id])||LINES[i]?.[id];if(!s)return;
-    if(save.set.talk<2&&!o.must&&!cine&&!lock&&i!=AUD){
+    if(save.set.talk<2&&!o.must&&(o.cue||!cine&&!lock)&&i!=AUD){
       const k=i+'.'+id,main=MAIN[i]?.includes(id)||i==0&&save.aud!=2&&TEACH.includes(id);
       if(!save.set.talk||!main||save.heard[k]&&save.lv[i]?.done)return;save.heard[k]=1}
     if(typeof s=='function')s=s(o.n);say(s,{p:2,...o})}
@@ -87,7 +87,7 @@ const React={
     save.heard[pool]=i+1;persist();const s=a[i];Dir.say(typeof s=='function'?s(data):s,{p:o.p||1});return i+1;
   },
   count(k,n){const c=COUNTS[k],h=save.heard[k]??=0;for(const m in c)if(n>=+m&&h<+m){if(save.set.talk<2||!Dir.free(4))return;save.heard[k]=+m;const s=c[m];Dir.say(typeof s=='function'?s():s,{p:1});return}},
-  line(id,wait=0){if(Run.said[id])return;Run.said[id]=1;setTimeout(()=>{if(mode=='play'&&Run)Dir.line(id)},wait*1000)},
+  line(id,wait=0){if(Run.said[id])return;Run.said[id]=1;setTimeout(()=>{if(mode=='play'&&Run)Dir.line(id,{cue:1})},wait*1000)},
   on(name,d){
     const i=Run?.i,S=save.stats;if(i==AUD&&mode=='play'&&name!='friend')return;       // in the audition he has a script
     switch(name){

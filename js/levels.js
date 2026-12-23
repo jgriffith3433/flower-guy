@@ -54,8 +54,8 @@ function build(i){
     npc(k,dx,o={}){const n={k,x:X(dx+.5),y:Y(o.y??L.h),f:1,...o};n.y=Y(o.y??L.h);L.npcs.push(n);return n},
     prop(k,dx,o={}){const p={k,x:X(dx+.5),y:Y(o.y??L.h),...o};p.y=Y(o.y??L.h);L.props.push(p);return p},
     hint(dx,y,k){L.hints.push({x:X(dx+.5),y:Y(y),k})},
-    say(dx,id,o={}){L.cues.push({x:X(dx),id,...o})},                                  // a line for the Director
-    on(dx,f,o={}){L.cues.push({x:X(dx),f,...o})},                                     // something that happens
+    say(dx,id,o={}){L.cues.push({x:X(dx),id,z:L.zones.some(z=>z.b>1e5)?1:0,...o})},                                  // a line for the Director
+    on(dx,f,o={}){L.cues.push({x:X(dx),f,z:L.zones.some(z=>z.b>1e5)?1:0,...o})},                                     // something that happens
     ink(dx,top,n,trig,o={}){L.inks.push({x:L.s+dx,y:top-1,n,at:trig==null?null:X(trig),i:0,...o})},   // drawn while you watch
     goal(dx){L.goal=X(dx+1);L.goalY=Y(L.h)}
   };

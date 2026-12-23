@@ -32,7 +32,7 @@ const setCell=(tx,y,v)=>{(L.col[tx]??=[])[y]=v};
 const groundUnder=(x,y)=>{for(let ty=Math.floor(y/T);ty<ROWS+1;ty++)if(cell(Math.floor(x/T),ty))return ty*T;return null};
 
 /* ================= starting a scene ================= */
-function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,has:Array(12).fill(1),get pet(){return countPetals(this)},set pet(n){setPetals(this,n)},dance:null,fever:0,magnet:0,leap:0,shy:-9,grew:-9,inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,hops:3,fallD:0,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,carry:null,puppet:null,fit:save.fit}}
+function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,has:Array(12).fill(1),get pet(){return countPetals(this)},set pet(n){setPetals(this,n)},dance:null,fever:0,magnet:0,leap:0,shy:-9,grew:-9,inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,hops:3,fallD:0,lid:-1e9,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,carry:null,puppet:null,fit:save.fit}}
 function loadScene(i,cur){
   dropWorld();Aud.clear();L=build(i);
   Run={i,mark:0,hearts:0,since:0,gold:[0,0,0],reel:0,spot:0,blooms:0,time:0,takes:1,cuts:0,hits:0,bops:0,chain:0,chainT:0,chainMax:0,flips:0,far:0,holes:{},said:{}};
@@ -173,7 +173,7 @@ function stepPlayer(dt){
   P.downWas=down;if(P.plant){P.plant+=dt;P.vx*=Math.pow(.02,dt)}
   if(!held&&P.vy<-300&&!P.boost)P.vy+=4200*dt*lo;
   /* wings: hold to climb, let go to drift down. Every beat of them changes something */
-  if(P.fly>0&&held&&!P.boost){P.vy+=((P.y<cam.y+2.4*T?0:-330)-P.vy)*Math.min(1,dt*7)-G*dt;P.ground=0;if((P.beatT=(P.beatT||0)-dt)<=0){P.beatT=.46;flap()}}else P.beatT=0;
+  if(P.fly>0&&held&&!P.boost){P.vy+=((P.y<P.lid-T?270:P.y<P.lid?157:!SIM&&P.y<cam.y+2.4*T?0:-330)-P.vy)*Math.min(1,dt*7)-G*dt;P.ground=0;if((P.beatT=(P.beatT||0)-dt)<=0){P.beatT=.46;flap()}}else P.beatT=0;
   if(P.fly>0&&L.sky&&P.x>L.sky[0]&&P.x<L.sky[1])P.fly=Math.max(P.fly,1.7);
   P.glide=held&&!blank&&!P.plant&&!P.wall&&P.vy>(wy!=null?wy-30:-60)&&!P.ground&&!P.swim&&P.y<ROWS*T+20;
   if(P.glide&&wy!=null){P.vy+=(wy-P.vy)*Math.min(1,dt*5)-900*dt}
@@ -354,7 +354,7 @@ function pickups(dt){
   const c=L.card;if(c&&!c.got&&reach(c,50)){c.got=1;const v=lvs(Run.i),had=v.card;v.card=1;puff(c.x,c.y,'#fffdf4',12,260);puff(c.x,c.y,RED,12,300,1);Snd.fx.paper();Snd.fx.gold();gain(had?5:30,c.x,c.y);persist(1);if(!had)delivered(Run.i)}
   for(const r of L.rooms){const inn=P.x>r.x*T-10&&P.x<(r.x+r.n)*T+10&&P.y>(ROWS-r.y-r.m)*T-10&&P.y<(ROWS-r.y)*T+10;if(inn&&!r.open){r.open=1;Snd.fx.glow()}if(r.open&&r.cover>0)r.cover=Math.max(0,r.cover-dt*3.4)}
   for(const b of L.ladies)if(!b.got&&Math.abs(b.x-P.x)<38&&reach(b,46)){b.got=t;friend('dot');const g=growPetal();if(g)say(b.x,b.y-44,'Petal back!',TINT[g][1]);else{spill(b.x,b.y-20,6);Snd.fx.comb()}}
-  for(const b of L.flies){b.off-=dt;if(b.off<=0&&reach(b,46)){b.off=5;P.fly=7;friend('flutter');say(b.x,b.y-34,'Hold jump to fly!','#ffd6f4',1.5);puff(b.x,b.y,'#ffd6f4',18);Snd.fx.fairy();ev('butterfly')}}
+  for(const b of L.flies){b.off-=dt;if(b.off<=0&&reach(b,46)){b.off=5;P.fly=7;P.lid=L.sky&&P.x>L.sky[0]-T*6&&P.x<L.sky[1]?(ROWS-23)*T:b.y-T*12;friend('flutter');say(b.x,b.y-34,'Hold jump to fly!','#ffd6f4',1.5);puff(b.x,b.y,'#ffd6f4',18);Snd.fx.fairy();ev('butterfly')}}
   /* flowers open as you pass */
   for(const f of L.decor){const d=f.x-P.x;if(Math.abs(d)>150){f.push*=.9;if(f.on&&f.b<1)f.b=Math.min(1,f.b+dt*2.6);continue}
     if(!f.on&&Math.abs(d)<95&&Math.abs(f.y-P.y)<T*4&&mode=='play')openFlower(f)
@@ -363,7 +363,7 @@ function pickups(dt){
   for(const s of L.springs){s.z+=(0-s.z)*Math.min(1,dt*9);if(Math.abs(s.x-P.x)<38&&P.vy>=0&&P.y>s.y-30&&P.y<=s.y+5&&(P.vy>60||P.ground)){jump(s.v);P.boost=1;s.z=1;s.k=='frog'?Snd.fx.croak():s.k=='tramp'?Snd.fx.spring():Snd.fx.drum(s.n=((s.n||0)+1)%6);puff(s.x,s.y-20,s.k=='glow'?'#8affd8':'#ffffff',6,160);ev('spring',s.k)}}
   L.flags.forEach((f,k)=>{if(!f.on&&P.x>f.x-12&&P.x<f.x+120&&Math.abs(P.y-f.y)<T*9){f.on=1;Run.mark=Math.max(Run.mark,k+1);Run.net=nets();say(f.x,f.y-136,'Marked!',LEM,1.3);puff(f.x,f.y-100,PINK,12,240,1);Snd.fx.save();saveMark()}});
   for(const h of L.hooks)h.z=Math.max(0,h.z-dt*2);
-  for(const c of L.cues)if(!c.done&&(c.left?P.x<c.x:P.x>c.x)&&(c.lo==null||P.y<c.lo)&&(c.hi==null||P.y>c.hi)&&(!c.on||c.on())){c.done=1;if(c.id&&Run.said[c.id])continue;if(c.id&&!c.again)Run.said[c.id]=1;typeof c.f=='function'?c.f():typeof Dir!='undefined'&&Dir.line(c.id,{must:c.must,x:c.x,on:c.on})}
+  const zz=L.zones.length&&zoneAt(P.x)?1:0;for(const c of L.cues)if(!c.done&&(c.z||0)==zz&&(c.left?P.x<c.x:P.x>c.x)&&(c.lo==null||P.y<c.lo)&&(c.hi==null||P.y>c.hi)&&(!c.on||c.on())){c.done=1;if(c.id&&Run.said[c.id])continue;if(c.id&&!c.again)Run.said[c.id]=1;typeof c.f=='function'?c.f():typeof Dir!='undefined'&&Dir.line(c.id,{must:c.must,x:c.x,on:c.on,cue:1})}
   if(L.goal&&P.x>L.goal-T*.6&&!L.goalShut&&Math.abs(P.y-L.goalY)<T*4.6)wrapScene();
 }
 /* a bubble pops: somebody's petal, or a shower of hearts */

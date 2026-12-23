@@ -149,6 +149,10 @@
    "text": "After that, the sky was never quite the same."
   },
   {
+   "id": "1.seed",
+   "text": "Some seeds only need a bit of a push."
+  },
+  {
    "id": "1.hive",
    "text": "All the other bees were out looking for her."
   },
@@ -293,6 +297,16 @@
    "id": "3.wind.2",
    "text": "It didn’t say sorry.",
    "before": "This was where the wind lived."
+  },
+  {
+   "id": "3.kite.1",
+   "text": "Somebody had let go of a kite.",
+   "after": "It was glad of the company."
+  },
+  {
+   "id": "3.kite.2",
+   "text": "It was glad of the company.",
+   "before": "Somebody had let go of a kite."
   },
   {
    "id": "3.harold.1",
@@ -884,11 +898,7 @@
   },
   {
    "id": "pool.news.0",
-   "text": "You were gone, so I built a greenhouse. And I’ve lost my sketchbook. If you find it, don’t."
-  },
-  {
-   "id": "pool.news.1",
-   "text": "We did some work on the place while you were away. He helped. That’s why it took so long."
+   "text": "While you were gone, the story got longer."
   },
   {
    "id": "pool.daily.0.1",
