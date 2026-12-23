@@ -25,6 +25,7 @@ addEventListener('keydown',e=>{
   if(mode=='prologue'&&(k==' '||k=='Enter')){e.preventDefault();if(!e.repeat)poke(innerWidth/2,innerHeight*.66);return}
   if(mode=='book'){if(k==' '||k=='Enter'||k=='ArrowRight'){e.preventDefault();if(!e.repeat)Book.tap()}else if(k=='Escape')Book.end();return}
   if(UI.shown&&/^Arrow/.test(k)){const b=[...$('pop').querySelectorAll('button:not([disabled]),input')],i=b.indexOf(document.activeElement);if(document.activeElement?.type=='range'&&/Left|Right/.test(k))return;e.preventDefault();b[(i+(/Right|Down/.test(k)?1:-1)+b.length)%b.length]?.focus();return}
+  if(mode=='win'&&Portal.on&&Portal.w>1.7&&(k==' '||k=='Enter')&&!e.repeat){e.preventDefault();UI.results();return}
   if(mode!='play')return;
   /* E, or Shift, holds the wheel open. The arrows point at a petal, and letting go dances it. The number keys are a short cut */
   if((k=='e'||k=='Shift')&&!e.repeat){e.preventDefault();document.body.classList.remove('touch');if(Wheel.on){Wheel.release();if(Wheel.on)Wheel.close()}else Wheel.open('keys');return}
@@ -73,6 +74,7 @@ addEventListener('pointerdown',e=>{
   wakeUp(e);point(e);if(e.target.closest?.('button,input,#load,.contract')||e.target.closest?.('#pop')&&e.target.id!='pop')return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0,free:e.pointerType=='mouse'||e.clientY<upper()});if(e.pointerType=='mouse'||e.clientY<upper())pointer.look=t;
   if(L?.hold&&mode=='play'){STORY[6].pressed();return}
   if(Wheel.on&&mode=='play'&&(Wheel.stay||e.pointerType=='mouse')){Wheel.touch(e.clientX,e.clientY);return}
+  if(mode=='win'&&Portal.on&&Portal.w>1.7){UI.results();return}
   if(mode!='play'||e.pointerType=='mouse')return;if(cine){hurry();return}
   if(e.clientY<upper())return;
   if(stickSide(e.clientX)){if(!stick){stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};steer(e)}}

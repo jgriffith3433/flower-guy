@@ -43,7 +43,7 @@ function loadScene(i,cur){
     [...(cur.h||'')].forEach((c,k)=>{if(c=='1'&&L.hearts[k])L.hearts[k].got=1});[...(cur.d||'')].forEach((c,k)=>{if(c=='1'&&L.decor[k]){L.decor[k].on=1;L.decor[k].b=1}});
     L.golds.forEach((g,k)=>{if(Run.gold[k])g.got=1});if(L.reel&&Run.reel)L.reel.got=1;
     (cur.q||[]).forEach(([x,y])=>{if(!L.col[x])return;L.col[x][y]=2;(L.used[x]??={})[y]=1})}
-  Run.net=nets();L.nets=[];L.waves=[];L.loose=[];L.hoops=[];L.frozen=0;Wheel.close();Run.time=Run.time||0;Echo.load(i,!!cur);L.flags.forEach((f,k)=>{if(k<Run.mark)f.on=1});
+  Run.net=nets();L.nets=[];L.waves=[];L.loose=[];L.hoops=[];L.frozen=0;L.late=!!cur;Wheel.close();Portal.leave();Run.time=Run.time||0;Echo.load(i,!!cur);L.flags.forEach((f,k)=>{if(k<Run.mark)f.on=1});
   const m=markAt();P=newPlayer(m[0],m[1]);trail.length=0;acts=[];lock=cine=0;stop=0;bits=[];pops=[];shake=flash=0;axis=0;for(const k in keys)keys[k]=0;
   Four.reset();STORY[i]?.begin?.(!!cur);
   cam.x=0;cam.y=0;cam.base=P.y;camera(9);
@@ -276,10 +276,10 @@ function stepPlats(dt){
 }
 
 /* ================= enemies ================= */
-function resetFoe(f){Object.assign(f,f.home);f.home={...f.home};delete f.dead;delete f.shell;delete f.fall;delete f.wait;delete f.down;delete f.shake;f.st=0;f.stT=0}
+function resetFoe(f){Object.assign(f,f.home);f.home={...f.home};delete f.dead;delete f.shell;delete f.calm;delete f.play;delete f.doom;delete f.fall;delete f.wait;delete f.down;delete f.shake;f.st=0;f.stT=0}
 function kill(f,quiet){
   if(f.dead)return;f.dead=1;Run.bops++;save.stats.bops++;puff(f.x,f.y,'#fff3a8',7);puff(f.x,f.y,PINK,7);
-  if(!quiet)spill(f.x,f.y-8,3);Snd.fx.stomp(Math.min(5,P.combo||0));jolt(.06,.05);ev('bop',f.kind);
+  join(f);if(!quiet)spill(f.x,f.y-8,3);Snd.fx.stomp(Math.min(5,P.combo||0));jolt(.06,.05);ev('bop',f.kind);
 }
 function stepFoe(f,dt){
   switch(f.kind){
@@ -299,9 +299,8 @@ function stepFoe(f,dt){
   }
   /* walkers: beetles and snails */
   if(f.shell){
-    if(!f.vx)return;f.x+=f.vx*dt;const s=sgn(f.vx),tx=Math.floor((f.x+s*18)/T),ty=Math.floor(f.y/T);if(solid(tx,ty)){f.vx*=-1;Snd.fx.tick()}
-    if(!cell(Math.floor(f.x/T),Math.floor((f.y+20)/T))||f.fall){f.fall=(f.fall||0)+1800*dt;f.y+=f.fall*dt;if(f.y>ROWS*T+100)f.dead=1}
-    for(const o of L.foes)if(o!=f&&!o.dead&&!o.dodge&&Math.hypot(o.x-f.x,o.y-f.y)<38){kill(o);f.hits=(f.hits||0)+1;if(f.hits>=3)ev('bowling')}return}
+    /* he tucks himself in, and plays the only record he's got */
+    f.play-=dt;if(f.play<=0){f.shell=0;f.calm=1;f.vx=-28}return}
   f.x+=f.vx*dt;const s=sgn(f.vx),tx=Math.floor((f.x+s*20)/T),ty=Math.floor(f.y/T);if(solid(tx,ty)||!cell(tx,ty+1))f.vx*=-1;
 }
 function touchFoe(f){
@@ -311,13 +310,14 @@ function touchFoe(f){
   /* nobody stands in the way of a sunset */
   if(P.sun>.6&&(f.kind=='beetle'||f.kind=='snail')&&!f.dead&&dx<48&&f.y+20>top&&f.y-20<P.y+6){kill(f);if(!SIM){bits.push({x:f.x,y:f.y,vx:sgn(P.vx)*R(260,420),vy:R(-560,-380),l:1.1,c:'#2f7f8a',r:15,a:0,k:0,g:1300});ev('bowled')}return}
   if(P.plant&&dx<44&&f.y>P.y-70&&f.y<P.y+40&&f.kind!='bag'){kill(f);return}
-  if(f.shell){if(!f.vx&&(f.wait||0)<t&&dx<38&&f.y+15>top&&f.y-17<P.y){f.vx=(P.x<f.x?1:-1)*480;f.wait=t+.4;f.hits=0;Snd.fx.stomp();if(P.vy>60)jump(520)}return}
+  if(f.shell){if(P.vy>60&&dx<40&&P.y>f.y-22&&P.y<f.y+16){jump(jumpHeld()?jumpV():600);P.boost=0;f.hits=(f.hits||0)+1;f.play=Math.max(f.play,1.6);if(!SIM){if(f.hits<4)spill(f.x,f.y-12,3);Snd.fx.record?.(f.hits)}}return}
+  if(f.calm)return;
   if(f.kind=='mole'&&f.up<.6)return;if(f.kind=='pike'&&(f.in||f.y>L.water+20))return;if(f.kind=='bag'&&f.down!=1)return;
   const r=f.kind=='pike'?30:f.kind=='mole'?22:17,ht=top-P.n;
   if(P.n>25&&dx<42&&Math.abs(f.y-(ht+18))<34&&f.kind!='bag'){kill(f);return}
   if(dx<r+17&&f.y+r-2>top&&f.y-r<P.y){
     if(P.vy>60&&P.y<f.y+12&&f.kind!='bag'){
-      if(f.kind=='snail'){f.shell=1;f.vx=0;f.wait=t+.25;gain(1,f.x,f.y);Snd.fx.stomp();ev('bop','snail')}
+      if(f.kind=='snail'){f.shell=1;f.vx=0;f.play=4.2;f.hits=0;if(!SIM){spill(f.x,f.y-10,3);Snd.fx.record?.(0);if(L.mob!=null)L.mob++}ev('bop','snail')}
       else if(f.kind=='pike'){Snd.fx.stomp();spill(f.x,f.y-20,3);ev('bop','pike');f.ph+=1.4}
       else kill(f);
       P.combo=(P.combo||0)+1;jump(jumpHeld()?jumpV():560);P.inv=Math.max(P.inv,.15)}
@@ -349,11 +349,11 @@ function pickups(dt){
     if(!f.on&&Math.abs(d)<95&&Math.abs(f.y-P.y)<T*4&&mode=='play')openFlower(f)
     const w=Math.abs(d)<34&&Math.abs(f.y-P.y)<20?Math.sign(P.vx)*9:0;f.push+=(w-f.push)*Math.min(1,dt*8);if(f.on&&f.b<1)f.b=Math.min(1,f.b+dt*2.6)}
   for(const h of L.thorns)if(P.x+12>h.x+6&&P.x-12<h.x+T-6&&P.y>h.y-20&&P.y-P.h<h.y)hurt('thorn',h.x+T/2);
-  for(const s of L.springs){s.z+=(0-s.z)*Math.min(1,dt*9);if(Math.abs(s.x-P.x)<38&&P.vy>=0&&P.y>s.y-30&&P.y<=s.y+5&&(P.vy>60||P.ground)){jump(s.v);P.boost=1;s.z=1;s.k=='frog'?Snd.fx.croak():Snd.fx.spring();puff(s.x,s.y-20,s.k=='glow'?'#8affd8':'#ffffff',6,160);ev('spring',s.k)}}
+  for(const s of L.springs){s.z+=(0-s.z)*Math.min(1,dt*9);if(Math.abs(s.x-P.x)<38&&P.vy>=0&&P.y>s.y-30&&P.y<=s.y+5&&(P.vy>60||P.ground)){jump(s.v);P.boost=1;s.z=1;s.k=='frog'?Snd.fx.croak():s.k=='tramp'?Snd.fx.spring():Snd.fx.drum(s.n=((s.n||0)+1)%6);puff(s.x,s.y-20,s.k=='glow'?'#8affd8':'#ffffff',6,160);ev('spring',s.k)}}
   L.flags.forEach((f,k)=>{if(!f.on&&P.x>f.x-12&&P.x<f.x+120&&Math.abs(P.y-f.y)<T*9){f.on=1;Run.mark=Math.max(Run.mark,k+1);Run.net=nets();say(f.x,f.y-136,'Marked!',LEM,1.3);puff(f.x,f.y-100,PINK,12,240,1);Snd.fx.save();saveMark()}});
   for(const h of L.hooks)h.z=Math.max(0,h.z-dt*2);
   for(const c of L.cues)if(!c.done&&(c.left?P.x<c.x:P.x>c.x)&&(c.lo==null||P.y<c.lo)&&(c.hi==null||P.y>c.hi)&&(!c.on||c.on())){c.done=1;if(c.id&&Run.said[c.id])continue;if(c.id&&!c.again)Run.said[c.id]=1;typeof c.f=='function'?c.f():typeof Dir!='undefined'&&Dir.line(c.id,{must:c.must,x:c.x,on:c.on})}
-  if(L.goal&&P.x>L.goal&&!L.goalShut&&Math.abs(P.y-L.goalY)<T*4)wrapScene();
+  if(L.goal&&P.x>L.goal-T*.6&&!L.goalShut&&Math.abs(P.y-L.goalY)<T*4.6)wrapScene();
 }
 /* a bubble pops: somebody's petal, or a shower of hearts */
 function popBubble(b){
@@ -367,7 +367,7 @@ function bank(){const v=lvs(Run.i);Run.gold.forEach((g,k)=>{if(g)v.gold[k]=1});i
 function wrapScene(){
   if(mode!='play')return;mode='win';lock=1;winT=0;const v=lvs(Run.i),bl=L.decor.length?Run.blooms/L.decor.length:1;
   Run.newBest=Run.hearts>v.best;v.best=Math.max(v.best,Run.hearts);v.bloom=Math.max(v.bloom,Math.min(1,bl));if(!v.done||Run.time<v.time||!Echo.old&&Echo.rec){v.time=v.done?Math.min(v.time,Math.round(Run.time)):Math.round(Run.time);Echo.keep()}if(!Run.cuts&&!Run.pit)v.clean=1;v.done=1;if(flipped()){v.mirror=1;award('mirror')}bank();
-  save.open=Math.max(save.open,Math.min(7,Run.i+2));save.cur=null;persist(1);Snd.fx.win();STORY[Run.i]?.end?.();ev('win',{bloom:bl});if(typeof UI!='undefined')UI.finish();
+  save.open=Math.max(save.open,Math.min(7,Run.i+2));save.cur=null;persist(1);Snd.fx.win();if(L.goal)Portal.enter();STORY[Run.i]?.end?.();ev('win',{bloom:bl});if(typeof UI!='undefined')UI.finish();
 }
 let winT=0;
 
@@ -426,12 +426,12 @@ function step(dt){
     if(L.nets.length){for(const n of L.nets)n.t+=dt;L.nets=L.nets.filter(n=>n.keep||n.t<(n.slow?2:1.5))}if(L.waves.length){for(const w of L.waves)w.t+=dt;L.waves=L.waves.filter(w=>w.t<.7)}
     if(L.rings){for(const r of L.rings)r.t+=dt;L.rings=L.rings.filter(r=>r.t<1.6)}
     if(L.carol){L.carol.t+=dt;if(L.carol.t>1.3)L.carol=null}
-    if(L.frozen>0)hold(dt);else stepPlats(dt);stepPlayer(dt);stepLoose(dt);if(P.fell||P.cut){camera(dt);return}
+    if(L.frozen>0)hold(dt);else stepPlats(dt);stepPlayer(dt);stepLoose(dt);stepJig(dt);if(P.fell||P.cut){camera(dt);return}
     if(mode=='play')Echo.step();stepTrail(dt);Run.far=Math.max(Run.far,P.x/T);
     for(const f of L.foes){if(f.dead||(Math.abs(f.x-P.x)>1500&&!f.shell))continue;if(f.doom!=null&&(f.doom-=dt)<=0){delete f.doom;kill(f);continue}if(!(L.frozen>0))stepFoe(f,dt);if(mode=='play'&&!lock)touchFoe(f)}
     if(mode=='play')pickups(dt);
     Four.step(dt);STORY[Run.i]?.step?.(dt);for(const n of L.npcs)n.step?.(n,dt);
-    if(mode=='win'&&!L.calmEnd){P.happy=1;if(P.ground&&!calm){jump(430)}if(winT<1.6&&Math.random()<.3)puff(P.x+R(-120,120),P.y-R(80,240),pick([RED,PINK,GOLD]),2,160,1)}
+    if(mode=='win'&&Portal.on)Portal.step(dt);if(mode=='win'&&!L.calmEnd){P.happy=1;if(P.ground&&!calm&&!Portal.on){jump(430)}if(winT<1&&Math.random()<.3)puff(P.x+R(-120,120),P.y-R(80,240),pick([RED,PINK,GOLD]),2,160,1)}
   }
   stepActs(dt);camera(dt);
 }

@@ -189,6 +189,13 @@ const Snd=(()=>{
     dance(h){
       if(!on())return;const o=wet(.4),b=.325,i=Math.max(0,HUES.indexOf(h)),T=[[0,2,4,5],[4,5,4,6],[0,4,2,6],[0,0,3,0],[6,4,2,1],[2,4,6,8],[0,2,4,7]][i],I=['mar','kal','trp','pno','vox','mar','box'][i];
       for(let k=0;k<4;k++){drum('kick',.5,1,k*b);drum('clap',.26,1,k*b+b/2);drum('shk',.12,1,k*b+b*.25);drum('shk',.12,1,k*b+b*.75);play('bas',chordNote(0,36)+(k==3?7:0),now()+k*b,b*.8,.55,o);play(I,chordNote(T[k],67),now()+k*b,b*.6,.34,o);play(I,chordNote(T[k]+1,67),now()+k*b+b*.5,b*.4,.2,o)}drum('tam',.2,1,b*3.4)},
+    /* two and a half bars that somebody left in a drawer in 1967 */
+    groove(){
+      if(!on())return;const o=wet(.3),b=60/118,n=now()+.02;for(let k=0;k<7;k++){drum('kick',.55,1,k*b);if(k%2)drum('snare',.34,1.15,k*b);drum('tam',.2,1,k*b+b/2);for(let j=0;j<4;j++)drum('hat',j%2?.12:.2,1,k*b+j*b/4);if(k%4==2)drum('kick',.4,1,k*b+b*.75)}
+      const B=[0,0,12,10,7,0,3,5,0,0,12,10,7,5,3,0];B.forEach((m,i)=>i*b*.5<3.4&&play('bas',40+m,n+i*b/2,b*.42,.62,o));[[0,[64,67,70]],[1.5,[64,67,70]],[2,[69,72,76]],[3.5,[69,72,76]],[4,[64,67,70]],[5.5,[62,66,69]],[6,[64,68,71]]].forEach(([t0,c])=>c.forEach(m=>{play('har',m,n+t0*b,b*.4,.15,o);play('gtr',m+12,n+t0*b,b*.3,.2,o)}));[76,79,81,83,86,88].forEach((m,i)=>play('trp',m,n+(4+i*.33)*b,b*.3,.16,o));play('vox',64,n+.1,2.6,.12,o)},
+    whack(){drum('wood',.4,.8);drum('paper',.3,1.3);if(on())play('mar',chordNote(Math.random()*5|0,72),now(),0,.26,wet(.3))},
+    drum(n=0){drum('tom',.6,.8+n*.09);drum('kick',.4,1.3);if(on())play('mar',chordNote(n,55),now(),0,.4,wet(.4))},
+    record(n=0){drum('scratch',.4,1.4);if(!on())return;const o=wet(.35);[0,2,4,2,5,4].forEach((m,i)=>play('cla',chordNote(m+n,60),now()+.1+i*.13,.1,.2,o));for(let i=0;i<6;i++)drum(i%2?'hat':'shk',.14,1,.1+i*.13)},
     pop(){syn({t:'sine',f:520,f2:1500,d:.07,v:.16});syn({t:'sine',f:900,f2:300,d:.1,v:.07,at:.05});drum('drip',.3,1.6)},
     no(){syn({t:'triangle',f:240,f2:170,d:.13,v:.1});syn({t:'triangle',f:200,f2:140,d:.16,v:.1,at:.12})},
     dive(){syn({t:'sine',f:640,f2:180,d:.17,v:.08});drum('brush',.2,.6)},

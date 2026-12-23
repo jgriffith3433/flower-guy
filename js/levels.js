@@ -5,7 +5,7 @@
    g(length,height) lays ground, gap(length) leaves a hole. Everything after that is placed from
    the left end of the last piece:  h(4,5,3) is three hearts, 4 along and 5 up. */
 function build(i){
-  const L={i,x:0,s:0,h:0,col:[],used:{},shown:{},hearts:[],golds:[],reel:null,foes:[],thorns:[],springs:[],plats:[],hooks:[],flags:[],hints:[],ladies:[],flies:[],npcs:[],props:[],winds:[],cues:[],decor:[],slick:[],rings:[],rooms:[],card:null,water:0,start:[3.5*T,10*T],goal:0,goalY:0,side:0,inks:[]};
+  const L={i,x:0,s:0,h:0,col:[],used:{},shown:{},hearts:[],golds:[],reel:null,foes:[],thorns:[],springs:[],plats:[],hooks:[],flags:[],hints:[],ladies:[],flies:[],npcs:[],props:[],pins:[],jig:[],winds:[],cues:[],decor:[],slick:[],rings:[],rooms:[],card:null,water:0,start:[3.5*T,10*T],goal:0,goalY:0,side:0,inks:[]};
   const X=dx=>(L.s+dx)*T,Y=y=>(ROWS-y)*T,set=(x,y,v)=>{x=Math.round(x);if(y>=0)(L.col[x]??=[])[y]=v};
   const foe=(kind,dx,y,o={})=>{const f={kind,x:X(dx+.5),y,r:20,vx:0,ph:dx*1.7,...o};f.home={...f};L.foes.push(f);return f};
   const plat=(k,dx,top,w,o={})=>{const m={k,x:X(dx),y:Y(top),x0:X(dx),y0:Y(top),w:w*T,dx:0,dy:0,ph:dx,...o};L.plats.push(m);return m};
@@ -15,7 +15,8 @@ function build(i){
     gap(n){L.s=L.x;L.x+=n},
     roof(dx,y,n,m){for(let k=0;k<n;k++)for(let j=0;j<m;j++)set(L.s+dx+k,y+j,1)},
     b(dx,y,n=1,m=1){for(let k=0;k<n;k++)for(let j=0;j<m;j++)set(L.s+dx+k,y+j,2)},     // wooden blocks
-    q(dx,y){set(L.s+dx,y,3)},                                                         // honeycomb: knock it with your head
+    /* a paper star on a string. Two of them side by side are one star */
+    q(dx,y){const x=X(dx+.5),v=Y(y+.5),o=L.pins.find(p=>Math.abs(p.x-x)<T*1.7&&Math.abs(p.y-v)<T*1.6);if(o)o.x=(o.x+x)/2;else L.pins.push({x,y:v,k:L.pins.length+i,a:0,va:0,hp:4,cool:0,z:0})},
     p(dx,top,n){for(let k=0;k<n;k++)set(L.s+dx+k,top-1,4)},                           // a branch you can jump up through
     crack(dx,y,n=1,m=1){for(let k=0;k<n;k++)for(let j=0;j<m;j++)set(L.s+dx+k,y+j,5)}, // cracked planks: plant yourself to break them
     hay(dx,y,n,m){for(let k=0;k<n;k++)for(let j=0;j<m;j++)set(L.s+dx+k,y+j,8)},       // only somebody running in the sunset gets through
@@ -36,7 +37,7 @@ function build(i){
     pike(dx,ph=dx*.9,a=5.2){foe('pike',dx,L.water+90,{ph,amp:a*T,in:1})},
     bag(dx,y,skin){const v=Y(y);foe('bag',dx,v,{y0:v,skin})},
     t(dx,n=1){for(let k=0;k<n;k++)L.thorns.push({x:X(dx+k),y:Y(L.h)})},
-    s(dx,y=L.h,k='shroom',v=1300){L.springs.push({x:X(dx+.5),y:Y(y),z:0,k,v})},
+    s(dx,y=L.h,k='drum',v=1300){L.springs.push({x:X(dx+.5),y:Y(y),z:0,k,v})},
     m(dx,top,d,vert=0,w=2.6){plat('leaf',dx,top,w,{d:d*T,vert})},
     pad(dx,w=2.5){const m=plat('pad',dx,0,w,{z:0});m.y=m.y0=L.water-9;m.reset=()=>{m.z=0;m.off=0}},
     crumb(dx,top,w=2){const m=plat('crumb',dx,top,w,{f:0,v:0});m.reset=()=>{m.f=0;m.v=0;m.y=m.y0;m.off=0}},

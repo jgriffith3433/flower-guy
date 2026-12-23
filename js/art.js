@@ -122,7 +122,7 @@ function face(q,o){
 /* the whole of him. p is any object with a position and a pose */
 function guy(q,p){
   const D=p.pose,out=p.out||'#fff',run=p.ground&&!D?cl(Math.abs(p.vx)/285,0,1):0,a=p.step,n=p.n+(D?.n||0),still=p.ground&&run<.06,sit=p.sit||0;
-  q.save();q.translate(p.x,p.y);
+  q.save();q.translate(p.x,p.y);if(p.tiny!=null&&p.tiny!=1)q.scale(p.tiny,p.tiny);
   if(p.fly>0&&(p.fly>1||Math.floor(t*10)%2)){q.save();q.translate(0,-40);wings(q,1.7,.4+.6*Math.abs(Math.sin(t*(p.flap?18:7))),'#ff9a2e','#ffd877');q.restore()}
   q.scale(p.face*(1+p.sq*.6),1-p.sq*.6);
   if(D){q.translate(D.x||0,D.y||0);q.rotate(D.rot||0);q.scale(D.sx??1,D.sy??1)}

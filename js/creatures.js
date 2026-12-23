@@ -47,7 +47,7 @@ function snail(q,f){
     if(G){line(q,sk?ink:'#5c4a2a',1.6,24,-14,28,-14);if(!sk){q.fillStyle='#e2475a';rrect(q,12.5,-14,12,5,2.5);q.fill();q.beginPath();q.moveTo(14,-11);q.lineTo(8,-3+Math.sin(t*2)*1);q.lineTo(14,-1);q.lineTo(17,-10);q.fill()}}
     else{line(q,'#5c3d22',1.7,24,-13,26,-16,29,-14);line(q,'#5c3d22',1.8,20,-25,27,-22)}
   }
-  q.translate(-3,-17);if(f.shell&&f.vx)q.rotate(t*22);
+  q.translate(-3,-17);if(f.play>0){q.scale(1.12,1.12);q.rotate(t*6.5)}
   q.fillStyle=sk?'#fbfaf4':G?rad(q,-5,-7,24,'#a8d4d8','#5a8fa8','#36506e'):rad(q,-5,-7,24,'#f0a86a','#b5623a','#6e3222');el(q,0,0,18,17);if(sk){q.strokeStyle=ink;q.lineWidth=2;q.stroke()}
   q.strokeStyle=sk?ink:G?'#263a54a0':'#5a2718a0';q.lineWidth=2.4;q.beginPath();for(let i=0;i<60;i++){const a=i*.24,r=15.5-i*.25;q.lineTo(Math.cos(a)*r,Math.sin(a)*r)}q.stroke();
   q.restore();
@@ -57,7 +57,7 @@ function snail(q,f){
 
 /* ---------- the enemies ---------- */
 function foeDraw(q,f){
-  if(f.kind=='snail'){snail(q,{...f,y:f.y+18});return}
+  if(f.kind=='snail'){const on=f.play>0;snail(q,{...f,y:f.y+18+(on?-Math.abs(Math.sin(t*9.7))*4:0)});if(on){/* the needle */line(q,'#fff',6,f.x+30,f.y+16,f.x+31,f.y-8,f.x+9,f.y-4);line(q,'#5a4a6a',3,f.x+30,f.y+16,f.x+31,f.y-8,f.x+9,f.y-4);q.fillStyle='#5a4a6a';el(q,f.x+30,f.y+16,5,3);notes(q,f.x,f.y-22,t,3)}return}
   q.save();q.translate(f.x,f.y);const d=Math.sign(f.vx||(P?P.x:0)-f.x)||1;
   if(f.kind=='spider'){
     line(q,'#ffffff90',1.4,0,L?.dark?Math.max(-900,(ROWS-L.dark+1)*T-f.y):-900,0,-12);

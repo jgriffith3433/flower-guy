@@ -56,6 +56,7 @@ body.touch.play #stick,body.touch.play #acts{display:block}
 #as{width:74px;height:74px;right:calc(112px + var(--r));bottom:calc(112px + var(--b));background:#1e1f2199;font-size:15px!important}
 #ad{width:84px;height:84px;right:calc(24px + var(--r));bottom:calc(150px + var(--b));background:#1e1f2199;font-size:14px!important}#ad canvas{position:absolute;inset:-7px;width:92px;height:92px}#ad span{position:absolute;bottom:-11px;background:var(--ink);color:#fff;border-radius:9px;padding:0 9px;line-height:20px}body.lone #ad{opacity:.45}body.swap #ad{right:auto;left:calc(24px + var(--l))}
 #cnt em{font-style:normal;color:var(--gold);font-size:.8em;margin-left:2px}
+body.trip #hud,body.trip #saved,body.trip #take,body.trip #cap{opacity:0;transition:opacity .25s}
 body.swap #aj{right:auto;left:calc(20px + var(--l))}body.swap #as{right:auto;left:calc(112px + var(--l))}
 #acts b.on{transform:scale(.92);background:#fff;color:var(--ink)}
 body.cine #stick,body.cine #acts,body.cine #hud{opacity:0;transition:opacity .3s}

@@ -55,7 +55,7 @@ const canDance=h=>mode=='play'&&!lock&&!cine&&!clapper&&P&&!P.dance&&!P.fell&&!P
 function dance(h){
   if(!canDance(h)){if(mode=='play'&&P&&!P.dance){Snd.fx.no?.();P.shy=t;if(P.pet<2)say(P.x,P.y-P.h-46,'He needs his last petal','#fff',1.2)}return false}
   const w=wearing(),i=w.lastIndexOf(h);P.has[i]=0;P.hook=null;P.plant=0;P.glide=0;P.swim=0;P.boost=0;P.carry=null;P.vx=P.vy=0;
-  P.dance={k:h,t:0};L.party={k:h,t:0,x:P.x,y:P.y};save.stats.dances=(save.stats.dances||0)+1;(save.danced??={})[h]=(save.danced[h]||0)+1;
+  P.dance={k:h,t:0};L.mob=0;L.party={k:h,t:0,x:P.x,y:P.y};save.stats.dances=(save.stats.dances||0)+1;(save.danced??={})[h]=(save.danced[h]||0)+1;
   shed(h,9,240);Snd.fx.dance(h);navigator.vibrate?.(18);ev('dance',h);return true;
 }
 function stepDance(dt){

@@ -21,7 +21,7 @@ const UI=(()=>{
   /* ---------- counters ---------- */
   let seenHud='';
   function hud(){
-    const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('under',!!(L?.flip>.5));document.body.classList.toggle('paper',!!L?.paper);document.body.classList.toggle('mirror',flipped());if(!on)return;if(later.length&&!cine)toast(...later.shift());
+    const on=(mode=='play'||mode=='pause'||mode=='win')&&P;$('hud').hidden=!on;document.body.classList.toggle('play',mode=='play');document.body.classList.toggle('cine',!!cine||!!L?.fin);document.body.classList.toggle('trip',mode=='win'&&Portal.on&&Portal.w>.95);document.body.classList.toggle('under',!!(L?.flip>.5));document.body.classList.toggle('paper',!!L?.paper);document.body.classList.toggle('mirror',flipped());if(!on)return;if(later.length&&!cine)toast(...later.shift());
     document.body.classList.toggle('aud',Run.i==AUD);
     if(Run.i==AUD){/* one bud for each thing to learn */const k='aud'+Run.hearts+L.done;if(k==seenHud)return;seenHud=k;const c=$('pet');c.width=5+7*42;const q=c.getContext('2d');for(let i=0;i<7;i++){q.save();q.translate(24+i*42,40);if(i<L.done){q.scale(.62,.62);q.drawImage(bloomSpr(KINDS[0][i%5]),-42,-42,84,84)}else{q.fillStyle='#fff4';el2(q,0,0,9,9);q.fillStyle='#1e1f2180';el2(q,0,0,6,6)}q.restore()}$('cnt').innerHTML=HEARTSVG(RED,25)+Run.hearts;$('take').textContent=SCENES[AUD].no;return}
     const wear=wearing(),k=[Run.i,wear.join('.'),Run.hearts,chainX(),Run.gold,Run.reel,Run.takes,save.fit].join();if(k==seenHud)return;seenHud=k;danceButton(wear);
@@ -54,7 +54,7 @@ const UI=(()=>{
 
   let savedT=0;function saved(){const e=$('saved');e.hidden=true;void e.offsetWidth;e.hidden=false;clearTimeout(savedT);savedT=setTimeout(()=>e.hidden=true,1900)}
   const later=[];                              // nothing pops up over a scene that somebody is watching
-  function toast(s,small){if(cine&&mode=='play'){later.push([s,small]);return}const e=el('div',{},small?el('small',{},small):null,el('b',{},s));$('toast').append(e);setTimeout(()=>e.remove(),3400);while($('toast').children.length>3)$('toast').firstChild.remove()}
+  function toast(s,small){if(cine&&mode=='play'||mode=='win'&&Portal.on){later.push([s,small]);return}const e=el('div',{},small?el('small',{},small):null,el('b',{},s));$('toast').append(e);setTimeout(()=>e.remove(),3400);while($('toast').children.length>3)$('toast').firstChild.remove()}
 
   /* full screen, where the browser has one to give */
   const wide=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -213,11 +213,12 @@ const UI=(()=>{
   }
 
   /* ---------- end of a scene ---------- */
-  function finish(){setTimeout(()=>{snapNow('end')},120);setTimeout(()=>{if(mode=='win')Dir.line('finish',{must:1,extra:1})},500);setTimeout(()=>{if(mode=='win')results()},2500)}
+  function finish(){const go=Portal.on;setTimeout(()=>{snapNow('end')},go?480:120);if(!go)setTimeout(()=>{if(mode=='win')Dir.line('finish',{must:1,extra:1})},500);setTimeout(()=>{if(mode=='win')results()},go?TRIP*1000:2500)}
   function verdict(b){if(b>=.995)return'Every flower in the scene. Every single one.';if(!Run.cuts&&!Run.hits)return'One take, not a scratch. I didn\u2019t even sit down.';if(!Run.cuts)return'One take. We\u2019re ahead of schedule. We\u2019ve never been ahead of schedule.';if(Run.takes<4)return'Take '+Run.takes+'. That\u2019s the one we\u2019ll use.';return Run.takes+' takes. You know what they call that? Wanting to.'}
   /* numbers that count up to where they are going */
   function tally(node,from,to,ms,wait=0){if(calm||from==to)return;const t0=performance.now()+wait;let was=-1;node.textContent=from;(function go(){if(!node.isConnected)return;const k=cl((performance.now()-t0)/ms,0,1),n=Math.round(lerp(from,to,1-(1-k)**2));if(n!=was){node.textContent=n;if(was>=0&&k<1)Snd.fx.heart(Math.floor(k*12));was=n}if(k<1)requestAnimationFrame(go);else node.textContent=to})()}
   function results(){
+    if(mode=='results')return;Dir.hush();later.splice(0).forEach((a,i)=>setTimeout(()=>toast(...a),1500+i*650));
     save.stats.wraps=(save.stats.wraps||0)+1;if(!Run.hits&&!Run.cuts)save.stats.whole=(save.stats.whole||0)+1;
     quote=verdict(L.decor.length?Run.blooms/L.decor.length:1);const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';
     open('',el('div.card',{style:'width:min(100%,780px)'},el('div.done',{},el('div.pola',{},sh?el('img',{src:sh.u,alt:'The moment the scene ended'}):null,'Scene '+(i+1)+', take '+Run.takes),
