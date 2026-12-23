@@ -43,10 +43,12 @@ function loadScene(i,cur){
     [...(cur.h||'')].forEach((c,k)=>{if(c=='1'&&L.hearts[k])L.hearts[k].got=1});[...(cur.d||'')].forEach((c,k)=>{if(c=='1'&&L.decor[k]){L.decor[k].on=1;L.decor[k].b=1}});
     L.golds.forEach((g,k)=>{if(Run.gold[k])g.got=1});if(L.reel&&Run.reel)L.reel.got=1;
     (cur.q||[]).forEach(([x,y])=>{if(!L.col[x])return;L.col[x][y]=2;(L.used[x]??={})[y]=1})}
-  Run.net=nets();L.nets=[];L.waves=[];L.loose=[];L.hoops=[];L.frozen=0;L.late=!!cur;Wheel.close();Portal.leave();Run.time=Run.time||0;Echo.load(i,!!cur);L.flags.forEach((f,k)=>{if(k<Run.mark)f.on=1});
+  Run.net=nets();L.nets=[];L.waves=[];L.loose=[];L.hoops=[];L.frozen=0;L.late=!!cur;L.odd=[];L.ripples=[];L.dream=0;Wheel.close();Portal.leave();Run.time=Run.time||0;Echo.load(i,!!cur);L.flags.forEach((f,k)=>{if(k<Run.mark)f.on=1});
   const m=markAt();P=newPlayer(m[0],m[1]);trail.length=0;acts=[];lock=cine=0;stop=0;bits=[];pops=[];shake=flash=0;axis=0;for(const k in keys)keys[k]=0;
   Four.reset();STORY[i]?.begin?.(!!cur);
   cam.x=0;cam.y=0;cam.base=P.y;camera(9);
+  /* what somebody's wings did last time is still up there */
+  if(i<7&&i!=5)(save.odd||[]).slice(0,3).forEach((k,n)=>{const o=save.odd;strange(k,sceneV.w*(.3+n*.34));save.odd=o});for(const o of L.odd)o.t0=-9;
 }
 function dropWorld(){if(L)L=null}
 const markAt=()=>{const f=L.flags[Run.mark-1];return f?[f.x,f.y]:L.start};
@@ -87,7 +89,7 @@ function fell(){
   const k=Math.round(P.sx/T/3),same=Run.holes[k]=(Run.holes[k]||0)+1;
   if(!save.set.perennial)P.pet--;Snd.fx.lose();navigator.vibrate?.(60);
   if(P.pet<=0||L.hard){cut('fall');return}
-  ev('fall',Run.holes[k]);slate(()=>{P.x=P.sx;P.y=P.sy;P.vx=P.vy=0;P.n=0;P.inv=1.5;P.fell=0;P.hook=null;P.swim=0;P.glide=0;P.plat=null;P.plant=P.sun=P.sunT=P.leap=P.fly=0;for(const m of L.plats)if(m.k=='ride')m.reset?.();STORY[Run.i]?.respawn?.();cam.base=P.y;if(same>=3)pity()},1)
+  ev('fall',Run.holes[k]);slate(()=>{P.x=P.sx;P.y=P.sy;P.vx=P.vy=0;P.n=0;P.inv=1.5;P.fell=0;P.hook=null;P.swim=0;P.glide=0;P.plat=null;P.plant=P.sun=P.sunT=P.leap=P.fly=0;for(const m of L.plats)if(m.k=='ride')m.reset?.();for(const b of L.flies)b.off=0;STORY[Run.i]?.respawn?.();cam.base=P.y;if(same>=3)pity()},1)
 }
 /* the same hole, three times. Somebody can't watch any more, and draws a floor over it */
 function pity(){
@@ -147,7 +149,7 @@ function stepPlayer(dt){
     const s1=sgn(d),tx=Math.floor((P.x+s1*(P.w/2+4))/T);
     if(tx>=0&&tx<L.x&&solid(tx,Math.floor((P.y-14)/T))&&solid(tx,Math.floor((P.y-P.h*.6)/T))){if(!(P.wallT>0))ev('wall');P.wall=P.wallS=s1;P.wallT=.13;P.boosted=0;P.vy=Math.min(P.vy,held?26:80)}
   }
-  const top=runV()*(upHeld()&&P.ground?.58:1)*(P.swim?.55:1)*(1+.34*P.sun)*(P.fever>0?1.16:1);
+  const top=runV()*(upHeld()&&P.ground?.58:1)*(P.swim?.55:1)*(1+.34*P.sun)*(P.fever>0?1.16:1)*(P.fly>0&&!P.ground?1.2:1);
   let wx=0,wy=null;
   for(const w of L.winds)if(P.x>w.x&&P.x<w.x+w.w&&P.y-40>w.y&&P.y-40<w.y+w.h){if(w.vx)wx=w.vx;if(w.vy)wy=w.vy}
   P.drift-=dt;if(P.ouch<.35&&!(P.drift>0)&&!P.plant)P.vx+=(d*top+(P.glide?wx:P.ground?wx*.12:wx*.4)-P.vx)*Math.min(1,dt*(P.ground?(P.slick?(d?3.2:1.5):14):9));
@@ -168,12 +170,14 @@ function stepPlayer(dt){
   if(down&&!P.downWas&&has('plant')&&!P.ground&&!P.swim&&!P.plant&&!(P.fly>0)){P.plant=.001;P.vy=-150;P.vx*=.25;P.boost=0;Snd.fx.dive()}
   P.downWas=down;if(P.plant){P.plant+=dt;P.vx*=Math.pow(.02,dt)}
   if(!held&&P.vy<-300&&!P.boost)P.vy+=4200*dt;
-  if(P.fly>0&&held&&!P.boost){P.vy+=((P.y<cam.y+2.4*T?0:-300)-P.vy)*Math.min(1,dt*7)-G*dt;P.ground=0}
+  /* wings: hold to climb, let go to drift down. Every beat of them changes something */
+  if(P.fly>0&&held&&!P.boost){P.vy+=((P.y<cam.y+2.4*T?0:-330)-P.vy)*Math.min(1,dt*7)-G*dt;P.ground=0;if((P.beatT=(P.beatT||0)-dt)<=0){P.beatT=.46;flap()}}else P.beatT=0;
+  if(P.fly>0&&L.sky&&P.x>L.sky[0]&&P.x<L.sky[1])P.fly=Math.max(P.fly,1.7);
   P.glide=held&&!blank&&!P.plant&&!P.wall&&P.vy>(wy!=null?wy-30:-60)&&!P.ground&&!P.swim&&P.y<ROWS*T+20;
   if(P.glide&&wy!=null){P.vy+=(wy-P.vy)*Math.min(1,dt*5)-900*dt}
   if(P.swim){P.vy+=((L.water+34-P.y)*9-P.vy*3.2)*dt*3.2}
   else if(P.plant>.13)P.vy=1400;
-  else P.vy=Math.min(P.vy+(P.glide?900:P.plant?600:G)*dt,P.glide?fallV():900);
+  else P.vy=Math.min(P.vy+(P.glide?900:P.plant?600:P.fly>0?1100:G)*dt,P.fly>0&&!P.plant?(P.glide?fallV():190):P.glide?fallV():900);
   if(P.vy>0)P.boost=0;if(P.glide)save.stats.float+=dt;
   P.flap=held;if(P.ground&&Math.abs(P.vx)<14&&!P.plant)P.spin+=(Math.round(P.spin/TAU)*TAU-P.spin)*Math.min(1,dt*5);else P.spin+=dt*(P.plant?34:P.glide?16:P.ground?Math.abs(P.vx)/200:1.5);
   const vy0=P.vy;move(dt);if(P.ground&&P.plant)planted();if(P.leap&&P.vy>0&&!P.ground)P.leap=2;if(P.ground&&P.leap){const big=P.leap>1;P.leap=0;if(big&&!SIM){planted();P.planted=0}}
@@ -262,6 +266,7 @@ function stepPlats(dt){
   for(const m of L.plats){
     const ox=m.x,oy=m.y,on=P.plat==m;
     if(m.k=='leaf'){const k=(1-Math.cos(t*1.25+m.ph))/2*m.d;m.x=m.x0+(m.vert?0:k);m.y=m.y0-(m.vert?k:0)}
+    else if(m.k=='cloud'){m.z=Math.max(0,m.z-dt*2.2);m.y=m.y0+Math.sin(t*1.1+m.ph)*7+m.z*12}
     else if(m.k=='pad'){m.z=cl(m.z+(on?44:-52)*dt,0,62);m.y=m.y0+m.z+Math.sin(t*2+m.ph)*2;m.off=m.z>48;if(on&&m.z<3)L.rings?.push({x:m.x+m.w/2,t:0})}
     else if(m.k=='crumb'){if(on&&!m.f)m.f=.001;if(m.f){m.f+=dt;if(m.f>.62){m.v+=1100*dt;m.y+=m.v*dt;if(m.y>m.y0+14*T)m.off=1}if(m.f>3.4){m.f=0;m.v=0;m.y=m.y0;m.off=0;m.back=t}}}
     else if(m.k=='ride'){
@@ -343,7 +348,7 @@ function pickups(dt){
   const c=L.card;if(c&&!c.got&&reach(c,50)){c.got=1;const v=lvs(Run.i),had=v.card;v.card=1;puff(c.x,c.y,'#fffdf4',12,260);puff(c.x,c.y,RED,12,300,1);Snd.fx.paper();Snd.fx.gold();gain(had?5:30,c.x,c.y);persist(1);if(!had)delivered(Run.i)}
   for(const r of L.rooms){const inn=P.x>r.x*T-10&&P.x<(r.x+r.n)*T+10&&P.y>(ROWS-r.y-r.m)*T-10&&P.y<(ROWS-r.y)*T+10;if(inn&&!r.open){r.open=1;Snd.fx.glow()}if(r.open&&r.cover>0)r.cover=Math.max(0,r.cover-dt*3.4)}
   for(const b of L.ladies)if(!b.got&&Math.abs(b.x-P.x)<38&&reach(b,46)){b.got=t;friend('dot');const g=growPetal();if(g)say(b.x,b.y-44,'Petal back!',TINT[g][1]);else{spill(b.x,b.y-20,6);Snd.fx.comb()}}
-  for(const b of L.flies){b.off-=dt;if(b.off<=0&&reach(b,46)){b.off=6.5;P.fly=5;friend('flutter');say(b.x,b.y-34,'Hold jump to fly!',GOLD,1.5);puff(b.x,b.y,'#ffb347',14);Snd.fx.power();ev('butterfly')}}
+  for(const b of L.flies){b.off-=dt;if(b.off<=0&&reach(b,46)){b.off=5;P.fly=7;friend('flutter');say(b.x,b.y-34,'Hold jump to fly!','#ffd6f4',1.5);puff(b.x,b.y,'#ffd6f4',18);Snd.fx.fairy();ev('butterfly')}}
   /* flowers open as you pass */
   for(const f of L.decor){const d=f.x-P.x;if(Math.abs(d)>150){f.push*=.9;if(f.on&&f.b<1)f.b=Math.min(1,f.b+dt*2.6);continue}
     if(!f.on&&Math.abs(d)<95&&Math.abs(f.y-P.y)<T*4&&mode=='play')openFlower(f)
@@ -426,7 +431,7 @@ function step(dt){
     if(L.nets.length){for(const n of L.nets)n.t+=dt;L.nets=L.nets.filter(n=>n.keep||n.t<(n.slow?2:1.5))}if(L.waves.length){for(const w of L.waves)w.t+=dt;L.waves=L.waves.filter(w=>w.t<.7)}
     if(L.rings){for(const r of L.rings)r.t+=dt;L.rings=L.rings.filter(r=>r.t<1.6)}
     if(L.carol){L.carol.t+=dt;if(L.carol.t>1.3)L.carol=null}
-    if(L.frozen>0)hold(dt);else stepPlats(dt);stepPlayer(dt);stepLoose(dt);stepJig(dt);if(P.fell||P.cut){camera(dt);return}
+    if(L.frozen>0)hold(dt);else stepPlats(dt);stepPlayer(dt);stepLoose(dt);stepJig(dt);stepFlutter(dt);if(P.fell||P.cut){camera(dt);return}
     if(mode=='play')Echo.step();stepTrail(dt);Run.far=Math.max(Run.far,P.x/T);
     for(const f of L.foes){if(f.dead||(Math.abs(f.x-P.x)>1500&&!f.shell))continue;if(f.doom!=null&&(f.doom-=dt)<=0){delete f.doom;kill(f);continue}if(!(L.frozen>0))stepFoe(f,dt);if(mode=='play'&&!lock)touchFoe(f)}
     if(mode=='play')pickups(dt);

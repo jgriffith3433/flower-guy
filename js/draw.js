@@ -33,7 +33,7 @@ let zoom=1;
 function drawScene(v){
   const i=L.i,A=PLACE[i],q=g;
   zoom+=((L.zoom||1)-zoom)*.05;if(Math.abs(zoom-1)>.002){const fx=P.x-cam.x,fy=P.y-cam.y-70;q.translate(fx,fy);q.scale(zoom,zoom);q.translate(-fx,-fy)}
-  A.sky(q);A.back(q);drawSpot(q,v,A.spot);
+  A.sky(q);A.back(q);if(L.odd.length)drawOdd(q,v);drawSpot(q,v,A.spot);
   HAZE[i]?.(q,v);
   const sh=calm||!save.set.shake?0:shake*26,sx=-cam.x+R(-sh,sh),sy=-cam.y+R(-sh,sh);
   q.save();q.translate(sx,sy);
@@ -49,6 +49,7 @@ function drawScene(v){
   drawTiles(q,v,i);
   for(const m of L.plats)if(m.x+m.w>x0-120&&m.x<x1+120)drawPlat(q,m,i);
   for(const w of L.waves)if(seen(w.x,400)){const k=w.t/.7;q.globalAlpha=(1-k)*.8;q.strokeStyle='#fff3a8';q.lineWidth=5*(1-k)+1;q.beginPath();q.ellipse(w.x,w.y-3,40+k*300,6+k*20,0,Math.PI,TAU);q.stroke();q.globalAlpha=1}
+  if(L.dream>.02){q.restore();drawDream(q,v);q.save();q.translate(sx,sy)}drawRipples(q);
   if(L.paper){q.restore();drawPaper(q,v);q.save();q.translate(sx,sy);inkLines(q,v)}
   for(const h of L.hooks)if(seen(h.x))drawHook(q,h,i);
   for(const b of L.ladies)if(seen(b.x))ladybug(q,b);for(const b of L.flies)if(seen(b.x))butterfly(q,b);
@@ -74,7 +75,7 @@ function drawScene(v){
   for(const r of L.rooms)if(r.cover>0&&(r.x+r.n)*T>x0&&r.x*T<x1){q.globalAlpha=r.cover;const inn=(x,y)=>x>=r.x&&x<r.x+r.n&&y>=r.y&&y<r.y+r.m,full=(x,y)=>inn(x,y)||(L.col[x]?.[y]==1);
     for(let x=r.x-1;x<=r.x+r.n;x++)for(let y=r.y-1;y<=r.y+r.m;y++){if(y<0||!full(x,y))continue;const X=x*T,Y=(ROWS-1-y)*T,d=inn(x,y)||full(x,y+1)?full(x,y+1)&&full(x,y+2)&&!full(x,y+3)?.14:.22:0;if(!d)continue;q.drawImage(soil(i,(x*7+y*3)%11),X,Y,T+.6,T+.6);q.fillStyle='rgba(0,0,0,'+d+')';q.fillRect(X,Y,T+.6,T+.6);for(const s of[-1,1])if(!full(x+s,y)){q.fillStyle=s<0?'#ffffff1c':'#00000026';q.fillRect(s<0?X:X+T-6,Y,6,T+.6)}}q.globalAlpha=1}
   if(L.help)pencil(q,L.help.x,L.help.y+Math.sin(t*46)*6,.5);
-  for(const b of bits){q.globalAlpha=Math.min(1,b.l*3);q.fillStyle=b.c;q.save();q.translate(b.x,b.y);if(b.k==1){q.scale(b.r/16,b.r/16);q.fill(heartP)}else if(b.k==2)el(q,0,0,b.r*.45,b.r*.6);else if(b.k==4){/* a scrap of paper */q.rotate(b.a+b.l*5);q.scale(1,Math.cos(b.l*11+b.a));q.fillRect(-b.r*.6,-b.r*.4,b.r*1.2,b.r*.8)}else if(b.k==3){/* a petal, in no hurry */q.translate(Math.sin(b.l*4+b.a)*16,0);q.rotate(Math.sin(b.l*3.2+b.a)*1.1+b.a*.3);q.scale(.17*b.r,.17*b.r*(.55+.45*Math.abs(Math.cos(b.l*3+b.a))));q.drawImage(petalSpr(save.fit,'#fff',b.c),-130,-150,260,270)}else{q.rotate(b.a+b.l*6);el(q,0,0,b.r*.7,b.r*.38)}q.restore()}q.globalAlpha=1;
+  for(const b of bits){q.globalAlpha=Math.min(1,b.l*3);q.fillStyle=b.c;q.save();q.translate(b.x,b.y);if(b.k==1){q.scale(b.r/16,b.r/16);q.fill(heartP)}else if(b.k==2)el(q,0,0,b.r*.45,b.r*.6);else if(b.k==5)spark(q,0,0,b.r*(.6+.4*Math.sin(b.l*22)),b.c);else if(b.k==4){/* a scrap of paper */q.rotate(b.a+b.l*5);q.scale(1,Math.cos(b.l*11+b.a));q.fillRect(-b.r*.6,-b.r*.4,b.r*1.2,b.r*.8)}else if(b.k==3){/* a petal, in no hurry */q.translate(Math.sin(b.l*4+b.a)*16,0);q.rotate(Math.sin(b.l*3.2+b.a)*1.1+b.a*.3);q.scale(.17*b.r,.17*b.r*(.55+.45*Math.abs(Math.cos(b.l*3+b.a))));q.drawImage(petalSpr(save.fit,'#fff',b.c),-130,-150,260,270)}else{q.rotate(b.a+b.l*6);el(q,0,0,b.r*.7,b.r*.38)}q.restore()}q.globalAlpha=1;
   q.restore();
   if(L.water)drawWater(q,v,i,sx,sy);
   if(L.dark)drawDark(q,v);
@@ -83,7 +84,7 @@ function drawScene(v){
   for(const h of L.hints)if(seen(h.x,60)&&Math.abs(h.x-P.x)<620)drawHint(q,h);
   for(const n of[...L.npcs,...L.props])if(n.say&&seen(n.x,300))bubble(q,n.x,n.y-(n.tall?n.tall+130:n.top||{franklin:136,josephine:96,maybe:66,temp:66}[n.k]||78),n.say,t-n.sayT,n.k=='maybe'?1.1:1);
   STORYART[i]?.words?.(q,v);
-  for(const p of pops){q.globalAlpha=Math.min(1,p.l*3);q.save();q.translate(cl(p.x,cam.x+90,cam.x+v.w-90),p.y);if(flipped())q.scale(-1,1);lettering(q,p.s,0,0,27,p.c);q.restore()}q.globalAlpha=1;
+  for(const p of pops){q.globalAlpha=Math.min(1,p.l*3);const hw=Math.min(v.w/2,p.s.length*7+16);q.save();q.translate(cl(p.x,cam.x+hw,cam.x+v.w-hw),p.y);if(flipped())q.scale(-1,1);lettering(q,p.s,0,0,27,p.c);q.restore()}q.globalAlpha=1;
   q.restore();
   drawFront(q,i,L.paper?.7:cine?.5:1);
   WEATHER[i]?.(q,v);
@@ -150,6 +151,7 @@ function drawPlat(q,m,i){
   if(m.k=='leaf'){q.save();q.translate(m.x+m.w/2,m.y);const w=m.w;
     if(i==6){q.fillStyle=lin(q,-4,20,'#dfe8ff','#7f93d8');rrect(q,-w/2,0,w,17,8);q.fill();stamp(q,glow('#cfdcff',60),0,8)}
     else{q.fillStyle=lin(q,-6,24,i==2?'#ffcf6a':'#b6e07a',i==2?'#c4702a':'#4d8f45');q.beginPath();q.moveTo(-w/2-10,4);q.quadraticCurveTo(-20,-8,w/2-8,0);q.quadraticCurveTo(w/2+10,0,w/2+16,-6);q.quadraticCurveTo(w/2,28,-10,26);q.quadraticCurveTo(-w/2,22,-w/2-10,4);q.fill();line(q,'#ffffff70',2,-w/2,6,0,6,w/2+8,2);for(let k=-2;k<3;k++)line(q,'#ffffff48',1.4,k*20,5,k*20+10,14,k*20+7,20)}q.restore()}
+  else if(m.k=='cloud'){const c=puffSpr(m.w),k=m.z;q.save();q.translate(m.x+m.w/2,m.y+26);q.scale(1+k*.16,1-k*.3);q.drawImage(c,-m.w/2-30,-50,m.w+60,96);q.restore()}
   else if(m.k=='pad'){const c=padSpr(m.w);q.globalAlpha=cl(1.5-m.z/40,.15,1);q.drawImage(c,m.x-8,m.y-9,c.w,c.h);q.globalAlpha=1}
   else if(m.k=='crumb'){if(m.off)return;const s=m.f&&m.f<.62?Math.sin(t*60)*2.4:0,k=m.back?cl((t-m.back)*2.5,0,1):1;q.save();q.globalAlpha=k;q.translate(m.x+m.w/2+s,m.y+(m.f>.62?0:s*.4));q.rotate(m.f>.62?(m.y-m.y0)*.0012:s*.012);
     for(const[d,c1,c2]of[[1,'#e88a3a','#a8452a'],[-1,'#ffb84a','#cf6a2c']]){q.save();q.scale(d,1);q.fillStyle=lin(q,-8,26,c1,c2);q.beginPath();q.moveTo(-m.w*.54,2);q.lineTo(-m.w*.34,-6);q.lineTo(-m.w*.2,0);q.lineTo(0,-7);q.lineTo(m.w*.16,0);q.lineTo(m.w*.34,-5);q.lineTo(m.w*.5,4);q.quadraticCurveTo(m.w*.2,28,-m.w*.1,22);q.quadraticCurveTo(-m.w*.4,22,-m.w*.54,2);q.fill();q.restore()}line(q,'#7a2f1e80',2,-m.w*.44,4,0,10,m.w*.44,4);q.restore()}

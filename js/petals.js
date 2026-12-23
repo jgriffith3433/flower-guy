@@ -73,7 +73,7 @@ const MAGIC={
    const X=Math.floor(P.x/T),Y=Math.floor((P.y-4)/T);for(let x=X-5;x<=X+5;x++)for(let y=Y-4;y<=Y+3;y++){const c=cell(x,y);if(c==5)smash(x,y);else if(c==8)burst(x,y);else if(c==3)bonk(x,y)}},
  violet(){L.frozen=6;flash=.35;hoop(P.x,P.y-60,'#a877f2',T*14);say(P.x,P.y-150,'Nobody move','#ecdcff',1.6)},
  blue(){jump(1540);P.boost=1;P.leap=1;Snd.fx.spring();Snd.fx.splash();for(let i=0;i<18;i++)bits.push({x:P.x+R(-20,20),y:P.y,vx:R(-190,190),vy:R(-420,-90),l:R(.5,.9),c:'#bfe2ff',r:R(4,9),a:0,k:2,g:1100})},
- white(){P.fly=5;P.vy=-420;say(P.x,P.y-150,'Hold jump to fly!',GOLD,1.5);Snd.fx.boost()}
+ white(){P.fly=6.5;P.vy=-420;say(P.x,P.y-150,'Hold jump to fly!','#ffd6f4',1.5);Snd.fx.fairy()}
 };
 const hoop=(x,y,c,r)=>L.hoops.push({x,y,c,r,t:0});
 /* hearts that jump out of something, look around, and come to him */

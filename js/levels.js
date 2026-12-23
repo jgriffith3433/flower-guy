@@ -39,6 +39,7 @@ function build(i){
     t(dx,n=1){for(let k=0;k<n;k++)L.thorns.push({x:X(dx+k),y:Y(L.h)})},
     s(dx,y=L.h,k='drum',v=1300){L.springs.push({x:X(dx+.5),y:Y(y),z:0,k,v})},
     m(dx,top,d,vert=0,w=2.6){plat('leaf',dx,top,w,{d:d*T,vert})},
+    cloud(dx,top,w=3){plat('cloud',dx,top,w,{z:0,land(m){m.z=1;jump(1010);P.boost=1;if(!SIM){Snd.fx.cloud?.();puff(m.x+m.w/2,m.y,'#ffffff',8,150)}}})},     // soft enough to bounce on
     pad(dx,w=2.5){const m=plat('pad',dx,0,w,{z:0});m.y=m.y0=L.water-9;m.reset=()=>{m.z=0;m.off=0}},
     crumb(dx,top,w=2){const m=plat('crumb',dx,top,w,{f:0,v:0});m.reset=()=>{m.f=0;m.v=0;m.y=m.y0;m.off=0}},
     flip(dx,top,w,grp){L.flips=1;plat('flip',dx,top,w,{grp})},
@@ -93,7 +94,11 @@ b=>{
  b.gap(6);b.m(.8,3,2.6);b.h(0,6,6,1);
  b.g(12,4);b.say(1,'spot');b.lady(2);b.b(6,4,3);b.b(7,5,2);b.q(8,9);b.h(6,7,3,1);
  b.g(5,2);b.fly(2,4);b.say(-.5,'fly');
- b.gap(22);b.p(7,5,2);b.p(15,6,2);b.path(14,[0,5],[6,9],[13,5.4],[20,9]);b.k(11,11.4);
+ /* the flight. Wings last for as long as there is nothing underneath him, and there are islands to rest on */
+ b.gap(76);b.L.sky=[(b.L.s-2)*T,(b.L.s+75)*T];b.path(14,[1,5],[7,11],[14,14]);b.roof(16,9,6,2);b.fly(18.4,13.2);
+ b.path(15,[23,13],[28,7.6],[35,16]);b.f(28,13,1.3);b.cloud(25,8.4,3);b.cloud(31,11,3);b.roof(37,12,6,2);b.fly(39.4,16.2);b.k(39.6,20.6);
+ for(let k=0;k<18;k++)b.h(50.2+Math.cos(k/18*TAU)*4.4,14.6+Math.sin(k/18*TAU)*4.4);b.q(50,14.6);b.cloud(45,10,3);b.cloud(54,18.6,3);b.roof(59,10,6,2);b.fly(61.4,14.2);
+ b.path(16,[66,14],[70,18],[75,7]);b.f(70.6,11,1.3);b.cloud(68,7.4,3);
  b.g(6,3);b.c(2);
  b.g(27,2);b.sn(5);b.say(1,'bowl');b.e(11);b.e(14);b.e(17);b.h(9,2,8);b.b(21,2,2,2);b.k(21.5,9);
  b.gap(5);b.h(0,5,5,1);

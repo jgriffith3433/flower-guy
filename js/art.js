@@ -123,7 +123,7 @@ function face(q,o){
 function guy(q,p){
   const D=p.pose,out=p.out||'#fff',run=p.ground&&!D?cl(Math.abs(p.vx)/285,0,1):0,a=p.step,n=p.n+(D?.n||0),still=p.ground&&run<.06,sit=p.sit||0;
   q.save();q.translate(p.x,p.y);if(p.tiny!=null&&p.tiny!=1)q.scale(p.tiny,p.tiny);
-  if(p.fly>0&&(p.fly>1||Math.floor(t*10)%2)){q.save();q.translate(0,-40);wings(q,1.7,.4+.6*Math.abs(Math.sin(t*(p.flap?18:7))),'#ff9a2e','#ffd877');q.restore()}
+  if(p.fly>0&&(p.fly>1||Math.floor(t*10)%2)){q.save();q.translate(0,-44);const u=t-(p.beat??-9);fairy(q,1.2,u<.34?Math.abs(Math.cos(u/.34*Math.PI)):.72+.28*Math.sin(t*5));q.restore()}
   q.scale(p.face*(1+p.sq*.6),1-p.sq*.6);
   if(D){q.translate(D.x||0,D.y||0);q.rotate(D.rot||0);q.scale(D.sx??1,D.sy??1)}
   const br=still&&!calm?Math.sin(t*2.1)*.9:0,bob=run*Math.abs(Math.sin(a))*3-sit*13;

@@ -23,7 +23,7 @@ function drawJig(q,seen){
   for(const j of L.jig){if(!seen(j.x,80))continue;const b=j.t*3.1,bt=Math.abs(Math.sin(b*Math.PI));
     if(j.k=='wasp'||j.k=='pike'){q.globalAlpha=cl((7-j.t)*1.4,0,1);q.save();q.translate(j.x,j.y);q.rotate(Math.sin(j.t*3)*.3);wings(q,.95,.35+.65*Math.abs(Math.sin(t*13+j.n)),MOD[(j.n*2+1)%6],'#fff6fb');q.fillStyle='#2a1a22';el(q,0,0,2.6,11);line(q,'#2a1a22',1.6,0,-10,-5,-18);line(q,'#2a1a22',1.6,0,-10,5,-18);q.restore();q.globalAlpha=1;continue}
     q.save();q.translate(j.x,j.y);
-    if(j.k=='beetle'){const spin=j.t%7<3.4;q.translate(0,18);if(spin){/* on his back, and very good at it */q.translate(0,-14);q.rotate(Math.PI+Math.sin(j.t*1.7)*.2);q.scale(Math.cos(j.t*11+j.n),1);q.translate(0,-4)}else{q.translate(Math.sin(b*Math.PI)*7,-bt*13);q.rotate(Math.sin(b*Math.PI)*.22)}foeDraw(q,{...j.f,x:0,y:-18,vx:spin?1:Math.floor(b)%2?60:-60})}
+    if(j.k=='beetle'){const spin=j.t%7<3.4;q.translate(0,18);if(spin){/* on his back, and very good at it */q.translate(0,-22);q.rotate(Math.PI+Math.sin(j.t*1.7)*.2);q.scale(Math.cos(j.t*11+j.n),1);q.translate(0,-4)}else{q.translate(Math.sin(b*Math.PI)*7,-bt*13);q.rotate(Math.sin(b*Math.PI)*.22)}foeDraw(q,{...j.f,x:0,y:-18,vx:spin?1:Math.floor(b)%2?60:-60})}
     else if(j.k=='spider'){q.rotate(Math.sin(j.t*4)*.5);foeDraw(q,{...j.f,x:0,y:0})}
     else{q.translate(0,-bt*12);q.rotate(Math.sin(b*Math.PI)*.18);foeDraw(q,{...j.f,x:0,y:0,up:1,w:0,vx:Math.floor(b)%2?60:-60})}
     q.restore();notes(q,j.x,j.y-26,j.t+j.n,2,j.n)}
