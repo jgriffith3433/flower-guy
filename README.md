@@ -6,7 +6,7 @@
 
 [![Flower Guy. A flower with legs, a bee, a snail and a cactus with a megaphone, in front of seven different scenes.](images/preview.png)](https://jgriffith3433.github.io/flower-guy/)
 
-![A few seconds of the game: the audition, the new moves, a page of the sketchbook, a boss made of weeds, and a leap off the end of a page.](images/gameplay.gif)
+![A few seconds of the game: the title growing like a plant, the audition, some of the moves, a page of the sketchbook, a boss made of weeds, and a pencil that draws a line under him when he falls.](images/gameplay.gif)
 
 You are a flower with legs. Somebody called the Director is recording a commentary while you play. He can see everything you do, and he has notes.
 
@@ -17,6 +17,7 @@ You are a flower with legs. Somebody called the Director is recording a commenta
 - **The Director's sketchbook**: eight animated pages that tell you where all of this came from.
 - **Things to go back for**: 7 lost postcards behind the new moves, 21 golden hearts, 7 deleted scenes, 24 kinds of flower, new petals to wear, and somebody hiding in the background.
 - **It's kind**. Fall into the same hole three times and somebody draws a bridge over it.
+- **Something small every day**: a few hearts he saved for you, and a note from the Director with something to try.
 - **Music that grows** as you open more flowers.
 - **It saves by itself**, so you can close the page and carry on later.
 

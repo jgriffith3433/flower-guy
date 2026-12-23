@@ -211,7 +211,7 @@ body.book #cap{background:#1e1f21e8}@media(orientation:portrait){body.book #cap{
 @media(max-height:500px) and (orientation:landscape){
  #cap{bottom:calc(6px + var(--b));max-width:min(54vw,560px);font-size:16.5px;padding:4px 14px 6px}#cap b{font-size:11px}
  #aj{width:96px;height:96px;right:calc(22px + var(--r));bottom:calc(20px + var(--b))}#as{width:70px;height:70px;right:calc(112px + var(--r));bottom:calc(92px + var(--b))}
- .menu{gap:7px}.menu .row{gap:8px}.menu .row .b{padding:0 15px}.logo{width:min(94%,calc((100vh - 226px)*3.85))}.b{min-height:46px;font-size:17px}.b.go{min-height:52px;font-size:22px}#pop{padding-top:calc(8px + var(--t));padding-bottom:calc(8px + var(--b))}
+ .menu{gap:7px}#pop.title .menu{width:64%}.menu .row{gap:8px}.menu .row .b{padding:0 13px;font-size:16px}.logo{width:min(94%,calc((100vh - 226px)*3.85))}.b{min-height:46px;font-size:17px}.b.go{min-height:52px;font-size:22px}#pop{padding-top:calc(8px + var(--t));padding-bottom:calc(8px + var(--b))}
  .done{padding:14px 20px;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:20px}.done h2{font-size:30px}.done .say{margin:3px 0 7px;font-size:16px}.done .row{margin-top:9px}.stats{margin-bottom:7px}.stats b{font-size:22px}
  .card header{padding:8px 12px 6px 18px}#hud canvas{height:30px}#hud{font-size:20px;padding-top:calc(6px + var(--t))}
 }
