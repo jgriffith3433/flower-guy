@@ -28,7 +28,7 @@ const cloudSpr=(li,i,c)=>spr('bg'+li+'cloud'+i,280,130,q=>{const p=new Path2D();
 
 /* ---------- camera ---------- */
 let sceneV={w:900,h:576,top:0};
-function pan(q,c,p,y,lift=p){
+function pan(q,c,p,y,lift=p){if(!c)return;
   const off=((cam.x*p)%c.w+c.w)%c.w,Y=y-cam.y*lift;if(Y>sceneV.top+sceneV.h)return;
   for(let x=-off;x<sceneV.w;x+=c.w)q.drawImage(c,x,Y,c.w+.7,c.h);
 }

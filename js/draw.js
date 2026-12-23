@@ -20,7 +20,7 @@ function draw(){
   if(W!=w||H!=h){W=cv.width=w;H=cv.height=h}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';base();g.textAlign='center';g.textBaseline='alphabetic';
   if(mode=='load')return;
-  if(mode=='prologue')drawPrologue(g,v);
+  if(mode=='prologue'||mode=='card'&&!L&&t-(seed.tk??-99)<2)drawPrologue(g,v);
   else if(mode=='shed')drawShed(g,v);
   else if(mode=='book'||mode=='card'&&!L&&Book.out!=null&&t-Book.out<4)drawBook(g,v);
   else if(mode=='title'||mode=='credits'||!L)drawTitle(g,v);
@@ -47,7 +47,8 @@ function drawScene(v){
   for(const h of L.thorns)if(seen(h.x))q.drawImage(bramble(i,h.x/T%3|0),h.x-7,h.y-48,T+14,56);
   for(const s of L.springs)if(seen(s.x))drawSpring(q,s);
   drawTiles(q,v,li);for(const p of L.props)if(p.over&&seen(p.x,300))PROP[p.k](q,p);
-  for(const m of L.plats)if(m.x+m.w>x0-120&&m.x<x1+120)drawPlat(q,m,i);
+  for(const p of L.pots)if(seen(p.x,120))drawPotBack(q,p);
+  for(const m of L.plats)if(m.x+m.w>x0-120&&m.x<x1+120&&!(m.pot&&m.off))drawPlat(q,m,i);
   for(const w of L.waves)if(seen(w.x,400)){const k=w.t/.7;q.globalAlpha=(1-k)*.8;q.strokeStyle='#fff3a8';q.lineWidth=5*(1-k)+1;q.beginPath();q.ellipse(w.x,w.y-3,40+k*300,6+k*20,0,Math.PI,TAU);q.stroke();q.globalAlpha=1}
   if(L.dream>.02){q.restore();drawDream(q,v);q.save();q.translate(sx,sy)}drawRipples(q);
   if(L.paper){q.restore();drawPaper(q,v);q.save();q.translate(sx,sy);inkLines(q,v)}
@@ -59,6 +60,7 @@ function drawScene(v){
   if(L.card&&!L.card.got&&seen(L.card.x))drawPost(q,L.card,save.lv[i]?.card,L.card.ghost?cl(1.5-Math.hypot(L.card.x-P.x,L.card.y-P.y+90)/110,0,.7):1);
   for(const b of L.bubs)if(!b.got&&seen(b.x,50))drawBubble(q,b);
   for(const h of L.halos)if(seen(h.x,120))halo(q,h);
+  for(const p of L.pots)if(seen(p.x,120))drawPotFront(q,p);for(const s of L.seeds)if(seen(s.x,60))drawSeed(q,s);
   drawPins(q,seen);drawJig(q,seen);
   const jive=L.party&&!calm?L.party.t:-1,dip=x=>-Math.abs(Math.sin(jive*9.7+x*.01))*11;
   for(const f of L.foes)if(!f.dead&&seen(f.x,40)&&(jive<0||(q.save(),q.translate(0,f.kind=='bag'?0:dip(f.x)),1)))try{f.kind=='pike'?drawPike(q,f):f.kind=='bag'?(f.skin?rock(q,f):sandbag(q,f)):foeDraw(q,f.bossy?{...f}:f);if(L.frozen>0&&!f.in)statue(q,f)}finally{if(jive>=0)q.restore()}
@@ -162,7 +164,7 @@ function drawPlat(q,m,i){
   else if(m.k=='flip'){const on=!m.off,A=m.grp==0;q.save();q.translate(m.x,m.y);
     if(on){q.fillStyle='#8a6238';q.fillRect(0,4,m.w,14);q.fillStyle=A?'#e2475a':'#3f7fd0';rrect(q,0,0,m.w,13,3);q.fill();q.fillStyle='#ffffff40';q.fillRect(3,2,m.w-6,3);q.fillStyle='#fff';q.font='800 11px '+TYPE;q.textAlign='center';q.fillText(A?'ACTION':'CUT',m.w/2,10.6)}
     else{q.setLineDash([7,6]);q.strokeStyle=A?'#ff8a98a0':'#8fc0ffa0';q.lineWidth=2.4;rrect(q,1,1,m.w-2,13,3);q.stroke();q.setLineDash([])}q.restore()}
-  else if(m.k=='ride'){if(m.who=='duchess')duchess(q,m);else if(m.who=='letter')bigLetter(q,m);else if(m.who=='worm')worm(q,m);else if(!L.paper)duck(q,m)}
+  else if(m.k=='ride'){if(m.who=='duchess')duchess(q,m);else if(m.who=='letter')bigLetter(q,m);else if(m.who=='kite')kite(q,m);else if(m.who=='worm')worm(q,m);else if(!L.paper)duck(q,m)}
   else if(m.k=='rise'&&(m.go||St.up)){const x=m.x+m.w/2,b=(ROWS-4)*T;/* Maybe's stem */
     line(q,'#3f7d3a',16,x,b,x+Math.sin(t*2)*4,(b+m.y)/2,x,m.y+10);line(q,'#8fcf6a',6,x-3,b,x-3+Math.sin(t*2)*4,(b+m.y)/2,x-3,m.y+10);
     for(let y=b-90,k=0;y>m.y+50;y-=120,k++){const s=k%2?1:-1;q.fillStyle='#5fae4a';q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+s*40,y-46,x+s*88,y-30);q.quadraticCurveTo(x+s*50,y+4,x,y);q.fill()}

@@ -201,6 +201,7 @@ const Snd=(()=>{
     cloud(){syn({t:'sine',f:210,f2:620,d:.34,v:.13});drum('brush',.2,.7);if(on())play('flu',chordNote(4,67),now()+.03,.2,.09,wet(.6))},
     /* somebody losing something, one after another */
     lost(n){if(!on())return;const o=wet(.8);play('box',chordNote(9-n,60),now(),0,.32,o);drum('brush',.2,1.2)},
+    bonk(k=1){drum('tom',.3*k,1.7);drum('wood',.2*k,.9)},
     hop(n){syn({t:'sine',f:300+n*24,f2:620+n*40,d:.16,v:.1});if(on())play('kal',chordNote(Math.min(12,n+3),64),now(),0,.3,wet(.7))},
     key(n){if(!on())return;const o=wet(.5);play('pno',chordNote(n%14,55),now(),.3,.5,o);play('box',chordNote(n%14,67),now()+.02,0,.12,o)},
     baa(n){for(let i=0;i<6;i++)syn({t:'sawtooth',f:i%2?330:300,f2:i%2?310:290,d:.07,v:.045,at:i*.055});if(on())play('cla',chordNote(n%9,60),now(),.2,.2,wet(.5))},

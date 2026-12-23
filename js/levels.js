@@ -5,7 +5,7 @@
    g(length,height) lays ground, gap(length) leaves a hole. Everything after that is placed from
    the left end of the last piece:  h(4,5,3) is three hearts, 4 along and 5 up. */
 function build(i){
-  const L={i,zones:[],halos:[],x:0,s:0,h:0,col:[],used:{},shown:{},hearts:[],golds:[],reel:null,foes:[],thorns:[],springs:[],plats:[],hooks:[],flags:[],hints:[],ladies:[],flies:[],npcs:[],props:[],pins:[],jig:[],winds:[],cues:[],decor:[],slick:[],rings:[],rooms:[],card:null,water:0,start:[3.5*T,10*T],goal:0,goalY:0,side:0,inks:[]};
+  const L={i,zones:[],halos:[],seeds:[],pots:[],x:0,s:0,h:0,col:[],used:{},shown:{},hearts:[],golds:[],reel:null,foes:[],thorns:[],springs:[],plats:[],hooks:[],flags:[],hints:[],ladies:[],flies:[],npcs:[],props:[],pins:[],jig:[],winds:[],cues:[],decor:[],slick:[],rings:[],rooms:[],card:null,water:0,start:[3.5*T,10*T],goal:0,goalY:0,side:0,inks:[]};
   const X=dx=>(L.s+dx)*T,Y=y=>(ROWS-y)*T,set=(x,y,v)=>{x=Math.round(x);if(y>=0)(L.col[x]??=[])[y]=v};
   const foe=(kind,dx,y,o={})=>{const f={kind,x:X(dx+.5),y,r:20,vx:0,ph:dx*1.7,...o};f.home={...f};L.foes.push(f);return f};
   const plat=(k,dx,top,w,o={})=>{const m={k,x:X(dx),y:Y(top),x0:X(dx),y0:Y(top),w:w*T,dx:0,dy:0,ph:dx,...o};L.plats.push(m);return m};
@@ -59,11 +59,11 @@ function build(i){
     ink(dx,top,n,trig,o={}){L.inks.push({x:L.s+dx,y:top-1,n,at:trig==null?null:X(trig),i:0,...o})},   // drawn while you watch
     goal(dx){L.goal=X(dx+1);L.goalY=Y(L.h)}
   };
-  Object.assign(b,elsewhere(b,L,plat,X,Y),dreaming(b,L,plat,X,Y));
+  Object.assign(b,elsewhere(b,L,plat,X,Y),dreaming(b,L,plat,X,Y),toys(b,L,plat,X,Y));
   PLAN[i](b,L);
   L.w=L.x*T;
   /* plant the garden: buds wherever there is open soil */
-  const busy=[...L.props.filter(p=>p.k=='finish'||p.k=='sunbeam').flatMap(p=>[p.x-T*1.4,p.x-T*.7,p.x,p.x+T*.7,p.x+T*1.4]),...L.thorns.map(h=>h.x+T/2),...L.springs.map(q=>q.x),...L.flags.map(q=>q.x)],no=(x,y)=>busy.some(q=>Math.abs(q-x)<T*.8);
+  const busy=[...L.pots.flatMap(p=>[p.x-T,p.x,p.x+T]),...L.props.filter(p=>p.k=='finish'||p.k=='sunbeam').flatMap(p=>[p.x-T*1.4,p.x-T*.7,p.x,p.x+T*.7,p.x+T*1.4]),...L.thorns.map(h=>h.x+T/2),...L.springs.map(q=>q.x),...L.flags.map(q=>q.x)],no=(x,y)=>busy.some(q=>Math.abs(q-x)<T*.8);
   for(let x=1;x<L.x-1;x++){const c=L.col[x];if(!c)continue;
     for(let y=0;y<c.length;y++){if(L.rooms.some(r=>x>=r.x&&x<r.x+r.n&&y+1>=r.y&&y+1<r.y+r.m))continue;if(c[y]!=1||c[y+1]||c[y+2]||(c[y+1]==null&&L.bare?.(x,y+1)))continue;
       for(let j=0;j<2;j++){const r=rnd(x*2+j+i*77+y),px=(x+.2+j*.5+r*.2)*T,thin=L.thin?.(x)??.3;if(r<thin||no(px))continue;
@@ -102,7 +102,7 @@ b=>{
  for(let k=0;k<18;k++)b.h(50.2+Math.cos(k/18*TAU)*4.4,14.6+Math.sin(k/18*TAU)*4.4);b.q(50,14.6);b.cloud(45,10,3);b.cloud(54,18.6,3);b.roof(59,10,6,2);b.fly(61.4,14.2);
  b.path(16,[66,14],[70,18],[75,7]);b.f(70.6,11,1.3);b.cloud(68,7.4,3);
  b.g(6,3);b.c(2);b.say(3.4,'after');
- b.g(27,2);b.sn(5);b.say(1,'bowl');b.e(11);b.e(14);b.e(17);b.h(9,2,8);b.b(21,2,2,2);b.k(21.5,9);
+ b.g(36,2);b.sn(5);b.say(1,'bowl');b.seed(8);b.e(12);b.e(15);b.e(18);b.h(10,2,8);b.pot(23.4,2);b.b(30,2,2,2);b.k(30.5,9);
  b.gap(5);b.h(0,5,5,1);
  b.g(19,2);b.prop('hivetree',12,{id:'hive'});b.on(7,()=>STORY[0].hive());b.hint(16.6,9.6,'boost');b.col(17,4.8,4);
  b.g(9,7);b.on(.6,()=>STORY[0].boosted());b.h(1,7,6);
@@ -142,7 +142,7 @@ b=>{
  b.g(17,5);b.prop('couple',9,{id:'couple'});b.on(3.6,()=>STORY[1].ending());b.hint(17.6,10.4,'plant');
  b.g(4,2);b.L.pit=b.L.s;b.crack(0,3,4,2);
  b.g(6,2);b.roof(0,5,6,8);b.on(1,()=>STORY[1].through());b.h(1,2,4);
- b.g(26,2);b.h(2,2,5);b.npc('gary',14,{f:1,end:1,hat:'snorkel'});b.say(11,'garyend');b.goal(18);
+ b.g(33,2);b.h(2,2,3);b.seed(6);b.pot(13,2);b.npc('gary',21,{f:1,end:1,hat:'snorkel'});b.say(18,'garyend');b.goal(25);
 },
 /* ================= 3. THE CLIFFS: climb with the wind ================= */
 b=>{
@@ -162,7 +162,7 @@ b=>{
  b.gap(24);b.wind(1,10,4.4,17,0,-330);b.wind(10.4,10,4.4,20,0,-350);b.wind(18.6,10,4.6,20,0,-330);b.col(3,21,4);b.path(7,[5.4,24],[10,20]);b.col(12.4,20,6);b.path(5,[14.6,25.6],[18.4,22]);b.f(8,23.4,1.2);b.cloud(6.4,17.6,3.2);b.cloud(15.4,17.4,3);b.k(12.4,29.6);
  b.g(8,22);b.sn(4);b.hook(6.4,26.8);
  b.g(7,28);b.reel(-8.4,31.4);b.h(1,28,4);b.c(4);
- b.gap(9);b.m(.8,28,5.4);b.f(4.4,31.6,1.3);b.h(1,31.4,7,1);b.k(4.6,35.2);
+ b.gap(47);b.say(-1.6,'kite');b.ride('kite',.5,28,2.7,285,[0,0],[8,7],[15,1.6],[23,9.4],[31,2],[37,5],[43.4,0]);b.path(26,[3,33],[9,37],[16,31.4],[24,39.4],[32,31.6],[38,35],[43,30.6]);b.k(24.4,42.2);b.f(19.6,30.4,1.2);b.f(33.4,39.4,1);for(const[x,y]of[[5,22],[12.6,21],[20,22.4],[27.6,21.4],[34.6,22.6],[39.6,24],[43.7,26]])b.cloud(x,y,3.2);b.q(12,40.4);
  b.g(72,28);b.say(3,'top');b.prop('harold',17,{id:'harold',tall:300});b.on(11.4,()=>STORY[2].turn());b.hint(23,34,'sun');b.h(24,28,28);b.e(33);b.e(37);b.e(41);b.e(45);b.e(49);b.npc('gary',61,{f:1,end:1});b.say(58,'garyend');b.goal(66);
 },
 /* ================= 4. UNDER THE MEADOW: find your way by what glows ================= */

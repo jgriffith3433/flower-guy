@@ -37,6 +37,7 @@ const TALE=[
  dance:'Every petal is a dance. And every dance costs him a petal.|He thought that was fair.',
  fly:'They say that when a butterfly beats its wings, something changes, somewhere far away.',
  after:'After that, the sky was never quite the same.',
+ seed:'Some seeds only need a bit of a push.',
  hive:'All the other bees were out looking for her.',
  hive2:'She could have gone straight home.',
  hive3:'She looked at the flower instead.',
@@ -64,6 +65,7 @@ const TALE=[
 { /* 3. the cliffs */
  start:'By the time he got to the cliffs, the day was nearly over.',
  wind:'This was where the wind lived.|It didn\u2019t say sorry.',
+ kite:'Somebody had let go of a kite.|It was glad of the company.',
  harold:'And right at the top stood Harold. Sunflowers are supposed to turn.|Harold hadn\u2019t turned for nine years.',
  turn:'And he turned round.',
  turn2:'It wasn\u2019t the sun that he\u2019d been waiting for.',

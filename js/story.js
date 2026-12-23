@@ -108,7 +108,7 @@ const STORY=[
   const r=L.rise={k:'rise',x,x0:x,y:top?y1:y0,y0,w:T*3,dx:0,dy:0,go:0,v:0,off:top?0:1,step(r,dt,on){
    if(St.up){const low=P.y>(ROWS-15)*T&&P.x>r.x0-7*T&&P.x<r.x0+9*T;
     if(low&&!on&&r.go!=1&&r.y<y0){if(r.go!=-1){r.go=-1;Dir.line('back')}}else if(on&&r.go!=1&&r.y>y1+4){r.go=1;r.v=40}
-    else if(!on&&!r.go&&r.y>=y0-1&&P.ground&&Math.abs(P.y-y0)<12&&P.x>r.x-14&&P.x<r.x+r.w+34){P.x=cl(P.x,r.x+26,r.x+r.w-26);P.y=r.y-1;P.vy=0;P.ground=0}}      // a step up onto the leaf
+    else if(!on&&!r.go&&r.y>=y0-1&&P.ground&&Math.abs(P.y-y0)<12&&P.x>r.x-40&&P.x<r.x+r.w+76){P.x=cl(P.x,r.x+26,r.x+r.w-26);P.y=r.y-1;P.vy=0;P.ground=0}}      // a step up onto the leaf
    if(r.go==1){r.v=Math.min(St.up?260:178,r.v+90*dt);r.y=Math.max(y1,r.y-r.v*dt);Snd.fx.rise((y0-r.y)/(y0-y1));if(r.y<=y1&&St.up)r.go=0}
    else if(r.go==-1){r.y=Math.min(y0,r.y+330*dt);if(r.y>=y0)r.go=0}}};
   L.plats.push(r);return r;

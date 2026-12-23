@@ -51,6 +51,7 @@ const LINES=[
  hive3:'All right, Four. I\u2019ll tell them.',
  gift:'She wants to help you jump.|She\u2019s a bee. She can carry about a gram.||She\u2019s going to try anyway.',
  dance:'He\u2019s got a petal to spare. Every one of them is a dance.|It costs him the petal. It\u2019s always worth it.',
+ seed:'That seed has been waiting for somebody to kick it.|There\u2019s a pot. I\u2019m only saying.',
  after:'I did not draw any of that.|I\u2019m leaving it in.',
  gift2:'She did it.|Don\u2019t say anything. She\u2019ll get embarrassed.',
  garyend:'How did Gary get here before you?',
@@ -94,6 +95,7 @@ const LINES=[
  sun1:'Sunflowers turn to face the sun. That\u2019s just science.',
  sun2:'They\u2019re not facing the sun, though.|Are they.',
  sun3:'They\u2019re facing you. Walk about a bit. Look at that.',
+ kite:'Somebody let go of that. I know how it feels.',
  harold:'See the tall one, right at the top? That\u2019s Harold. The old ones stop turning.|He\u2019s had his back to us for nine years.',
  up:'It\u2019s a long way up. You could stop here. Nobody ever climbs all the way to Harold.',
  gust:'The wind\u2019s going your way. Lean into it.|You are leaning into it. I can tell.',
@@ -232,7 +234,7 @@ const LINES=[
 
 /* The story: what he says when the commentary is set to "Story only". It is what somebody needs to know, and what the tale can't do without.
    Everything else in here is commentary, and is only heard by people who ask for all of it */
-const MAIN=['start move bee four dance fly after gift2','start frank letter small boats climb post big crack gift2','start wind harold gift2','start fall follow wait sleepy dream sheep moon falling awake stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
+const MAIN=['start move bee four dance fly after seed gift2','start frank letter small boats climb post big crack gift2','start wind kite harold gift2','start fall follow wait sleepy dream sheep moon falling awake stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
 /* the few reactions that explain something that just happened, or answer the player */
 const VITAL=['bridge','spare','sewn','news','daily','every','note','notforsale','allgrown'];
 
@@ -301,7 +303,7 @@ const POOL={
  bridge:['All right. I\u2019m drawing something over it.|We\u2019ll never speak of this.','There. It\u2019s called a bridge. Nobody saw me do that.','I\u2019ve got plenty of pencil. Don\u2019t worry about it.','Another one. I\u2019m starting to enjoy these.'],
  spare:['I\u2019ll stand underneath this time.','Go on. I\u2019m underneath. I\u2019ve got the pencil.','Still here. Still underneath.'],
  sewn:['I\u2019ve sewn on an extra petal. Don\u2019t tell anyone.','And one more. You\u2019re mostly petal now.'],
- news:['You were gone, so I built a greenhouse. And I\u2019ve lost my sketchbook. If you find it, don\u2019t.','We did some work on the place while you were away. He helped. That\u2019s why it took so long.'],
+ news:['While you were gone, the story got longer.'],
  note:['You did the note. Nobody does the notes.','That was my note. I wrote it on a napkin, and you did it.','Note done. I\u2019ve put a tick next to it. I enjoyed that very much.','You read the note, and then you did the note. I may have to sit down.'],
  daily:['He saved those for you.|He wanted me to say that they were from me.','You came back. There\u2019s a small payment for that.','More hearts. I don\u2019t know where he gets them. I\u2019ve stopped asking.','You\u2019re becoming a habit. A good one, like stretching.'],
  every:['That\u2019s one hundred percent. That\u2019s everything there is.||Do you want to see the airing cupboard?'],

@@ -437,7 +437,7 @@ function step(dt){
     if(L.nets.length){for(const n of L.nets)n.t+=dt;L.nets=L.nets.filter(n=>n.keep||n.t<(n.slow?2:1.5))}if(L.waves.length){for(const w of L.waves)w.t+=dt;L.waves=L.waves.filter(w=>w.t<.7)}
     if(L.rings){for(const r of L.rings)r.t+=dt;L.rings=L.rings.filter(r=>r.t<1.6)}
     if(L.carol){L.carol.t+=dt;if(L.carol.t>1.3)L.carol=null}
-    if(L.frozen>0)hold(dt);else stepPlats(dt);stepPlayer(dt);stepLoose(dt);stepJig(dt);stepFlutter(dt);if(P.fell||P.cut){camera(dt);return}
+    if(L.frozen>0)hold(dt);else stepPlats(dt);stepPlayer(dt);stepLoose(dt);stepJig(dt);stepFlutter(dt);if(L.seeds.length)stepToys(dt);if(L.zones.length)zoneMusic();if(P.fell||P.cut){camera(dt);return}
     if(mode=='play')Echo.step();stepTrail(dt);Run.far=Math.max(Run.far,P.x/T);
     for(const f of L.foes){if(f.dead||(Math.abs(f.x-P.x)>1500&&!f.shell))continue;if(f.doom!=null&&(f.doom-=dt)<=0){delete f.doom;kill(f);continue}if(!(L.frozen>0))stepFoe(f,dt);if(mode=='play'&&!lock)touchFoe(f)}
     if(mode=='play')pickups(dt);
