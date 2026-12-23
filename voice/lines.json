@@ -559,6 +559,24 @@
    "text": "Somebody down there was cheering."
   },
   {
+   "id": "5.encore",
+   "text": "And they wouldn’t go home until he danced."
+  },
+  {
+   "id": "5.encoreall.1",
+   "text": "People still talk about it.",
+   "after": "The ones who were there, and the ones who say they were."
+  },
+  {
+   "id": "5.encoreall.2",
+   "text": "The ones who were there, and the ones who say they were.",
+   "before": "People still talk about it."
+  },
+  {
+   "id": "5.encoresome",
+   "text": "Some of that was even on purpose."
+  },
+  {
    "id": "5.finish",
    "text": "It was the best fight that either of them had ever had."
   },

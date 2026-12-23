@@ -110,6 +110,9 @@ const TALE=[
  gift:'Weeds only know one thing, but they know it very well. They don\u2019t let go.|He let go of the red petal, though.',
  door:'The door was only painted on. So he went over it.',
  gift2:'Somebody down there was cheering.',
+ encore:'And they wouldn\u2019t go home until he danced.',
+ encoreall:'People still talk about it.|The ones who were there, and the ones who say they were.',
+ encoresome:'Some of that was even on purpose.',
  finish:'It was the best fight that either of them had ever had.'
 },
 { /* 6. the unfinished page */

@@ -203,6 +203,9 @@ const Snd=(()=>{
     lost(n){if(!on())return;const o=wet(.8);play('box',chordNote(9-n,60),now(),0,.32,o);drum('brush',.2,1.2)},
     bonk(k=1){drum('tom',.3*k,1.7);drum('wood',.2*k,.9)},
     hop(n){syn({t:'sine',f:300+n*24,f2:620+n*40,d:.16,v:.1});if(on())play('kal',chordNote(Math.min(12,n+3),64),now(),0,.3,wet(.7))},
+    /* the encore: the audience keeps time, and somebody plays the tune */
+    tune(m){if(!on())return;const o=wet(.5);play('pno',m,now(),.5,.55,o);play('box',m+12,now()+.01,0,.2,o);play('str',m-12,now(),.5,.07,o)},
+    beat(b){const r=[48,45,41,43][(Math.max(0,b)>>2)%4];if(b%2==0){drum('kick',.55);if(on()&&b>=0)play('bas',r-12,now(),.4,.5,wet(.1))}else{drum('clap',.4);if(on()&&b>=0)for(const k of[0,4,7])play('str',r+12+(k==4&&r==45?3:k),now(),.3,.05,wet(.4))}},
     star(n){if(!on())return;const o=wet(.75),k=[0,2,4,5,7,6,8,9][n%8];play('box',chordNote(k,64),now(),0,.2,o);play('kal',chordNote(k,76),now()+.03,0,.1,o);play('vox',chordNote(k,52),now(),.7,.07,o)},
     key(n){if(!on())return;const o=wet(.5);play('pno',chordNote(n%14,55),now(),.3,.5,o);play('box',chordNote(n%14,67),now()+.02,0,.12,o)},
     baa(n){for(let i=0;i<6;i++)syn({t:'sawtooth',f:i%2?330:300,f2:i%2?310:290,d:.07,v:.045,at:i*.055});if(on())play('cla',chordNote(n%9,60),now(),.2,.2,wet(.5))},

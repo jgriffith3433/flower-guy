@@ -18,6 +18,7 @@ So he goes to get them back, and you go with him.
 - **The small hours.** One drop of dew, and he's the size of a ladybird. There's an ants' regatta, and you can climb the rain.
 - **Maybe's dream.** Somebody falls asleep, so he goes in after her. You can jump on nothing, walk on a piano, count on the sheep, and fall awake.
 - **The last page.** Somebody drew all over it and never got round to the colors. He folds it into a paper plane and flies through it, and everything he passes colors itself in.
+- **The encore.** The audience throws roses in time with the tune. Catch one, and you play the note.
 - **Things to play with**: a kite that somebody let go of, seeds that want kicking into flowerpots, clouds that don't mind being bounced on, and a sky full of sleeping stars. Wake them all up and see who they turn into.
 - **Six moves**, one from each friend, and **Gary's Greenhouse**, where hearts grow into upgrades that last.
 - **A handmade world** of cut paper, felt and stitches, drawn entirely by code.
@@ -55,6 +56,7 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 | Petals and dances | `js/petals.js` |
 | The butterfly effect, the small hours, the dream, the last page | `js/flutter.js`, `js/elsewhere.js`, `js/dream.js`, `js/page.js` |
 | Seeds, pots, the kite and the sleeping stars | `js/toys.js` |
+| The encore | `js/encore.js` |
 | The storybook opening | `js/opening.js` |
 | What the moves and the upgrades do | `js/gifts.js` |
 | The audition | `js/audition.js` |

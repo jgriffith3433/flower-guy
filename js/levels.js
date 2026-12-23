@@ -215,7 +215,7 @@ b=>{
  b.g(11,7);b.c(2);b.say(5,'bosspre');
  b.g(28,2);L.boss={x:b.X(0),w:28*T,floor:b.Y(2),door:L.x};b.on(3,()=>STORY[4].boss());
  b.g(3,11);b.hint(-1.6,9.4,'grip');b.col(-2,5,6);b.on(.4,()=>STORY[4].over());b.h(0,11,3);
- b.g(28,2);b.npc('gary',16,{f:1,end:1,hat:'set'});b.say(13,'garyend');b.goal(21);
+ b.g(44,2);b.c(4);b.prop('mark',12,{id:'mark'});b.on(8,()=>STORY[4].encore(),{enc:1});b.c(18);b.npc('gary',32,{f:1,end:1,hat:'set'});b.say(29,'garyend');b.goal(37);
 },
 /* ================= 6. THE UNFINISHED PAGE: it is drawn as you go ================= */
 (b,L)=>{
