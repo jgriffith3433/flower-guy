@@ -103,7 +103,9 @@ const mist=(c,a,b,k)=>(q,v)=>{q.fillStyle=lin(q,a*T,b*T,c+'00',c+k);q.fillRect(0
 const HAZE=[mist('#fff3c8',4,12,'5c'),mist('#c4d8cc',2,11,'80'),mist('#ffb27a',4,12,'50'),null,mist('#24262d',2,11,'66'),null,mist('#7f9ad0',4,9,'50')];
 
 /* ---------- the ground ---------- */
+const DEEP=[0,.05,.1,.15,.19,.24,.29,.34,.39,.44,.49,.54,.58,.6];
 function drawTiles(q,v,i){
+  const crafty=i!=4&&i!=7&&!L.paper,he=crafty?mix(LOOK[i].dirt,'#ffffff',.74):'';
   /* the back wall of a hidden room */
   for(const r of L.rooms){if(r.x*T>cam.x+v.w||(r.x+r.n)*T<cam.x)continue;const fill=(x,y)=>{const X=x*T,Y=(ROWS-1-y)*T;q.drawImage(soil(i,((x*5+y*7)%11+11)%11),X,Y,T+.6,T+.6)};for(let x=r.x;x<r.x+r.n;x++)for(let y=r.y;y<r.y+r.m;y++)fill(x,y);if(r.up!=null)for(const x of[r.up,r.up+1])for(let y=r.y+r.m;y<r.top;y++)fill(x,y);
     q.fillStyle='rgba(12,6,10,.62)';q.fillRect(r.x*T,(ROWS-r.y-r.m)*T,r.n*T+.6,r.m*T);if(r.up!=null)q.fillRect(r.up*T,(ROWS-r.top)*T,2*T+.6,(r.top-r.y-r.m)*T);const c=L.card;if(c&&!c.got&&c.x>r.x*T&&c.x<(r.x+r.n)*T)stamp(q,glow('#fff0c0',150),c.x,c.y,1.1)}
@@ -113,10 +115,11 @@ function drawTiles(q,v,i){
       if(k==1){
         if(!y){q.fillStyle=i==4?'#101114':LOOK[i].dirt;q.fillRect(X,Y,T+1,bot-Y);
           /* tall screens can see further down */
-          if(!L.paper)for(let n=1,Y2=Y+T;Y2<bot-40;n++,Y2+=T){q.drawImage(soil(i,((x*7-n*3)%11+11)%11),X,Y2,T+.6,T+.6);q.fillStyle='rgba(0,0,0,'+Math.min(.62,.22+n*.09)+')';q.fillRect(X,Y2,T+.6,T+.6)}}
+          if(!L.paper)for(let n=1,Y2=Y+T;Y2<bot-40;n++,Y2+=T){q.drawImage(soil(i,((x*7-n*3)%11+11)%11),X,Y2,T+.6,T+.6);q.drawImage(shade(DEEP[Math.min(12,n+3)],DEEP[Math.min(12,n+4)]),X,Y2,T+.6,T+.6);if(crafty)for(const s of[-1,1])if(!L.col[x+s]?.[0]){q.fillStyle=he;q.fillRect(s<0?X-1:X+T-4,Y2,5,T+.6)}}}
         q.drawImage(soil(i,(x*7+y*3)%11),X,Y,T+.6,T+.6);
-        if(c[y+1]==1){const d=c[y+2]==1?c[y+3]==1?.22:.14:.07;q.fillStyle='rgba(0,0,0,'+d+')';q.fillRect(X,Y,T+.6,T+.6)}
-        for(const s of[-1,1])if(cell(x+s,ROWS-1-y)!=1){q.fillStyle=s<0?'#ffffff1c':'#00000026';q.fillRect(s<0?X:X+T-6,Y,6,T+.6)}
+        {const d=c[y+1]!=1?0:c[y+2]!=1?1:c[y+3]!=1?2:3;q.drawImage(shade(DEEP[d],DEEP[d+1]),X,Y,T+.6,T+.6)}
+        if(crafty){/* cut edges */if(y>0&&!c[y-1]&&i!==3){q.fillStyle=he;q.fillRect(X-1,Y+T-4,T+2,5)}for(const s of[-1,1])if(cell(x+s,ROWS-1-y)!=1){q.fillStyle='#0000001c';q.fillRect(s<0?X+4:X+T-7,Y,3,T+.6);q.fillStyle=he;q.fillRect(s<0?X-1:X+T-4,Y,5,T+.6)}}
+        else for(const s of[-1,1])if(cell(x+s,ROWS-1-y)!=1){q.fillStyle=s<0?'#ffffff1c':'#00000026';q.fillRect(s<0?X:X+T-6,Y,6,T+.6)}
         if(c[y+1]!=1)tops.push([x,X,Y]);if(i==3&&y>0&&!c[y-1])drips.push([x,X,Y+T]);
       }else if(k==4)q.drawImage(branch(i,x%3),X-8,Y-12,T+16,44);
       else if(k==6){const s=L.shown[x];if(s!=null&&t-s<.9){q.globalAlpha=1-(t-s)/.9;ghostTile(q,X,Y);q.globalAlpha=1}}

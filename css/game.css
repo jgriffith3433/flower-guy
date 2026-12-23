@@ -232,3 +232,8 @@ body.book #cap{background:#1e1f21e8}@media(orientation:portrait){body.book #cap{
 @media(max-height:345px) and (orientation:landscape){#pop.title .menu{width:79%}.menu .row .b{padding:0 8px;font-size:13.5px;min-height:44px}.logo{width:min(94%,calc((100vh - 232px)*3.85))}.done{padding:8px 16px}.done h2{font-size:24px}.done .say{margin:0 0 3px;font-size:14px}.stats{margin-bottom:3px}.done .row{margin-top:5px}.done .tip{margin-top:3px;font-size:13px}.b.go{min-height:46px}.deed{padding:6px 18px 8px;font-size:13px}.sigbox canvas{height:min(78px,20vh)}.sigbox{margin-bottom:5px}.deed ol{margin-bottom:3px}.deed .b{min-height:44px}}
 @media(max-width:340px){.deed{padding:12px 16px 14px;font-size:14px}.deed h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#saved{animation-duration:1.9s!important}#toast div{animation-duration:3.4s!important}}
+/* sewn, like everything else */
+.sheet{outline:2.5px dashed #ffffff4a;outline-offset:-11px}
+.b.go{background-image:linear-gradient(#ffffff2e,#ffffff00 46%);box-shadow:0 0 0 3px #fff,0 5px 0 3px #00000040}
+.b.go::after{content:"";position:absolute;inset:4px;border:2px dashed #3a4a1a66;border-radius:inherit;pointer-events:none}
+.b.go{position:relative}
