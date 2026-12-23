@@ -1,5 +1,5 @@
 {
- "cap": 10500,
+ "cap": 14200,
  "seed": 7,
  "models": [
   "eleven_v4",
@@ -1257,6 +1257,385 @@
    "id": "spot.0.1",
    "text": "You clicked on me.",
    "after": "Fine. Yes. I’m a cactus. We don’t have to make it a thing."
+  },
+  {
+   "id": "book.1.1.1",
+   "text": "Can I show you something? It isn’t part of the game.",
+   "after": "It’s only my sketchbook."
+  },
+  {
+   "id": "book.1.1.2",
+   "text": "It’s only my sketchbook.",
+   "before": "Can I show you something? It isn’t part of the game."
+  },
+  {
+   "id": "book.1.2",
+   "text": "This was my view. A garden, through a window. I looked at it every day."
+  },
+  {
+   "id": "book.1.3",
+   "text": "I was on this side. I haven’t drawn me. It isn’t about me."
+  },
+  {
+   "id": "book.1.4.1",
+   "text": "And I used to talk, while I looked. To nobody.",
+   "after": "That’s all a commentary is."
+  },
+  {
+   "id": "book.1.4.2",
+   "text": "That’s all a commentary is.",
+   "before": "And I used to talk, while I looked. To nobody."
+  },
+  {
+   "id": "book.2.1",
+   "text": "There was a woman who looked after the garden."
+  },
+  {
+   "id": "book.2.2",
+   "text": "She talked to everything. The beans. The radio. Me, once or twice."
+  },
+  {
+   "id": "book.2.3",
+   "text": "And she hummed. It was always the same tune."
+  },
+  {
+   "id": "book.2.4",
+   "text": "You’ve been walking along to it this whole time."
+  },
+  {
+   "id": "book.3.1",
+   "text": "Then one day she stuck a picture on the glass."
+  },
+  {
+   "id": "book.3.2",
+   "text": "A flower, with that look on his face. I never found out who made it."
+  },
+  {
+   "id": "book.3.3",
+   "text": "He was right in the middle of my view. So whenever I looked at the garden, he was in it."
+  },
+  {
+   "id": "book.3.4.1",
+   "text": "He only went down to the neck, though.",
+   "after": "So I drew the legs."
+  },
+  {
+   "id": "book.3.4.2",
+   "text": "So I drew the legs.",
+   "before": "He only went down to the neck, though."
+  },
+  {
+   "id": "book.4.1",
+   "text": "That winter, she didn’t come."
+  },
+  {
+   "id": "book.4.2.1",
+   "text": "I wasn’t worried.",
+   "after": "It’s only been nine years."
+  },
+  {
+   "id": "book.4.2.2",
+   "text": "It’s only been nine years.",
+   "before": "I wasn’t worried."
+  },
+  {
+   "id": "book.4.3.1",
+   "text": "Yes. That’s me. I’m a cactus.",
+   "after": "We don’t need much. Everybody says so."
+  },
+  {
+   "id": "book.4.3.2",
+   "text": "We don’t need much. Everybody says so.",
+   "before": "Yes. That’s me. I’m a cactus."
+  },
+  {
+   "id": "book.4.4",
+   "text": "It did get quiet, though."
+  },
+  {
+   "id": "book.5.1",
+   "text": "There was a pencil on the windowsill. So I carried on with the view by myself."
+  },
+  {
+   "id": "book.5.2",
+   "text": "I drew Gary first. Then some bees. Then somebody tall, who wouldn’t look at me."
+  },
+  {
+   "id": "book.5.3",
+   "text": "I gave everybody somebody to wait for. It seemed realistic."
+  },
+  {
+   "id": "book.5.4",
+   "text": "Then I put him in the middle, and I said, action."
+  },
+  {
+   "id": "book.5.5.1",
+   "text": "He didn’t move.",
+   "after": "He’s a picture."
+  },
+  {
+   "id": "book.5.5.2",
+   "text": "He’s a picture.",
+   "before": "He didn’t move."
+  },
+  {
+   "id": "book.6.1.1",
+   "text": "So I put the pencil down.",
+   "after": "And I left him there, on the glass."
+  },
+  {
+   "id": "book.6.1.2",
+   "text": "And I left him there, on the glass.",
+   "before": "So I put the pencil down."
+  },
+  {
+   "id": "book.6.2",
+   "text": "And then one day there was a light, on the other side. And somebody pressed something."
+  },
+  {
+   "id": "book.6.3",
+   "text": "And he moved."
+  },
+  {
+   "id": "book.6.4.1",
+   "text": "I still don’t know who you are.",
+   "after": "I know that you lift your chin when you jump."
+  },
+  {
+   "id": "book.6.4.2",
+   "text": "I know that you lift your chin when you jump.",
+   "before": "I still don’t know who you are."
+  },
+  {
+   "id": "book.7.1",
+   "text": "This is him. The one on the glass. That’s all there ever was."
+  },
+  {
+   "id": "book.7.2",
+   "text": "I didn’t make him. I only drew the legs."
+  },
+  {
+   "id": "book.7.3.1",
+   "text": "Somebody sat down one day, and gave a flower that look on his face.",
+   "after": "And then somebody else pressed a button."
+  },
+  {
+   "id": "book.7.3.2",
+   "text": "And then somebody else pressed a button.",
+   "before": "Somebody sat down one day, and gave a flower that look on his face."
+  },
+  {
+   "id": "book.7.4.1",
+   "text": "If either of those was you, thank you.",
+   "after": "He’s had a lovely time."
+  },
+  {
+   "id": "book.7.4.2",
+   "text": "He’s had a lovely time.",
+   "before": "If either of those was you, thank you."
+  },
+  {
+   "id": "book.8.1",
+   "text": "What was that?"
+  },
+  {
+   "id": "book.8.2.1",
+   "text": "Somebody’s humming.",
+   "after": "That’s the tune."
+  },
+  {
+   "id": "book.8.2.2",
+   "text": "That’s the tune.",
+   "before": "Somebody’s humming."
+  },
+  {
+   "id": "book.8.4",
+   "text": "You’re back."
+  },
+  {
+   "id": "book.4.3.1",
+   "text": "Yes. You’ve met me. I’m the cactus.",
+   "after": "We don’t need much. Everybody says so."
+  },
+  {
+   "id": "audition.thanks",
+   "text": "Thank you, forty three. Very still. We’ll let you know."
+  },
+  {
+   "id": "audition.next.1",
+   "text": "Next, please. Number forty four.",
+   "after": "That’s you."
+  },
+  {
+   "id": "audition.next.2",
+   "text": "That’s you.",
+   "before": "Next, please. Number forty four."
+  },
+  {
+   "id": "audition.why",
+   "text": "We’ve seen a lot of flowers today. What we need is one who can walk."
+  },
+  {
+   "id": "audition.walk",
+   "text": "Put your left thumb anywhere on the left, and lean it to the right."
+  },
+  {
+   "id": "audition.walked.1",
+   "text": "He walks.",
+   "after": "Gary, write that down. He walks."
+  },
+  {
+   "id": "audition.walked.2",
+   "text": "Gary, write that down. He walks.",
+   "before": "He walks."
+  },
+  {
+   "id": "audition.jump",
+   "text": "Now, a jump. Tap anywhere on the right. Hold it a little longer to go higher."
+  },
+  {
+   "id": "audition.jumped.1",
+   "text": "You lifted your chin a bit, just then.",
+   "after": "Everybody does."
+  },
+  {
+   "id": "audition.jumped.2",
+   "text": "Everybody does.",
+   "before": "You lifted your chin a bit, just then."
+  },
+  {
+   "id": "audition.float",
+   "text": "That’s a gap. Jump, and don’t lift your thumb. His petals will do the rest."
+  },
+  {
+   "id": "audition.fell.1",
+   "text": "That’s what the mattress is for.",
+   "after": "Again. Jump, and don’t let go until you’re across."
+  },
+  {
+   "id": "audition.fell.2",
+   "text": "Again. Jump, and don’t let go until you’re across.",
+   "before": "That’s what the mattress is for."
+  },
+  {
+   "id": "audition.floated.1",
+   "text": "You held on.",
+   "after": "So did he."
+  },
+  {
+   "id": "audition.floated.2",
+   "text": "So did he.",
+   "before": "You held on."
+  },
+  {
+   "id": "audition.stretch",
+   "text": "It’s very dark in here. There’s a light cord above him. Stand under it, and hold the Stretch button."
+  },
+  {
+   "id": "audition.lit.1",
+   "text": "There we are.",
+   "after": "We painted all that ourselves."
+  },
+  {
+   "id": "audition.lit.2",
+   "text": "We painted all that ourselves.",
+   "before": "There we are."
+  },
+  {
+   "id": "audition.bite.1",
+   "text": "Now, see the bell? Stretch up into it, and he’ll bite.",
+   "after": "Yes. With his face."
+  },
+  {
+   "id": "audition.bite.2",
+   "text": "Yes. With his face.",
+   "before": "Now, see the bell? Stretch up into it, and he’ll bite."
+  },
+  {
+   "id": "audition.bitten",
+   "text": "Forty three flowers, and not one of them bit anything."
+  },
+  {
+   "id": "audition.bop",
+   "text": "That’s a stunt beetle. Land on his head. He’s been training for this."
+  },
+  {
+   "id": "audition.bumped",
+   "text": "Other way up. Land on top of him."
+  },
+  {
+   "id": "audition.bopped",
+   "text": "Beautiful. He’ll be telling people about that for weeks."
+  },
+  {
+   "id": "audition.table",
+   "text": "All right. Stand on the mark. That’s everything we need."
+  },
+  {
+   "id": "audition.dance",
+   "text": "One more thing. He has two petals left, and every petal is a dance. Hold the Dance button, slide up to the petal, and let go."
+  },
+  {
+   "id": "audition.danced.1",
+   "text": "That cost him a petal.",
+   "after": "It was worth it. Hearts will grow it back."
+  },
+  {
+   "id": "audition.danced.2",
+   "text": "It was worth it. Hearts will grow it back.",
+   "before": "That cost him a petal."
+  },
+  {
+   "id": "audition.gary.1",
+   "text": "Gary, how did he do?",
+   "after": "He’s still writing down, walks."
+  },
+  {
+   "id": "audition.gary.2",
+   "text": "He’s still writing down, walks.",
+   "before": "Gary, how did he do?"
+  },
+  {
+   "id": "audition.part.1",
+   "text": "The others were very good. But you’re the only one who looked up.",
+   "after": "You’ve got the part."
+  },
+  {
+   "id": "audition.part.2",
+   "text": "You’ve got the part.",
+   "before": "The others were very good. But you’re the only one who looked up."
+  },
+  {
+   "id": "audition.sign",
+   "text": "I just need a signature. It’s a short contract. Nobody’s ever read it."
+  },
+  {
+   "id": "audition.signed",
+   "text": "That’s lovely. I can’t read a word of it."
+  },
+  {
+   "id": "audition.set",
+   "text": "See you on set."
+  },
+  {
+   "id": "audition.walk",
+   "text": "Hold down the right arrow key."
+  },
+  {
+   "id": "audition.jump",
+   "text": "Now, a jump. Press Space. Hold it a little longer to go higher."
+  },
+  {
+   "id": "audition.float",
+   "text": "That’s a gap. Jump, and keep holding Space. His petals will do the rest."
+  },
+  {
+   "id": "audition.stretch",
+   "text": "It’s very dark in here. There’s a light cord above him. Stand under it, and hold the up arrow."
+  },
+  {
+   "id": "audition.dance",
+   "text": "One more thing. He has two petals left, and every petal is a dance. Hold E, press the up arrow, and let go."
   }
  ]
 }
