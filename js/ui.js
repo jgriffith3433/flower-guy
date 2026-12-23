@@ -177,7 +177,7 @@ const UI=(()=>{
       el('div.line',{},el('span',{},'Screen shake'),seg('shake',[[1,'On'],[0,'Off']])),
       bigScreen()?el('div.line',{},el('span',{},'Full screen'),bigScreen()):null,
       el('div.line',{},el('span',{},'Start all over',el('small',{},'Forgets everything saved on this device')),btn('Erase',()=>ask('Erase everything?','Scenes, golden hearts, friends and outtakes will all be gone.',['Keep it',()=>settings(goBack)],['Erase it all',()=>{try{localStorage.removeItem(SKEY);for(let i=0;i<7;i++)localStorage.removeItem(Echo.key(i))}catch{}save=freshSave();location.reload()}]))),
-      VERSION?el('p.ver',{},'Version '+VERSION):null
+      VERSION?el('button.ver',{onclick:e=>{const b=e.currentTarget,a=Snd.report;b.textContent='Listening\u2026';setTimeout(()=>{b.replaceChildren('Version '+VERSION,el('br'),'Sound: '+a,el('br'),'One second later: '+Snd.report)},1000)}},'Version '+VERSION):null
     ))));if(top)pop.querySelector('.set').parentNode.scrollTop=top;
   }
   function ask(title,text,a,b){open('',el('div.card',{style:'width:min(100%,460px)',role:'alertdialog','aria-label':title},el('div',{style:'padding:24px 24px 26px;text-align:center'},el('h2',{style:'font-size:30px;margin-bottom:8px'},title),el('p',{style:'color:var(--dim);margin-bottom:18px'},text),el('div.row',{},btn(a[0],a[1],'b.go'),btn(b[0],b[1])))))}

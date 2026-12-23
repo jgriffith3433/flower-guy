@@ -136,7 +136,7 @@ addEventListener('pageshow',e=>{if(e.persisted)Snd.sleep(false)});
 let veil=null;
 function cover(){if(veil)return;Dir.hold();veil=document.createElement('button');veil.id='veil';veil.innerHTML='<span>Tap to carry on</span>';veil.onclick=()=>{veil?.remove();veil=null;last=0;Dir.carry()};document.body.append(veil)}
 addEventListener('pagehide',()=>{if(Run&&mode=='play')UI.saveNow();persist(1)});
-addEventListener('blur',()=>{letGo()});
+let dimAt=0;addEventListener('blur',()=>{letGo();dimAt=performance.now()});addEventListener('focus',()=>{if(Snd.phone&&dimAt&&performance.now()-dimAt>300)Snd.dull();dimAt=0});
 let tall=innerHeight>innerWidth;addEventListener('resize',()=>{const n=innerHeight>innerWidth;if(n!=tall&&mode=='play'&&touchy())setTimeout(()=>React.from('rotate',0,{gap:0,p:2}),700);tall=n});
 $('pz').onclick=()=>UI.pause();
 /* a browser only lets a page make sound after somebody touches it */

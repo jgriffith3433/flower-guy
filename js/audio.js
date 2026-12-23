@@ -108,23 +108,27 @@ const Snd=(()=>{
   /* ---------- switching on (a browser only allows this after a tap or a key press) ---------- */
   /* iPhones have a fault. After a visit to another app, the sound system that a page had says it's running and plays nothing, and waking it
      outside a touch can jam it for good (bugs.webkit.org 276016, 276687, 283419). So a phone never has to wake anything. When somebody leaves,
-     the whole thing is switched off and thrown away. At the first real touch afterwards (tap) it's built again from nothing, half a second
-     of silence opens the speaker, and it's stopped and started once more before the first note. If its clock still stands still,
-     the next touch tries again. gone: there's nothing left that works. */
+     the whole thing is switched off and thrown away. At the first real touch afterwards (tap) it's built again from nothing, a moment of
+     silence opens the speaker, and it's stopped and started once more before the first note. If its clock still stands still,
+     the next touch tries again. gone: there's nothing left that works. dull: a timer or a call made a noise over it, so nudge it. */
   const AC=window.AudioContext||window.webkitAudioContext,PHONE=/iP(hone|ad|od)|Android/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
-  let gone=0,born=-1e9,tries=0,late=0,seenAt=0,seenT=0,okAt=0,nothing=null;
+  let gone=0,born=-1e9,tries=0,late=0,seenAt=0,seenT=0,okAt=0,nothing=null,rate=48000,made=0,dull=0;
+  try{navigator.audioSession?.addEventListener?.('statechange',()=>{if(navigator.audioSession.state=='interrupted')dull=1})}catch{}
   function drop(){
     const old=ac;gone=1;seenAt=0;if(!old)return;want=cur?{n:cur.name,k:cur.k}:want;cur=null;ac=null;for(const k in lastAt)delete lastAt[k];for(const a in ambs)ambs[a]={v:ambs[a].v};
     try{old.close()?.catch?.(()=>{})}catch{}
   }
   function breathe(){
-    try{if(!nothing){const n=4000,b=new Uint8Array(44+n).fill(128,44),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');w(8,'WAVEfmt ');w(36,'data');for(const[o,x]of[[4,36+n],[16,16],[24,8000],[28,8000],[40,n]])v.setUint32(o,x,true);for(const[o,x]of[[20,1],[22,1],[32,1],[34,8]])v.setUint16(o,x,true);nothing=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));nothing.playsInline=true}
+    /* a file with nothing in it, at the speed that the speaker already runs at, or the phone would change that for everybody */
+    try{if(!nothing){const n=Math.round(rate*.2)*2,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');w(8,'WAVEfmt ');w(36,'data');for(const[o,x]of[[4,36+n],[16,16],[24,rate],[28,rate*2],[40,n]])v.setUint32(o,x,true);for(const[o,x]of[[20,1],[22,1],[32,2],[34,16]])v.setUint16(o,x,true);
+        let s='';for(let i=0;i<b.length;i+=4096)s+=String.fromCharCode(...b.subarray(i,i+4096));nothing=new Audio('data:audio/wav;base64,'+btoa(s));nothing.playsInline=true}
       nothing.currentTime=0;nothing.play()?.catch?.(()=>{})}catch{}
   }
+  function nudge(c){const again=()=>{if(c==ac&&c.state!='running')c.resume()?.catch?.(()=>{})};try{c.suspend().then(again,again)}catch{}setTimeout(again,260);setTimeout(again,900)}
   /* watch a new one until its clock moves, and then (kick) stop it and start it again */
   function settle(c,n,kick){setTimeout(()=>{if(c!=ac||document.hidden)return;
     if(c.state!='running'||!(c.currentTime>0)){if(n<25)settle(c,n+1,kick);return}
-    if(!kick)return;const again=()=>{if(c==ac&&c.state!='running')c.resume()?.catch?.(()=>{})};try{c.suspend().then(again,again)}catch{}setTimeout(again,260);setTimeout(again,900)},n?80:100)}
+    if(kick)nudge(c)},n?80:100)}
   /* is time still passing in there? */
   function health(){
     const p=performance.now();if(!ac||document.hidden||ac.startRendering){seenAt=0;return}
@@ -134,9 +138,9 @@ const Snd=(()=>{
   function start(ctx,tap){
     if(gone&&(!tap||performance.now()-born<Math.min(8,tries*tries*.5)*1000))return;
     if(gone)drop();
-    if(ac){if(ac.state!='running'&&(tap||!PHONE))ac.resume?.()?.catch?.(()=>{});return}
+    if(ac){if(ac.state!='running'){if(tap||!PHONE)ac.resume?.()?.catch?.(()=>{gone=1})}else if(tap&&dull&&performance.now()-born>1500){dull=0;nudge(ac)}return}
     const again=late=gone;loud(again);if(again)breathe();try{ac=ctx||new AC({latencyHint:'interactive'})}catch{return}
-    gone=0;seenAt=0;born=performance.now();
+    gone=dull=seenAt=0;born=performance.now();made++;rate=ac.sampleRate;
     const G=(v,to)=>{const g=ac.createGain();g.gain.value=v;g.connect(to);return g};
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;comp.knee.value=10;comp.connect(ac.destination);
     out=G(.95,comp);duckG=G(1,out);mus=G(vol.music,duckG);sfx=G(vol.sfx,out);vox=G(vol.vox,out);amb=G(vol.sfx,duckG);
@@ -145,7 +149,7 @@ const Snd=(()=>{
     c.buffer=ir;const back=G(.9,out);c.connect(back);rev=G(1,c);
     if(want){const w=want;want=null;track(w.n,w.k,0)}
     for(const a in ambs)if(ambs[a].v){const v=ambs[a].v;ambs[a]={v:0};ambient(a,v)}
-    late=0;if(ac.startRendering)return;ac.resume()?.catch?.(()=>{});if(again)settle(ac,0,tries++%2==0);
+    late=0;if(ac.startRendering)return;ac.resume()?.catch?.(()=>{});if(PHONE)try{const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,rate);s.connect(ac.destination);s.start()}catch{}if(again)settle(ac,0,tries++%2==0);
   }
   const on=()=>ac&&ac.state=='running'||ac&&ac.startRendering;
   const now=()=>ac.currentTime;
@@ -307,8 +311,12 @@ const Snd=(()=>{
   return{jobs,start,track,grow,tick,place,ambient,mumble,talk,readAhead,volume,fx:F,play,hit,
     duck(d){if(ac)duckG.gain.setTargetAtTime(d?.34:1,now(),d?.12:.5)},
     /* leaving (1) and coming back (0). A computer simply carries on where it was */
-    sleep(z){if(ac?.startRendering)return;if(PHONE){if(z){drop();tries=0}return}if(ac)try{(z?ac.suspend():ac.resume())?.catch?.(()=>{})}catch{}},
+    sleep(z){if(ac?.startRendering)return;if(z)tries=0;if(PHONE){if(z)drop();return}if(ac)try{(z?ac.suspend():ac.resume())?.catch?.(()=>{gone=1})}catch{gone=1}},
     /* 2: nothing until somebody touches the screen, 1: only just switched on */
     get waiting(){return gone&&!ac?2:ac&&!on()&&performance.now()-born<1500?1:0},phone:PHONE,
+    /* something may have made a noise over it */
+    dull(){dull=1},
+    /* for somebody who can't see the phone that stays silent */
+    get report(){const s=navigator.audioSession;return[ac?ac.state+' '+ac.currentTime.toFixed(1)+' s':'off','start '+made,rate+' Hz',s?s.type+' '+s.state:'no session'].join(', ')},
     get ctx(){return ac},get name(){return cur?.name},get level(){return cur?.k||0},get ready(){return !!ac}};
 })();
