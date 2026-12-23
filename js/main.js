@@ -164,7 +164,7 @@ function frame(n){
     else{t+=dt;if(mode!='pause'&&mode!='card')stepActs(dt)}
     if(card)stepCard(dt);Dir.step(dt);React.step(dt);Snd.tick();
     /* the music grows with the garden */
-    if(mode=='play'&&!lock&&!cine&&!L.fin&&!L.er&&(ticks++%30==0)&&!(L.boss?.on==1))Snd.grow(cl(.1+.42*P.x/L.w+.7*Run.blooms/Math.max(1,L.decor.length),0,1));
+    if(mode=='play'&&!lock&&!cine&&!L.fin&&!L.er&&(ticks++%30==0)&&!(L.boss?.on==1))Snd.grow(cl(.1+.3*P.x/L.w+.4*Run.blooms/Math.max(1,L.decor.length),0,.72));
     if(!(card&&card.out==null&&card.age>.34&&card.jobs))draw();else{base();g.textAlign='center';drawCard(g,sceneV,card)}
     UI.hud();if(mode=='play'&&!cine&&ticks%30==1)noteTick();
   }

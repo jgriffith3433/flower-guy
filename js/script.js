@@ -8,13 +8,13 @@ const by=(touch,keys)=>()=>touchy()?touch:keys;          // different words for 
 const knows=(a,b)=>()=>save.aud==2?a:words(b);           // different words for somebody who has done the audition
 
 const SCENES=[
- {slug:'EXT. A MEADOW. MORNING.',name:'The Bee Who Overslept',track:'morning',amb:{birds:.12,wind:.03}},
- {slug:'EXT. A POND. RAIN.',name:'Two Frogs, One Umbrella',track:'rain',amb:{rain:.3}},
- {slug:'EXT. A CLIFF. GOLDEN HOUR.',name:'The Sunflower Who Wouldn\u2019t Turn',track:'golden',amb:{wind:.2}},
- {slug:'INT. UNDER THE MEADOW. DARK.',name:'A Seed Called Maybe',track:'roots',amb:{cave:.3}},
- {slug:'INT. THE STUDIO. LATER.',name:'The Boss We Cut',track:'studio',amb:{studio:.1}},
- {slug:'EXT. NOTHING YET. WINTER.',name:'The One I Didn\u2019t Finish',track:'paper',amb:{hush:.1}},
- {slug:'EXT. A LAKE. MIDNIGHT.',name:'The Mirror',track:'mirror',amb:{night:.12}}
+ {slug:'EXT. A MEADOW. MORNING.',name:'The Bee Who Overslept',track:'morning',amb:{birds:.045,wind:.015}},
+ {slug:'EXT. A POND. RAIN.',name:'Two Frogs, One Umbrella',track:'rain',amb:{rain:.13}},
+ {slug:'EXT. A CLIFF. GOLDEN HOUR.',name:'The Sunflower Who Wouldn\u2019t Turn',track:'golden',amb:{wind:.08}},
+ {slug:'INT. UNDER THE MEADOW. DARK.',name:'A Seed Called Maybe',track:'roots',amb:{cave:.14}},
+ {slug:'INT. THE STUDIO. LATER.',name:'The Boss We Cut',track:'studio',amb:{studio:.035}},
+ {slug:'EXT. NOTHING YET. WINTER.',name:'The One I Didn\u2019t Finish',track:'paper',amb:{hush:.04}},
+ {slug:'EXT. A LAKE. MIDNIGHT.',name:'The Mirror',track:'mirror',amb:{night:.045}}
 ];
 
 const LOADING=['Waking the Director','Painting the sky by hand','Growing the stems','Asking the bee to arrive on time','Casting the snail','Tuning the wind','Rehearsing the frogs','Teaching a fish some manners','Hiding hearts where you will complain about them','Checking that you are real','Nearly'];
