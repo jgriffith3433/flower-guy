@@ -57,6 +57,7 @@ function snail(q,f){
 
 /* ---------- the enemies ---------- */
 function foeDraw(q,f){
+  if(f.skin=='bear'){bear(q,f);return}
   if(f.kind=='snail'){const on=f.play>0;snail(q,{...f,y:f.y+18+(on?-Math.abs(Math.sin(t*9.7))*4:0)});if(on){/* the needle */line(q,'#fff',6,f.x+30,f.y+16,f.x+31,f.y-8,f.x+9,f.y-4);line(q,'#5a4a6a',3,f.x+30,f.y+16,f.x+31,f.y-8,f.x+9,f.y-4);q.fillStyle='#5a4a6a';el(q,f.x+30,f.y+16,5,3);notes(q,f.x,f.y-22,t,3)}return}
   q.save();q.translate(f.x,f.y);const d=Math.sign(f.vx||(P?P.x:0)-f.x)||1;
   if(f.kind=='spider'){

@@ -66,7 +66,11 @@ const STORY=[
  ending(){
   if(St.gift)return;St.gift=1;const c=prop('couple');act(function*(){film(1);if(St.met){Dir.line('end');yield hush;yield .2}yield*speak(c,BUBBLES.frogs);Dir.line('gift');yield hush;yield*gift('plant',c.x,c.y-70);if(P.x<c.x+T*9)Dir.line('crack')})
  },
- through(){if(St.through)return;St.through=1;Dir.line('gift2')}
+ through(){if(St.through)return;St.through=1;Dir.line('gift2')},
+ /* the small hours */
+ dew(){if(P.x>L.zones[0].a*T||St.small&&L.zones[0].busy)return;St.small=1;L.zones[0].busy=1;act(()=>shrink(L.zones[0]))},
+ sunny(){if(!zoneAt(P.x)||L.zones[0].out)return;L.zones[0].out=1;act(()=>sunUp(L.zones[0]))},
+ race(){if(St.raced||!zoneAt(P.x)||t-(L.rowed??-9)>3)return;St.raced=1;const f=prop('finish');f.won=1;confetti(f.x,f.y-170,40);spill(f.x,f.y-120,12);Snd.fx.applause();Snd.fx.power();say(f.x,f.y-250,'First!',GOLD,2);growPetal()}
 },
 /* ================= 3. the sunflower who wouldn't turn ================= */
 {
@@ -103,7 +107,7 @@ const STORY=[
   const r=L.rise={k:'rise',x,x0:x,y:top?y1:y0,y0,w:T*3,dx:0,dy:0,go:0,v:0,off:top?0:1,step(r,dt,on){
    if(St.up){const low=P.y>(ROWS-15)*T&&P.x>r.x0-7*T&&P.x<r.x0+9*T;
     if(low&&!on&&r.go!=1&&r.y<y0){if(r.go!=-1){r.go=-1;Dir.line('back')}}else if(on&&r.go!=1&&r.y>y1+4){r.go=1;r.v=40}
-    else if(!on&&!r.go&&r.y>=y0-1&&P.ground&&Math.abs(P.y-y0)<12&&P.x>r.x+26&&P.x<r.x+r.w-26){P.y=r.y-1;P.vy=0;P.ground=0}}      // a step up onto the leaf
+    else if(!on&&!r.go&&r.y>=y0-1&&P.ground&&Math.abs(P.y-y0)<12&&P.x>r.x-14&&P.x<r.x+r.w+34){P.x=cl(P.x,r.x+26,r.x+r.w-26);P.y=r.y-1;P.vy=0;P.ground=0}}      // a step up onto the leaf
    if(r.go==1){r.v=Math.min(St.up?260:178,r.v+90*dt);r.y=Math.max(y1,r.y-r.v*dt);Snd.fx.rise((y0-r.y)/(y0-y1));if(r.y<=y1&&St.up)r.go=0}
    else if(r.go==-1){r.y=Math.min(y0,r.y+330*dt);if(r.y>=y0)r.go=0}}};
   L.plats.push(r);return r;
@@ -114,7 +118,7 @@ const STORY=[
   act(function*(){
    m.follow=0;m.fear=1;while(!wander(m,x+r.w*.72,1/30,150)){m.hop=Math.abs(Math.sin(t*9))*9;yield 1/30}m.hop=0;m.y=floor;m.f=-1;
    yield*speak(m,BUBBLES.maybe2);Dir.line('stand');
-   yield ()=>Math.abs(P.x-(x+r.w*.4))<T*1.3&&P.ground;
+   yield ()=>Math.abs(P.x-(x+r.w*.4))<T*2.6&&P.ground;
    film(1);P.x=cl(P.x,x+24,x+r.w-60);P.y=r.y-2;P.vy=0;r.off=0;m.fear=0;puff(m.x,m.y-20,'#ffe9a0',18,260);Snd.fx.power();Dir.line('rise');yield .5;r.go=1;film(0);lock=1;Snd.grow(1);
    yield ()=>r.y<=(ROWS-24)*T;
    lock=0;St.up=1;const s=STORY[3];s.grown(m,1);film(1);yield .9;yield*speak(m,BUBBLES.maybe3);Dir.line('dandy');yield hush;yield .2;puff(m.x,m.y-70,GOLD,24,300);yield*speak(m,BUBBLES.maybe4);yield .2;yield*speak(m,BUBBLES.maybe5);Dir.line('gift');yield hush;yield*gift('fluff',m.x,m.y-70)});

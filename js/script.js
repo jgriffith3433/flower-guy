@@ -91,6 +91,11 @@ const LINES=[
  gift2:'And everything near you opened.|That\u2019s what happens when you plant yourself somewhere.',
  crack:'Those boards are cracked. Jump, and come down like you mean it.',
  garyend:'Gary\u2019s here. Gary can\u2019t swim. I\u2019m not going to ask.',
+ small:'It was only one drop of dew.|But it was the kind that makes you small.',
+ boats:'It was the ants\u2019 regatta. Nobody had told him.',
+ climb:'When you\u2019re small enough, you can climb the rain.',
+ post:'The letter hadn\u2019t shrunk.|That turned out to be useful.',
+ big:'And then the sun came out. And the sun is what makes flowers grow.',
  finish:'Cut. Somebody get him a towel.'
 },
 { /* 3. the cliffs */
@@ -234,13 +239,13 @@ const LINES=[
 
 /* The story: what he says when the commentary is set to "Story only". It is what somebody needs to know, and what the tale can't do without.
    Everything else in here is commentary, and is only heard by people who ask for all of it */
-const MAIN=['start move bee four gift2','start frank gift2','start harold gift2','start fall follow stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
+const MAIN=['start move bee four gift2','start frank small boats climb post big gift2','start harold gift2','start fall follow stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
 /* the few reactions that explain something that just happened, or answer the player */
 const VITAL=['bridge','spare','sewn','news','daily','every','note','notforsale','allgrown'];
 
 /* what the people in the scenes say, in speech bubbles */
 const BUBBLES={
- frank:['She said, meet me at the pond.','Have you seen her?','Green. Damp. Perfect.','Would you give her this?'],frank2:['Any luck?'],
+ frank:['She said, meet me at the pond.','Have you seen her?','Green. Damp. Perfect.','Would you give her this?'],frank2:['Any luck?'],bigfrank:['YOU LOOK VERY FAR AWAY.','IS SHE SMALL TOO?'],
  jo0:['He said, meet me at the pond.','I\u2019ve BEEN at the pond.'],jo:['This is from Franklin?','There are two SIDES?'],
  harold:['There you are.'],
  maybe:['Are you a flower?','What\u2019s it like?','I\u2019m a seed.','I don\u2019t know what kind.','What if I\u2019m the wrong kind?'],

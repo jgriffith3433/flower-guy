@@ -21,6 +21,7 @@ const r=vm.runInThisContext(`((i,sd)=>{
   while(mode=='play'&&t-t0<240){
     if(L.boss?.on==1&&!lock&&!cine&&!clapper&&!P.fell&&!P.cut){bt=t;m=null;if(L.boss.st=='down'){Bot.tick(20);Bot.tick(0)}else Bot.tick(rnd()<.8?Bot.fight():0);continue}
     if(Bot.busy()){Bot.tick(cine&&rnd()<.05?32:0);m=null;continue}
+    if(L.leap&&!St.leapt&&P.ground&&P.x>L.leap[0]-T*2.4){for(let k=0;k<26;k++)Bot.tick(2|4|(k?0:16));for(let k=0;k<200&&!L.falling;k++)Bot.tick(2);m=null;continue}
     if(wait>0){wait-=1/60;Bot.tick(0);continue}
     /* people read the hint about bells: walk under it, look up, lean the way they want to go */
     const b=P.ground&&!P.hook&&L.hooks.find(q=>q.y<P.y-150&&q.y>P.y-250&&Math.abs(q.x-P.x)<170&&!(q.tried>t));

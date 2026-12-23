@@ -47,6 +47,8 @@ function stepFlutter(dt){
   for(const r of L.ripples){const a=r.t*900;r.t+=dt;const b=r.t*900;
     for(const f of L.decor){const d=Math.hypot(f.x-r.x,f.y-r.y);if(d<a||d>=b||FL[f.k].lamp)continue;if(!f.on)openFlower(f);f.k=pick(WILD);f.s=Math.min(2.5,f.s*R(1.25,1.7));f.b=.05;puff(f.x,f.y-40,'#fff',2,70)}
     for(const f of L.foes)if(!f.dead&&!f.in&&f.kind!='bag'&&!f.bossy){const d=Math.hypot(f.x-r.x,f.y-r.y);if(d>=a&&d<b&&d<T*9)kill(f)}}
+  /* butterflies are curious: stand still, and one of them comes to have a look */
+  for(const b of L.flies){b.hx??=b.x;b.hy??=b.y;const near_=!(P.fly>0)&&b.off<=0&&Math.abs(b.hx-P.x)<T*8&&Math.abs(b.hy-P.y)<T*9&&mode=='play',gx=near_&&P.ground?P.x:b.hx,gy=near_&&P.ground?P.y-P.h-20:b.hy,d=Math.hypot(gx-b.x,gy-b.y);if(d>3){const m=Math.min(d,(near_?88:200)*dt);b.x+=(gx-b.x)/d*m;b.y+=(gy-b.y)/d*m}}
   if(L.ripples.length)L.ripples=L.ripples.filter(r=>r.t<1.15);
   L.dream+=((P.fly>0?1:L.changes?.42:0)-L.dream)*Math.min(1,dt*1.6);if(L.hue!=null){const a=L.hueNow??205;let e=((L.hue-a)%360+540)%360-180;L.hueNow=a+e*Math.min(1,dt*2.4)}
   if(P.fly>0&&!calm&&Math.random()<dt*34)bits.push({x:P.x+R(-30,30)-P.face*16,y:P.y-R(10,100),vx:R(-30,30),vy:R(10,60),l:R(.5,1.4),c:pick(['#fff','#ffd6f4','#cfe8ff','#fff3a8']),r:R(3,7),a:0,k:5,g:30});

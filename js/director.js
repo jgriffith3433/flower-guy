@@ -96,7 +96,7 @@ const React={
      case'landed':if(d.dist>9&&d.air>1.5)this.from('breath',0,{gap:4,chance:.5});break;
      case'boost':this.from('boost',0,{gap:2});break;case'sunrun':Snd.fx.glow();this.from('sunrun',0,{gap:1.5});break;case'bowled':this.from('bowled',0,{gap:1});break;case'wall':this.from('wall',0,{gap:2.5});break;
      case'planted':if(d>5)this.from('planted',0,{gap:3});break;case'caught':if(!L.leap||!Run.said.leapt)this.from('caught',0,{gap:.4,chance:.8});break;
-     case'ride':friend(d);if(d=='worm')this.line('worm2',1.4);break;
+     case'ride':if(FRIENDS[d])friend(d);if(d=='worm')this.line('worm2',1.4);break;
      case'swim':this.line('swim');break;case'carol':friend('carol');this.line('carol',.6);break;
      case'bop':if(d=='pike')friend('carol');if(d=='mole')friend('keith');break;
      case'points':if(i==0)this.line('points');break;

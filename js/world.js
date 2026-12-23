@@ -266,7 +266,7 @@ function stepPlats(dt){
   for(const m of L.plats){
     const ox=m.x,oy=m.y,on=P.plat==m;
     if(m.k=='leaf'){const k=(1-Math.cos(t*1.25+m.ph))/2*m.d;m.x=m.x0+(m.vert?0:k);m.y=m.y0-(m.vert?k:0)}
-    else if(m.k=='cloud'){m.z=Math.max(0,m.z-dt*2.2);m.y=m.y0+Math.sin(t*1.1+m.ph)*7+m.z*12}
+    else if(m.k=='cloud'||m.k=='daisy'){m.z=Math.max(0,m.z-dt*2.2);m.y=m.y0+Math.sin(t*1.1+m.ph)*7+m.z*12}
     else if(m.k=='pad'){m.z=cl(m.z+(on?44:-52)*dt,0,62);m.y=m.y0+m.z+Math.sin(t*2+m.ph)*2;m.off=m.z>48;if(on&&m.z<3)L.rings?.push({x:m.x+m.w/2,t:0})}
     else if(m.k=='crumb'){if(on&&!m.f)m.f=.001;if(m.f){m.f+=dt;if(m.f>.62){m.v+=1100*dt;m.y+=m.v*dt;if(m.y>m.y0+14*T)m.off=1}if(m.f>3.4){m.f=0;m.v=0;m.y=m.y0;m.off=0;m.back=t}}}
     else if(m.k=='ride'){
@@ -276,7 +276,7 @@ function stepPlats(dt){
       else if(m.go==3){m.u-=m.v*1.6*dt/m.len;if(m.u<=0){m.u=0;m.go=0}}
       const p=m.at(m.u);m.x=p[0];m.y=p[1]}
     else if(m.k=='flip')m.off=L.side!=m.grp;
-    m.step?.(m,dt,on);m.dx=m.x-ox;m.dy=m.y-oy;if(on&&!m.off){P.x+=m.dx;P.y+=m.dy}
+    m.step?.(m,dt,on);m.dx=m.x-ox;m.dy=m.y-oy;if(Math.abs(m.dx)>T*3||Math.abs(m.dy)>T*3)m.dx=m.dy=0;if(on&&!m.off){P.x+=m.dx;P.y+=m.dy}
   }
 }
 
@@ -443,7 +443,7 @@ function step(dt){
 function camera(dt){
   const v=sceneV,k=Math.min(1,dt*(L?.camK||6));if(!P)return;
   cam.look+=((P.face*v.w*.1+cl(P.vx/285,-1,1)*v.w*.05)*(v.w<640?1.4:1)-cam.look)*Math.min(1,dt*2.4);
-  const fx=L.cam?.x??P.x+cam.look-v.w*.44;cam.x+=(cl(fx,0,Math.max(0,L.w-v.w))-cam.x)*k;
+  const fx=L.cam?.x??P.x+cam.look-v.w*.44;const[lo,hi]=L.zones.length?spanAt(P.x):[0,L.w];cam.x+=(cl(fx,lo,Math.max(lo,hi-v.w))-cam.x)*k;
   /* up and down: follow the ground he stands on, not every little jump */
   if(P.ground||P.hook||P.swim||P.fly>0)cam.base+=(P.y-cam.base)*Math.min(1,dt*(P.hook||P.fly>0?6:4));
   const see=v.h+v.top;/* how far below the base line we can see */

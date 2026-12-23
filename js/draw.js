@@ -25,28 +25,27 @@ function draw(){
   else if(mode=='book'||mode=='card'&&!L&&Book.out!=null&&t-Book.out<4)drawBook(g,v);
   else if(mode=='title'||mode=='credits'||!L)drawTitle(g,v);
   else drawScene(v);
-  base();if(L&&Portal.on&&(mode=='win'||mode=='results'))drawTrip(g,v);if(Wheel.on&&mode=='play'){g.textAlign='center';drawWheel(g,v)}if(clapper)drawJaws(g,v,clapper);if(card)drawCard(g,v,card);
+  base();if(L&&Portal.on&&(mode=='win'||mode=='results'))drawTrip(g,v);if(Wheel.on&&mode=='play'){g.textAlign='center';drawWheel(g,v)}if(clapper)drawJaws(g,v,clapper);if(L?.sign&&!clapper)drawSign(g,v);if(card)drawCard(g,v,card);
 }
 
 /* ================= a scene ================= */
 let zoom=1;
 function drawScene(v){
-  const i=L.i,A=PLACE[i],q=g;
-  zoom+=((L.zoom||1)-zoom)*.05;if(Math.abs(zoom-1)>.002){const fx=P.x-cam.x,fy=P.y-cam.y-70;q.translate(fx,fy);q.scale(zoom,zoom);q.translate(-fx,-fy)}
-  A.sky(q);A.back(q);if(L.odd.length)drawOdd(q,v);drawSpot(q,v,A.spot);
-  HAZE[i]?.(q,v);
+  const i=L.i,zn=zoneAt(P.x),Zn=zn&&ELSE[zn.k],A=Zn||PLACE[i],li=Zn?Zn.li:i,q=g;
+  zoom+=((L.zoom||1)-zoom)*(L.zoomK||.05);if(Math.abs(zoom-1)>.002){const fx=P.x-cam.x,fy=P.y-cam.y-70*(P.tiny??1);q.translate(fx,fy);q.scale(zoom,zoom);q.translate(-fx,-fy)}
+  A.sky(q);A.back(q);if(L.odd.length&&!Zn)drawOdd(q,v);if(Zn)spotAt=null;else{drawSpot(q,v,A.spot);HAZE[i]?.(q,v)}
   const sh=calm||!save.set.shake?0:shake*26,sx=-cam.x+R(-sh,sh),sy=-cam.y+R(-sh,sh);
   q.save();q.translate(sx,sy);
   const x0=cam.x-60,x1=cam.x+v.w+60,seen=(x,m=0)=>x>x0-m&&x<x1+m;
   q.lineJoin='round';
-  for(const p of L.props)if(seen(p.x,520))PROP[p.k]?.(q,p);
+  for(const p of L.props)if(!p.over&&seen(p.x,520))PROP[p.k]?.(q,p);
   if(L.goal&&seen(L.goal,260))drawGoal(q,i);
-  const th=LOOK[i];for(const f of L.decor)if(seen(f.x))drawFlower(q,f,L.dark&&f.y<(ROWS-L.dark+1)*T?LOOK[0]:th,(P.x-f.x)/130);
+  const th=LOOK[li];for(const f of L.decor)if(seen(f.x))drawFlower(q,f,L.dark&&f.y<(ROWS-L.dark+1)*T?LOOK[0]:th,(P.x-f.x)/130);
   STORYART[i]?.behind?.(q,v,seen);
   for(const f of L.flags)if(seen(f.x))drawMark(q,f,i);
   for(const h of L.thorns)if(seen(h.x))q.drawImage(bramble(i,h.x/T%3|0),h.x-7,h.y-48,T+14,56);
   for(const s of L.springs)if(seen(s.x))drawSpring(q,s);
-  drawTiles(q,v,i);
+  drawTiles(q,v,li);for(const p of L.props)if(p.over&&seen(p.x,300))PROP[p.k](q,p);
   for(const m of L.plats)if(m.x+m.w>x0-120&&m.x<x1+120)drawPlat(q,m,i);
   for(const w of L.waves)if(seen(w.x,400)){const k=w.t/.7;q.globalAlpha=(1-k)*.8;q.strokeStyle='#fff3a8';q.lineWidth=5*(1-k)+1;q.beginPath();q.ellipse(w.x,w.y-3,40+k*300,6+k*20,0,Math.PI,TAU);q.stroke();q.globalAlpha=1}
   if(L.dream>.02){q.restore();drawDream(q,v);q.save();q.translate(sx,sy)}drawRipples(q);
@@ -69,7 +68,7 @@ function drawScene(v){
   if(L.party)partyLights(q,v);
   if(Run.time<1.5)drawArrive(q);
   if(!L.mirror)drawHero(q);
-  if(!L.paper&&i!=4&&i!=AUD)drawTufts(q,v,i);
+  if(!L.paper&&i!=4&&i!=AUD)drawTufts(q,v,li);
   STORYART[i]?.front?.(q,v,seen);
   /* nobody knows that there is a room there, until they are in it */
   for(const r of L.rooms)if(r.cover>0&&(r.x+r.n)*T>x0&&r.x*T<x1){q.globalAlpha=r.cover;const inn=(x,y)=>x>=r.x&&x<r.x+r.n&&y>=r.y&&y<r.y+r.m,full=(x,y)=>inn(x,y)||(L.col[x]?.[y]==1);
@@ -86,8 +85,7 @@ function drawScene(v){
   STORYART[i]?.words?.(q,v);
   for(const p of pops){q.globalAlpha=Math.min(1,p.l*3);const hw=Math.min(v.w/2,p.s.length*7+16);q.save();q.translate(cl(p.x,cam.x+hw,cam.x+v.w-hw),p.y);if(flipped())q.scale(-1,1);lettering(q,p.s,0,0,27,p.c);q.restore()}q.globalAlpha=1;
   q.restore();
-  drawFront(q,i,L.paper?.7:cine?.5:1);
-  WEATHER[i]?.(q,v);
+  if(Zn){Zn.front?.(q,v);Zn.air?.(q,v)}else{drawFront(q,i,L.paper?.7:cine?.5:1);WEATHER[i]?.(q,v)}
   if(L.flip>.001)turnOver(q,v);
   base();vignette(q,v,i);
   if(flash>0){q.globalAlpha=Math.min(1,flash);q.fillStyle=L.dark?'#fff3d0':'#fff';q.fillRect(0,v.top,v.w,v.h);q.globalAlpha=1}
@@ -148,7 +146,8 @@ function inkLines(q,v){
 
 /* ---------- things to stand on ---------- */
 function drawPlat(q,m,i){
-  if(m.k=='leaf'){q.save();q.translate(m.x+m.w/2,m.y);const w=m.w;
+  if(m.k=='boat'||m.k=='drop'||m.k=='daisy')drawElse(q,m);
+  else if(m.k=='leaf'){q.save();q.translate(m.x+m.w/2,m.y);const w=m.w;
     if(i==6){q.fillStyle=lin(q,-4,20,'#dfe8ff','#7f93d8');rrect(q,-w/2,0,w,17,8);q.fill();stamp(q,glow('#cfdcff',60),0,8)}
     else{q.fillStyle=lin(q,-6,24,i==2?'#ffcf6a':'#b6e07a',i==2?'#c4702a':'#4d8f45');q.beginPath();q.moveTo(-w/2-10,4);q.quadraticCurveTo(-20,-8,w/2-8,0);q.quadraticCurveTo(w/2+10,0,w/2+16,-6);q.quadraticCurveTo(w/2,28,-10,26);q.quadraticCurveTo(-w/2,22,-w/2-10,4);q.fill();line(q,'#ffffff70',2,-w/2,6,0,6,w/2+8,2);for(let k=-2;k<3;k++)line(q,'#ffffff48',1.4,k*20,5,k*20+10,14,k*20+7,20)}q.restore()}
   else if(m.k=='cloud'){const c=puffSpr(m.w),k=m.z;q.save();q.translate(m.x+m.w/2,m.y+26);q.scale(1+k*.16,1-k*.3);q.drawImage(c,-m.w/2-30,-50,m.w+60,96);q.restore()}
@@ -158,7 +157,7 @@ function drawPlat(q,m,i){
   else if(m.k=='flip'){const on=!m.off,A=m.grp==0;q.save();q.translate(m.x,m.y);
     if(on){q.fillStyle='#8a6238';q.fillRect(0,4,m.w,14);q.fillStyle=A?'#e2475a':'#3f7fd0';rrect(q,0,0,m.w,13,3);q.fill();q.fillStyle='#ffffff40';q.fillRect(3,2,m.w-6,3);q.fillStyle='#fff';q.font='800 11px '+TYPE;q.textAlign='center';q.fillText(A?'ACTION':'CUT',m.w/2,10.6)}
     else{q.setLineDash([7,6]);q.strokeStyle=A?'#ff8a98a0':'#8fc0ffa0';q.lineWidth=2.4;rrect(q,1,1,m.w-2,13,3);q.stroke();q.setLineDash([])}q.restore()}
-  else if(m.k=='ride'){if(m.who=='duchess')duchess(q,m);else if(m.who=='worm')worm(q,m);else if(!L.paper)duck(q,m)}
+  else if(m.k=='ride'){if(m.who=='duchess')duchess(q,m);else if(m.who=='letter')bigLetter(q,m);else if(m.who=='worm')worm(q,m);else if(!L.paper)duck(q,m)}
   else if(m.k=='rise'&&(m.go||St.up)){const x=m.x+m.w/2,b=(ROWS-4)*T;/* Maybe's stem */
     line(q,'#3f7d3a',16,x,b,x+Math.sin(t*2)*4,(b+m.y)/2,x,m.y+10);line(q,'#8fcf6a',6,x-3,b,x-3+Math.sin(t*2)*4,(b+m.y)/2,x-3,m.y+10);
     for(let y=b-90,k=0;y>m.y+50;y-=120,k++){const s=k%2?1:-1;q.fillStyle='#5fae4a';q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+s*40,y-46,x+s*88,y-30);q.quadraticCurveTo(x+s*50,y+4,x,y);q.fill()}
@@ -319,7 +318,7 @@ function bubble(q,x,y,s,age,k=1){
   q.save();q.translate(x,y);q.scale(flipped()?-o:o,o);q.fillStyle='#ffffff';q.strokeStyle=INK;q.lineWidth=3;rrect(q,-w/2,-h,w,h,14);q.fill();q.stroke();q.beginPath();q.moveTo(-9,-2);q.lineTo(0,14);q.lineTo(9,-2);q.fill();q.beginPath();q.moveTo(-10,0);q.lineTo(0,14);q.lineTo(10,0);q.stroke();q.fillStyle='#fff';q.fillRect(-8,-4,16,5);
   q.fillStyle=INK;let n=Math.floor(age*34);lines.forEach((l,i)=>{if(n>0)q.fillText(l.slice(0,n),0,-h+size*1.05+9+i*size*1.22);n-=l.length});q.restore();
 }
-const HINT={walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell'],boost:['Jump, then tap jump again','Jump, then Space again'],plant:['Jump, then pull the stick down','Jump, then \u2193'],sun:['Run, and don\u2019t stop','Run, and don\u2019t stop'],fluff:['Hold jump all the way across','Hold Space all the way across'],grip:['Lean on the wall, tap jump to climb','Lean on the wall, Space to climb']};
+const HINT={walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell'],boost:['Jump, then tap jump again','Jump, then Space again'],plant:['Jump, then pull the stick down','Jump, then \u2193'],sun:['Run, and don\u2019t stop','Run, and don\u2019t stop'],fluff:['Hold jump all the way across','Hold Space all the way across'],rain:['Bounce on the raindrops','Bounce on the raindrops'],grip:['Lean on the wall, tap jump to climb','Lean on the wall, Space to climb']};
 function drawHint(q,h){if(save.aud==2&&BASICS[h.k])return;const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 19px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24,w,34,17);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.translate(x,0);if(flipped())q.scale(-1,1);q.fillText(s,0,y);q.restore()}
 
 /* ---------- the Director, in the background, where he thinks nobody can see ---------- */
@@ -416,8 +415,8 @@ const STORYART=[
 {},
 {
  mid(q){const f=L.fly;if(f){q.save();q.translate(lerp(f.x,f.x2,f.u),lerp(f.y,f.y2,f.u)-Math.sin(f.u*Math.PI)*90);q.rotate(f.u*TAU);letter(q);q.restore()}
-  if(St.letter==1&&!f){q.save();q.translate(P.x+P.face*24,P.y-86-P.n);q.scale(.8,.8);q.rotate(-.2*P.face);letter(q);q.restore()}
-  if(L.carol){const c=L.carol,k=c.t/1.3;carol(q,c.x,L.water+50-Math.sin(k*Math.PI)*110,-Math.PI/2+k*Math.PI,k<.4?1:.2,1.1)}}
+  if(St.letter==1&&!f&&!(L.zones[0]&&P.x>L.zones[0].a*T&&P.x<L.zones[0].b*T)){q.save();q.translate(P.x+P.face*24,P.y-86-P.n);q.scale(.8,.8);q.rotate(-.2*P.face);letter(q);q.restore()}
+  if(L.carol){const c=L.carol,k=c.t/1.3;{const big=zoneAt(c.x)?2.7:1;carol(q,c.x,L.water+50*big-Math.sin(k*Math.PI)*110*(big>1?1.7:1),-Math.PI/2+k*Math.PI,k<.4?1:.2,1.1*big)}}}
 },
 {
  behind(q,v,seen){/* wind, drawn as little lines */for(const u of L.gusts){if(!seen(u.x))continue;q.globalAlpha=Math.min(.75,u.l*1.4)*Math.min(1,(1-u.l)*5+.15);if(u.leaf){q.save();q.translate(u.x,u.y);q.rotate(u.a);q.fillStyle=['#ffb84a','#e8743a','#ffd98a'][Math.floor(u.a)%3];el(q,0,0,7,3.6);q.restore()}else{const k=.12;line(q,'#fff6d8',2.4,u.x,u.y,u.x-u.vx*k*.5+Math.sin(u.a)*3,u.y-u.vy*k*.5,u.x-u.vx*k,u.y-u.vy*k)}}q.globalAlpha=1}

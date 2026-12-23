@@ -202,7 +202,7 @@ const PLACE=[
 }];
 
 /* paint everything a scene needs; returns small jobs so a loading picture can keep moving */
-const sceneJobs=i=>[...PLACE[i].jobs(),...PLACE[i].front.map((f,k)=>()=>soft('bg'+i+'front'+k,f[2],f[3],q=>f[4](q,f[2],f[3]),9,.3,f[0]))];
+const sceneJobs=i=>[...PLACE[i].jobs(),...Object.values(ELSE).filter(z=>z.i==i).flatMap(z=>z.jobs()),...PLACE[i].front.map((f,k)=>()=>soft('bg'+i+'front'+k,f[2],f[3],q=>f[4](q,f[2],f[3]),9,.3,f[0]))];
 function dropScene(i){forget('bg'+i);forget('w'+i)}
 /* the out-of-focus things nearest the camera */
 function drawFront(q,i,hush=1){
