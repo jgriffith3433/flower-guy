@@ -261,6 +261,8 @@ function move(dt){
     if(!P.ground)for(const m of L.plats){if(m.off)continue;if(P.x>m.x-8&&P.x<m.x+m.w+8&&(oy<=m.y+7||op==m)&&P.y>=m.y-(op==m?9:0)){P.y=m.y;P.vy=0;P.ground=1;P.plat=m;P.slick=0;if(op!=m)m.land?.(m)}}
     if(P.ground&&!was&&ovy>200){P.sq=.3;puff(P.x,P.y,'#ffffff',3,80);Snd.fx.land()}
     if(P.ground&&!P.plat){const x=Math.floor(P.x/T);if([-1,0,1].every(i=>solid(x+i,ty)&&!solid(x+i,ty-1))&&!L.thorns.some(h=>Math.abs(h.x+T/2-P.x)<T*1.8)&&!L.nosafe?.(x)){P.sx=(x+.5)*T;P.sy=P.y}}
+    /* flying over firm ground counts as well: that is where he'd be put back */
+    if(!SIM&&!P.ground&&!P.swim&&!L.mirror&&Math.abs(P.x-P.sx)>T*6){const x=Math.floor(P.x/T),g=groundUnder(P.x,P.y-4),q=g/T;if(g!=null&&g-P.y<T*17&&!(L.water&&g>L.water)&&[-1,0,1].every(i=>solid(x+i,q)&&groundUnder((x+i+.5)*T,P.y-4)==g)&&!L.thorns.some(h=>Math.abs(h.x+T/2-P.x)<T*1.8)&&!L.nosafe?.(x)){P.sx=(x+.5)*T;P.sy=g}}
   }else{
     const ty=Math.floor((P.y-P.h)/T);
     for(let x=a;x<=b;x++)if(solid(x,ty)){bonk(x,ty);P.y=(ty+1)*T+P.h;P.vy=40;break}

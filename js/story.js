@@ -105,7 +105,7 @@ const STORY=[
  /* the leaf that Maybe grows. Once she is up there, it comes back down for anyone who falls in again */
  leaf(top){
   const x=(L.hole+5.4)*T,y0=(ROWS-4)*T-4,y1=(ROWS-24)*T-2;
-  const r=L.rise={k:'rise',x,x0:x,y:top?y1:y0,y0,w:T*3,dx:0,dy:0,go:0,v:0,off:top?0:1,step(r,dt,on){
+  const r=L.rise={k:'rise',x,x0:x,y:top?y1:y0,y0,w:T*3.6,dx:0,dy:0,go:0,v:0,off:top?0:1,step(r,dt,on){
    if(St.up){const low=P.y>(ROWS-15)*T&&P.x>r.x0-7*T&&P.x<r.x0+9*T;
     if(low&&!on&&r.go!=1&&r.y<y0){if(r.go!=-1){r.go=-1;Dir.line('back')}}else if(on&&r.go!=1&&r.y>y1+4){r.go=1;r.v=40}
     else if(!on&&!r.go&&r.y>=y0-1&&P.ground&&Math.abs(P.y-y0)<12&&P.x>r.x-40&&P.x<r.x+r.w+76){P.x=cl(P.x,r.x+26,r.x+r.w-26);P.y=r.y-1;P.vy=0;P.ground=0}}      // a step up onto the leaf
@@ -122,7 +122,7 @@ const STORY=[
    yield ()=>Math.abs(P.x-(x+r.w*.4))<T*2.6&&P.ground;
    film(1);P.x=cl(P.x,x+24,x+r.w-60);P.y=r.y-2;P.vy=0;r.off=0;m.fear=0;puff(m.x,m.y-20,'#ffe9a0',18,260);Snd.fx.power();Dir.line('rise');yield .5;r.go=1;film(0);lock=1;Snd.grow(1);
    yield ()=>r.y<=(ROWS-24)*T;
-   lock=0;St.up=1;const s=STORY[3];s.grown(m,1);film(1);yield .9;yield*speak(m,BUBBLES.maybe3);Dir.line('dandy');yield hush;yield .2;puff(m.x,m.y-70,GOLD,24,300);yield*speak(m,BUBBLES.maybe4);yield .2;yield*speak(m,BUBBLES.maybe5);Dir.line('gift');yield hush;yield*gift('fluff',m.x,m.y-70)});
+   lock=0;St.up=1;P.sx=(L.hole+10.5)*T;P.sy=(ROWS-24)*T;const s=STORY[3];s.grown(m,1);film(1);yield .9;yield*speak(m,BUBBLES.maybe3);Dir.line('dandy');yield hush;yield .2;puff(m.x,m.y-70,GOLD,24,300);yield*speak(m,BUBBLES.maybe4);yield .2;yield*speak(m,BUBBLES.maybe5);Dir.line('gift');yield hush;yield*gift('fluff',m.x,m.y-70)});
  },
  grown(m,now){m.follow=0;m.grow=1;m.at=t;m.f=1;m.x=(L.hole+5.4)*T+T*2.4;m.y=(ROWS-24)*T;if(now)save.flowers.dandelion??=Date.now();
   if(!L.rise)this.leaf(1);L.rise.go=0}
