@@ -60,6 +60,8 @@ node test/run.js
 
 This plays the whole game without a browser in about three seconds. It replays recorded performances of every scene, collects every golden heart, deleted scene and postcard, reads the whole sketchbook, reloads from every save point, falls into every hole, and tries the touch controls. If you change a scene so that a recording no longer works, it works out a new one by itself. To check a single scene, add its number, as in `node test/run.js 3`.
 
+`node test/storm.js` plays every scene while everything goes wrong: he is hit, dropped, paused, turned sideways, closed and opened again, with moves that he shouldn't have yet. Anything that gets stuck is a bug. It takes about two minutes.
+
 `node test/feel.js` plays every scene like a clumsy person and shows how many petals each one costs, and where. It is the quickest way to see whether a scene is fair.
 
 To try the game on your own computer, download the repository and open `index.html`. When you change a file, raise the number after `?v=` in `index.html`, so that nobody gets half of an old version.
