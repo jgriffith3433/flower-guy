@@ -372,12 +372,22 @@ const POOL={
 };
 /* ---------- the moves his friends give him ---------- */
 const GIFTS={
- boost:{name:'Four\u2019s Push',from:'From Four, who believes in you',how:by('Tap jump again in the air','Press Space again in the air')},
- plant:{name:'Plant Yourself',from:'From Franklin and Josephine',how:by('In the air, pull the stick straight down','In the air, press the down arrow'),more:'Flowers nearby open. Jump as you land to go very high.'},
- sun:{name:'Golden Hour',from:'From Harold, who saved it for you',how:'Keep running and you catch the light',more:'Nothing small can stop you.'},
- fluff:{name:'A Bit of Fluff',from:'From Maybe\u2019s own head',how:by('Hold jump. You float much further','Hold Space. You float much further')},
- grip:{name:'The Weed\u2019s Grip',from:'From the Weed, with both hands',how:by('Lean into a wall to hold on. Tap jump to climb','Lean into a wall to hold on. Press Space to climb')},
- net:{name:'The Pencil',from:'From me',how:'If you fall, I\u2019ll draw a line under you',more:'Once between marks. I can\u2019t be everywhere.'}
+ boost:{petal:'Four\u2019s yellow petal',name:'A push in mid-air',from:'From Four, who believes in you',how:by('Tap jump again in the air','Press Space again in the air')},
+ plant:{petal:'The frogs\u2019 blue petal',name:'Plant yourself',from:'From Franklin and Josephine',how:by('In the air, pull the stick straight down','In the air, press the down arrow'),more:'Flowers nearby open. Jump as you land to go very high.'},
+ sun:{petal:'Harold\u2019s orange petal',name:'Golden hour',from:'From Harold, who saved it for you',how:'Keep running and you catch the light',more:'Nothing small can stop you.'},
+ fluff:{petal:'Maybe\u2019s white petal',name:'A bit of fluff',from:'From Maybe\u2019s own head',how:by('Hold jump. You float much further','Hold Space. You float much further')},
+ grip:{petal:'The Weed\u2019s red petal',name:'The Weed\u2019s grip',from:'From the Weed, with both hands',how:by('Lean into a wall to hold on. Tap jump to climb','Lean into a wall to hold on. Press Space to climb')},
+ net:{petal:'A violet petal',name:'The pencil',from:'From me',how:'If you fall, I\u2019ll draw a line under you',more:'Once between marks. I can\u2019t be everywhere.'}
+};
+/* ---------- the dances: one for every color of petal. What they are called, and what they do ---------- */
+const DANCES={
+ pink:['The Wiggle','Flowers open all around you, and pay you for it'],
+ yellow:['The Waggle','Every heart you can see comes to you'],
+ orange:['The Fever','Nothing can hurt you for a while'],
+ red:['The Stomp','Everybody small falls over'],
+ violet:['The Statue','The whole world stands still, except for you'],
+ blue:['The Splash','One enormous jump'],
+ white:['The Twirl','You can fly, for as long as you hold jump']
 };
 /* the ones he was born with */
 const BASICS={

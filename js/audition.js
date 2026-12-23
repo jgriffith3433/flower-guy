@@ -24,6 +24,8 @@ LINES[AUD]={
  bumped:'Other way up. Land on top of him.',
  bopped:'Beautiful. He\u2019ll be telling people about that for weeks.',
  table:'All right. Stand on the mark. That\u2019s everything we need.',
+ dance:by('One more thing. He has two petals left, and every petal is a dance. Hold the Dance button, slide up to the petal, and let go.','One more thing. He has two petals left, and every petal is a dance. Hold E, press the up arrow, and let go.'),
+ danced:'That cost him a petal.|It was worth it. Hearts will grow it back.',
  gary:'Gary, how did he do?||He\u2019s still writing down, walks.',
  part:'The others were very good. But you\u2019re the only one who looked up.|You\u2019ve got the part.',
  sign:'I just need a signature. It\u2019s a short contract. Nobody\u2019s ever read it.',
@@ -37,7 +39,8 @@ const COACH={
  jump:['Tap to jump','to jump',['Space'],0],
  float:['Hold to float','keep holding to float',['Space'],0,1],
  stretch:['Hold to stretch','hold to stretch',['\u2191'],0,1],
- bite:['Hold, under the bell','hold, under the bell',['\u2191'],0,1]
+ bite:['Hold, under the bell','hold, under the bell',['\u2191'],0,1],
+ dance:['Hold, slide up, let go','hold E, press \u2191, let go',['E','\u2191'],0,1]
 };
 
 /* ================= the stage ================= */
@@ -151,7 +154,7 @@ STORY[AUD]={
   if(low&&P.ground&&!L.sunk){L.sunk=1;m.z=1.5;Snd.fx.land();const S=this;act(function*(){lock=1;yield .3;lock=0;S.bounce()});if(L.coach=='float'&&!L.fellOnce){L.fellOnce=1;Dir.chop();act(function*(){yield .5;Dir.line('fell',{must:1})})}}if(!low||!P.ground&&P.y<9*T)L.sunk=0;
   /* the hand shows what to do, and steps back as soon as he is doing it */
   const c=L.coach,w=c&&COACH[c]?c:c=='bop'&&t-L.told>7?'jump':null;Coach.show(w&&!cine?w:null);
-  if(w)Coach.rest(w=='walk'?Math.abs(dirNow())>.3:w=='jump'?!P.ground:w=='float'?P.glide:P.n>20);
+  if(w)Coach.rest(w=='dance'?Wheel.on||P.dance:w=='walk'?Math.abs(dirNow())>.3:w=='jump'?!P.ground:w=='float'?P.glide:P.n>20);
   Coach.near(c=='stretch'?Math.abs(P.x-k.x)<T*1.5:c=='bite'?L.hooks.some(h=>Math.abs(h.x-P.x)<T*1.4):c=='float'?P.x>L.at.float+T:1);
  },
  /* the mattress sends him straight back for another go */
@@ -160,16 +163,17 @@ STORY[AUD]={
  /* a beetle in a helmet can't hurt anybody */
  bump(x){P.inv=.9;P.vy=-300;P.vx=(P.x<x?-1:1)*250;P.ouch=.35;Snd.fx.squeak();Snd.fx.stomp();if(!L.bumped){L.bumped=1;Dir.chop();act(function*(){yield .3;Dir.line('bumped',{must:1})})}},
  *finale(){
-  L.coach='end';Dir.line('table',{must:1});yield ()=>P.x>L.mark-T*.6&&P.ground;L.coach=null;film(1);while(Math.abs(P.x-L.mark)>2){P.x+=cl(L.mark-P.x,-2.6,2.6);P.step+=.12;P.face=sgn(L.mark-P.x);yield 1/60}P.face=1;L.done=7;Snd.fx.save();
-  L.zoom=1.18;yield hush;yield .3;Dir.line('gary',{must:1});yield hush;yield .4;Dir.line('part',{must:1});yield 1;yield hush;this.cheer();Snd.fx.win();P.sq=.4;yield 1;Dir.line('sign',{must:1});yield hush;
+  L.coach='end';Dir.line('table',{must:1});yield ()=>P.x>L.mark-T*.6&&P.ground;L.coach=null;film(1);while(Math.abs(P.x-L.mark)>2){P.x+=cl(L.mark-P.x,-2.6,2.6);P.step+=.12;P.face=sgn(L.mark-P.x);yield 1/60}P.face=1;Snd.fx.save();yield hush;yield .3;
+  Dir.line('dance',{must:1});yield hush;film(0);Aud.reveal('nod');P.has.fill(1);L.coach='dance';yield ()=>P.dance;L.coach=null;yield ()=>!P.dance;film(1);L.done=7;this.cheer();Snd.fx.applause(60);yield .5;Dir.line('danced',{must:1});yield hush;
+  L.zoom=1.18;yield .3;Dir.line('gary',{must:1});yield hush;yield .4;Dir.line('part',{must:1});yield 1;yield hush;this.cheer();Snd.fx.win();P.sq=.4;yield 1;Dir.line('sign',{must:1});yield hush;
   Aud.contract();yield ()=>L.signed;yield .3;Dir.line('signed',{must:1});yield hush;Dir.line('set',{must:1});yield hush;yield .2;Aud.finish(2)}
 };
 
 /* ================= everything around it: buttons, the hand, and the contract ================= */
 const Aud={
- start(){this.clear();document.body.classList.add('aud','noj','nos');const s=this.skip=UI.btn('Skip',()=>this.finish(1),'b skip');document.body.append(s)},
+ start(){this.clear();document.body.classList.add('aud','noj','nos','nod');const s=this.skip=UI.btn('Skip',()=>this.finish(1),'b skip');document.body.append(s)},
  reveal(c){if(document.body.classList.contains(c)){document.body.classList.remove(c);Snd.fx.spring();spots=null}},
- clear(){Coach.show(null);this.skip?.remove();this.skip=null;this.box?.remove();this.box=null;document.body.classList.remove('aud','noj','nos')},
+ clear(){Coach.show(null);this.skip?.remove();this.skip=null;this.box?.remove();this.box=null;document.body.classList.remove('aud','noj','nos','nod')},
  /* 1: skipped, 2: got the part */
  finish(n){if(this.going)return;this.going=1;const first=!save.aud;save.aud=Math.max(save.aud||0,n);if(n==2)award('part');persist(1);acts=[];Dir.hush();lock=1;slate(()=>{this.going=0;this.clear();L=null;P=null;UI.title();if(first&&n==2)Snd.grow(.8)},n<2,n==2?'You got the part':null)},
  contract(){
@@ -193,10 +197,10 @@ function signature(q,S,x,y,w,h,lw=5,c='#22305f'){
 const Coach={
  k:null,box:null,
  show(k){
-  if(k==this.k)return;this.k=k;this.box?.remove();this.box=null;const B=document.body.classList;for(const c of['walk','jump','float','stretch'])B.remove('c-'+c);if(!k)return;
+  if(k==this.k)return;this.k=k;this.box?.remove();this.box=null;const B=document.body.classList;for(const c of['walk','jump','float','stretch','dance'])B.remove('c-'+c);if(!k)return;
   const{el}=UI,C=COACH[k],how=k=='bite'?'stretch':k;
   if(touchy()){
-   B.add('c-'+how);spots=null;measure();const tall=innerHeight>innerWidth,p=how=='walk'?{x:save.set.swap?innerWidth-92:92,y:innerHeight-(tall?98:86)}:spots?.[how=='stretch'?'s':'j']||{x:0,y:0};
+   B.add('c-'+how);spots=null;measure();const tall=innerHeight>innerWidth,p=how=='walk'?{x:save.set.swap?innerWidth-92:92,y:innerHeight-(tall?98:86)}:spots?.[how=='stretch'?'s':how=='dance'?'d':'j']||{x:0,y:0};
    this.box=el('div.coach.k-'+how+(p.x>innerWidth/2?'.r':''),{'aria-hidden':'true',style:'left:'+p.x+'px;top:'+p.y+'px'},el('i'),el('span',{html:'<svg width="58" height="75" viewBox="0 0 60 78"><path d="M22 5c5 0 8 3.400 8 8v23l13 2.600c8 1.600 12 6 11 13.400l-2 13c-1 7-6 11-13 11H28c-5 0-9-2-12-6L5 54c-2.500-4-1.700-7 1.300-8.600 3-1.600 6-.8 8 2L14 13c0-4.600 3-8 8-8z" fill="#fff" stroke="#1e1f21" stroke-width="4.500" stroke-linejoin="round"/></svg>'}),el('b',{},C[0]));
   }else this.box=el('div.coach.keys.k-'+how,{'aria-hidden':'true'},el('div',{},C[2].map((s,i)=>el('kbd'+(i==C[3]?'.on':''),{},s))),el('b',{},C[1]));
   document.body.append(this.box)},

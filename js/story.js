@@ -12,7 +12,7 @@ function hurry(){if(typeof UI!='undefined'&&UI.giftOpen){UI.giftDone();return}Di
 function*gift(k,x,y){
   film(1);P.vx=0;L.zoom=1.35;const g=L.gift={k,x0:x,y0:y,u:0};Snd.fx.power();yield .35;
   for(let u=0;u<1;u+=1/52){g.u=smooth(u);yield 1/60}
-  g.u=1;Snd.fx.gold();flash=.6;P.happy=1.4;P.sq=.35;puff(P.x,P.y-70,GOLD,26,400);puff(P.x,P.y-70,PINK,16,300,1);const had=save.can[k];save.can[k]??=Date.now();Run.net=nets();persist();yield .55;L.gift=null;
+  g.u=1;Snd.fx.gold();flash=.6;P.happy=1.4;P.sq=.35;puff(P.x,P.y-70,GOLD,26,400);puff(P.x,P.y-70,PINK,16,300,1);const had=save.can[k];save.can[k]??=Date.now();if(!had)(save.ring??=[])[ownPetals()-1]=GIVES[k];P.has.fill(1);shed(GIVES[k],10,260);Run.net=nets();persist();yield .55;L.gift=null;
   if(!had){UI.gift(k);yield ()=>!UI.giftOpen}
   L.zoom=1;film(0);
 }
@@ -210,7 +210,7 @@ const STORY=[
   }
   const d=L.duck;if(d&&!d.ready){d.drawn=Math.min(1,d.drawn+dt/1.35);Snd.fx.scratch();const a=d.drawn*TAU;L.pen={x:d.x+d.w/2+Math.cos(a-2.6)*d.w*.62,y:d.y+6+Math.sin(a-2.6)*36,a:.5};if(d.drawn>=1){d.ready=1;d.off=0;Snd.fx.croak()}}
   /* the eraser */
-  const e=L.er;if(e){
+  const e=L.er;if(e&&!(e.on==1&&(L.frozen>0||P.dance))){
    if(e.on==1){e.v=Math.min(226-13*cl(Run.takes-2,0,5),e.v+6*dt);const lag=P.x-e.x;e.x+=(e.v+(lag>9*T?150:lag>6*T?40:0))*dt;Snd.fx.rub();shake=Math.max(shake,.03);
     for(let x=e.from;(x+1)*T<e.x-10;x++){if(L.col[x]?.length){L.keep[x]=L.col[x];L.col[x]=[];for(let i=0;i<3;i++)puff(x*T+24,R(3,10)*T,'#f7a8b8',2,120)}e.from=x+1}
     for(const h of L.hearts)if(!h.got&&h.x<e.x){h.got=2}

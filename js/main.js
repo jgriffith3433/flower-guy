@@ -17,7 +17,7 @@ function stepCard(dt){
 /* keys, thumbs and game pads each keep their own list; a control is on if any of them says so */
 const kb={},pad={},gp={};let stickX=0,padX=0;
 function sync(){for(const k in keys){const on=kb[k]||pad[k]||gp[k]?1:0;if(keys[k]!=on)press(k,on)}axis=stickX||padX}
-function letGo(){for(const o of[kb,pad,gp])for(const k in o)o[k]=0;stickX=padX=0;stick=null;fingers.clear();for(const k in keys)keys[k]=0;axis=0;jbuf=0;paint()}
+function letGo(){for(const o of[kb,pad,gp])for(const k in o)o[k]=0;stickX=padX=0;stick=null;fingers.clear();for(const k in keys)keys[k]=0;axis=0;jbuf=0;Wheel.close();paint()}
 const MAP={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',' ':'jump',z:'jump',k:'jump',ArrowUp:'up',w:'up',x:'up',l:'up',ArrowDown:'down',s:'down',c:'down'};
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;wakeUp(e);const k=e.key.length==1?e.key.toLowerCase():e.key;
@@ -25,9 +25,15 @@ addEventListener('keydown',e=>{
   if(mode=='prologue'&&(k==' '||k=='Enter')){e.preventDefault();if(!e.repeat)poke(innerWidth/2,innerHeight*.66);return}
   if(mode=='book'){if(k==' '||k=='Enter'||k=='ArrowRight'){e.preventDefault();if(!e.repeat)Book.tap()}else if(k=='Escape')Book.end();return}
   if(UI.shown&&/^Arrow/.test(k)){const b=[...$('pop').querySelectorAll('button:not([disabled]),input')],i=b.indexOf(document.activeElement);if(document.activeElement?.type=='range'&&/Left|Right/.test(k))return;e.preventDefault();b[(i+(/Right|Down/.test(k)?1:-1)+b.length)%b.length]?.focus();return}
-  if(mode!='play')return;const m=MAP[k];if(m){e.preventDefault();document.body.classList.remove('touch');if(!e.repeat){kb[m]=1;sync()}}
+  if(mode!='play')return;
+  /* E, or Shift, holds the wheel open. The arrows point at a petal, and letting go dances it. The number keys are a short cut */
+  if((k=='e'||k=='Shift')&&!e.repeat){e.preventDefault();document.body.classList.remove('touch');if(Wheel.on){Wheel.release();if(Wheel.on)Wheel.close()}else Wheel.open('keys');return}
+  if(Wheel.on){e.preventDefault();const m=MAP[k];if(m=='jump'||k=='Enter'){if(Wheel.sel)Wheel.release()}else if(m&&/^Arrow|^[wasd]$/.test(k)){wk[m]=1;Wheel.lean((wk.right||0)-(wk.left||0),(wk.down||0)-(wk.up||0),.5)}return}
+  if(/^[1-7]$/.test(k)&&!e.repeat){dance(HUES[k-1]);return}
+  const m=MAP[k];if(m){e.preventDefault();document.body.classList.remove('touch');if(!e.repeat){kb[m]=1;sync()}}
 });
-addEventListener('keyup',e=>{const m=MAP[e.key.length==1?e.key.toLowerCase():e.key];if(m&&kb[m]){kb[m]=0;sync()}});
+const wk={};
+addEventListener('keyup',e=>{const q=e.key.length==1?e.key.toLowerCase():e.key;if((q=='e'||q=='Shift')&&Wheel.on){for(const k in wk)wk[k]=0;Wheel.release();return}if(wk[MAP[q]])wk[MAP[q]]=0;const m=MAP[e.key.length==1?e.key.toLowerCase():e.key];if(m&&kb[m]){kb[m]=0;sync()}});
 
 /* ---------- thumbs ----------
    One side of the screen is an analog stick that appears wherever the thumb lands and follows it.
@@ -37,7 +43,7 @@ let stick=null;const fingers=new Map(),taps=new Map();
 const REACH=46,DEAD=7;
 const upper=()=>innerHeight*(innerHeight>innerWidth?.36:.15);              // above this line, touching is only pointing
 const stickSide=x=>save.set.swap?x>innerWidth*.54:x<innerWidth*.46;
-let spots=null;function measure(){const f=id=>{const r=$(id).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,r:r.width/2}};spots=touchy()?{j:f('aj'),s:f('as')}:null}
+let spots=null;function measure(){const f=id=>{const r=$(id).getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2,r:r.width/2}};spots=touchy()?{j:f('aj'),s:f('as'),d:f('ad')}:null}
 addEventListener('resize',()=>{spots=null;measureSoon()});const measureSoon=()=>setTimeout(()=>{spots=null;paint()},120);
 function steer(e){
   const s=stick;let dx=e.clientX-s.x,dy=e.clientY-s.y;
@@ -49,7 +55,9 @@ function steer(e){
 }
 function aim(e,f){
   if(!spots?.j?.r)measure();const S=spots,dj=Math.hypot(e.clientX-S.j.x,e.clientY-S.j.y),ds=Math.hypot(e.clientX-S.s.x,e.clientY-S.s.y);
-  if(!f.k){f.k=ds<S.s.r*1.42&&ds<dj?'up':'jump';f.y=e.clientY;f[f.k]=1;return}
+  if(f.k=='dance'){Wheel.lean(mx(e.clientX)-mx(f.x),e.clientY-f.y);return}
+  if(!f.k){const dd=S.d?.r?Math.hypot(e.clientX-S.d.x,e.clientY-S.d.y):1e9;f.x=e.clientX;if(dd<S.d?.r*1.12&&dd<dj&&dd<ds){f.k='dance';f.y=e.clientY;Wheel.open(e.pointerId,e.clientX,e.clientY);return}
+    f.k=ds<S.s.r*1.42&&ds<dj?'up':'jump';f.y=e.clientY;f[f.k]=1;return}
   /* sliding up from Jump stretches as well; sliding from Stretch onto Jump jumps as well */
   if(f.k=='jump'){f.up=e.clientY<f.y-42||ds<S.s.r*1.1;f.down=e.clientY>f.y+40}else if(dj<S.j.r)f.jump=1;
 }
@@ -64,6 +72,7 @@ addEventListener('pointerdown',e=>{
   if(e.pointerType!='mouse'&&!touchy()){document.body.classList.add('touch');measureSoon()}
   wakeUp(e);point(e);if(e.target.closest?.('button,input,#load,.contract')||e.target.closest?.('#pop')&&e.target.id!='pop')return;e.preventDefault();taps.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),far:0,free:e.pointerType=='mouse'||e.clientY<upper()});if(e.pointerType=='mouse'||e.clientY<upper())pointer.look=t;
   if(L?.hold&&mode=='play'){STORY[6].pressed();return}
+  if(Wheel.on&&mode=='play'&&(Wheel.stay||e.pointerType=='mouse')){Wheel.touch(e.clientX,e.clientY);return}
   if(mode!='play'||e.pointerType=='mouse')return;if(cine){hurry();return}
   if(e.clientY<upper())return;
   if(stickSide(e.clientX)){if(!stick){stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};steer(e)}}
@@ -76,7 +85,7 @@ addEventListener('pointermove',e=>{
   if(stick?.id==e.pointerId){steer(e);thumbs()}else if(fingers.has(e.pointerId)){aim(e,fingers.get(e.pointerId));thumbs()}
 });
 const lift=e=>{
-  const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(stick?.id==e.pointerId){stick=null;stickX=0;pad.up1=pad.down1=0;thumbs()}if(fingers.delete(e.pointerId))thumbs();
+  const p=taps.get(e.pointerId);taps.delete(e.pointerId);if(fingers.get(e.pointerId)?.k=='dance'){fingers.delete(e.pointerId);if(e.type=='pointercancel')Wheel.close();else Wheel.release();thumbs();return}if(stick?.id==e.pointerId){stick=null;stickX=0;pad.up1=pad.down1=0;thumbs()}if(fingers.delete(e.pointerId))thumbs();
   if(p&&e.type=='pointerup'&&p.far<14&&performance.now()-p.t<420)poke(mx(e.clientX),e.clientY,p.free);
 };
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
@@ -111,7 +120,7 @@ addEventListener('contextmenu',()=>{if(mode=='play'&&!touchy())React.from('right
 /* game pads */
 function readPad(){
   const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!p)return;const b=i=>p.buttons[i]?.pressed?1:0,a=p.axes[0]||0;padX=Math.abs(a)>.2?a:b(15)-b(14);
-  gp.jump=b(0)||b(1);gp.down=b(13)||(p.axes[1]||0)>.65?1:0;gp.up=b(2)||b(3)||b(12)||(p.axes[1]||0)<-.6?1:0;const st=b(9);if(st&&!gp.st){if(mode=='play')UI.pause();else if(mode=='pause')UI.resume()}gp.st=st;if(UI.shown&&gp.jump&&!gp.jw)document.activeElement?.click?.();gp.jw=gp.jump;if(mode=='play')sync();
+  gp.jump=b(0)||b(1);gp.down=b(13)||(p.axes[1]||0)>.65?1:0;gp.up=b(2)||b(3)||b(12)||(p.axes[1]||0)<-.6?1:0;const wh=b(4)||b(5);if(wh&&!gp.wh)Wheel.open('pad');if(wh&&Wheel.on){Wheel.lean(p.axes[0]||0,p.axes[1]||0,.45);gp.jump=gp.up=gp.down=0;padX=0}if(!wh&&gp.wh&&Wheel.id=='pad'){Wheel.release();Wheel.close()}gp.wh=wh;const st=b(9);if(st&&!gp.st){if(mode=='play')UI.pause();else if(mode=='pause')UI.resume()}gp.st=st;if(UI.shown&&gp.jump&&!gp.jw)document.activeElement?.click?.();gp.jw=gp.jump;if(mode=='play')sync();
 }
 
 /* going away and coming back */
@@ -151,9 +160,10 @@ function frame(n){
   const ms=last?Math.min(250,n-last):16;last=n;const dt=Math.min(.1,ms/1000);
   /* on a slow phone, trade a little sharpness for smoothness */
   if(mode=='play'&&ms<200){slowT=slowT*.97+ms*.03;if(slowT>23&&sharp>1){sharp-=.25;slowT=14}}
+  Wheel.tick();
   if(!window.manual){
     readPad();
-    if((mode=='play'||mode=='win')&&!card?.jobs||clapper||(card&&card.out!=null&&mode=='play')){acc=Math.min(.1,acc+dt);while(acc>=1/120){step(1/120);acc-=1/120}}
+    if((mode=='play'||mode=='win')&&!card?.jobs||clapper||(card&&card.out!=null&&mode=='play')){acc=Math.min(.1,acc+dt*slowmo);while(acc>=1/120){step(1/120);acc-=1/120}}
     else{t+=dt;if(mode!='pause'&&mode!='card')stepActs(dt)}
     if(card)stepCard(dt);Dir.step(dt);React.step(dt);Snd.tick();
     /* the music grows with the garden */

@@ -185,6 +185,12 @@ const Snd=(()=>{
     jump(){syn({f:270,f2:540,d:.13,v:.09});drum('shk',.08,.6)},
     land(){if(every('land',.09))drum('kick',.22,1.5)},
     boost(){drum('brush',.2,1.4);syn({t:'sawtooth',f:190,f2:400,d:.17,v:.035});syn({t:'sine',f:470,f2:1020,d:.2,v:.08})},
+    /* four beats, a bass line, and a little tune that belongs to the color */
+    dance(h){
+      if(!on())return;const o=wet(.4),b=.325,i=Math.max(0,HUES.indexOf(h)),T=[[0,2,4,5],[4,5,4,6],[0,4,2,6],[0,0,3,0],[6,4,2,1],[2,4,6,8],[0,2,4,7]][i],I=['mar','kal','trp','pno','vox','mar','box'][i];
+      for(let k=0;k<4;k++){drum('kick',.5,1,k*b);drum('clap',.26,1,k*b+b/2);drum('shk',.12,1,k*b+b*.25);drum('shk',.12,1,k*b+b*.75);play('bas',chordNote(0,36)+(k==3?7:0),now()+k*b,b*.8,.55,o);play(I,chordNote(T[k],67),now()+k*b,b*.6,.34,o);play(I,chordNote(T[k]+1,67),now()+k*b+b*.5,b*.4,.2,o)}drum('tam',.2,1,b*3.4)},
+    pop(){syn({t:'sine',f:520,f2:1500,d:.07,v:.16});syn({t:'sine',f:900,f2:300,d:.1,v:.07,at:.05});drum('drip',.3,1.6)},
+    no(){syn({t:'triangle',f:240,f2:170,d:.13,v:.1});syn({t:'triangle',f:200,f2:140,d:.16,v:.1,at:.12})},
     dive(){syn({t:'sine',f:640,f2:180,d:.17,v:.08});drum('brush',.2,.6)},
     crack(){drum('wood',.4,.6);drum('snare',.22,.7);drum('rim',.2,.6,.04)},
     glow(){if(!on())return;const o=wet(.6);[2,4,6].forEach((i,j)=>play('kal',chordNote(i,72),now()+j*.05,0,.16,o));play('str',chordNote(0,60),now(),.9,.06,o)},

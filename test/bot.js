@@ -8,7 +8,7 @@ const Bot={
   tick(b){
     if(this.tape)this.tape.push(b);
     if(b&16)press('jump',0),press('jump',1);
-    keys.left=b&1?1:0;keys.right=b&2?1:0;keys.jump=b&4?1:0;keys.up=b&8?1:0;keys.down=b&64?1:0;if(b&32)hurry();
+    keys.left=b&1?1:0;keys.right=b&2?1:0;keys.jump=b&4?1:0;keys.up=b&8?1:0;keys.down=b&64?1:0;if(b&32)hurry();if(b&128)dance(wearing().find(Boolean));
     step(1/60);Dir.step(1/60);
   },
   MOVES:(()=>{const a=[];
@@ -56,7 +56,8 @@ const Bot={
     const aim=way?()=>{const w=way[wp],x=w[0]*T,y=(ROWS-w[1])*T,ht=P.y-P.h-P.n;return w[2]?Math.hypot(x-P.x,y-P.y)+(P.ground?0:41):Math.hypot(x-P.x,y-cl(y,ht+10,P.y-8))}:null;
     while(mode=='play'&&t-s0<sec&&!until?.()){
       if(L.boss?.on==1&&!lock&&!cine&&!clapper&&!P.fell&&!P.cut){bt=t;m=null;if(L.boss.st=='down'){this.tick(16|4);this.tick(0)}else this.tick(this.fight());continue}
-      if(this.busy()){this.tick(cine&&++n%9==0?32:0);m=null;continue}
+      if(this.busy()||P.dance){this.tick(cine&&++n%9==0?32:0);m=null;continue}
+      if(L.coach=='dance'&&canDance()){this.tick(128);m=null;continue}
       if(L.leap&&!St.leapt&&P.ground&&P.x>L.leap[0]-T*2.4){for(let k=0;k<26;k++)this.tick(2|4|(k?0:16));for(let k=0;k<200&&!L.falling;k++)this.tick(2);m=null;bt=t;continue}
       if(aim){if(wp<way.length-1&&aim()<44){wp++;m=null;wt=t}if(wp&&t-wt>7){wp=0;m=null;wt=t}}
       if(!m||ms>=(P.ground?.16:.13)&&(P.ground||P.hook||ms>.2)&&!(m.lockd>ms)){m={...this.think(goal,aim)};ms=0;m.lockd=0;if((m.j!=null||m.climb)&&(P.ground||m.climb))m.lockd=m.p!=null?m.p+.3:m.climb?1.6:m.j2!=null?m.j2+.12:m.j>.4?m.j+.25:Math.min(.5,m.j+Math.min(m.h,.34));if(m.u!=null&&m.j==null)m.lockd=m.v}

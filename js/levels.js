@@ -66,7 +66,11 @@ function build(i){
       for(let j=0;j<2;j++){const r=rnd(x*2+j+i*77+y),px=(x+.2+j*.5+r*.2)*T,thin=L.thin?.(x)??.3;if(r<thin||no(px))continue;
         const set=L.flora?.(x,y+1)||KINDS[i];L.decor.push({x:px,y:(ROWS-1-y)*T,k:set[Math.floor(rnd(x*5+j*3+i)*set.length)],s:.72+rnd(x+j*9)*.5,b:0,push:0,tilt:(rnd(x*3+j)-.5)*.5})}}}
   if(L.water&&!L.mirror)for(let x=2;x<L.x;x++){if(!L.col[x]?.length&&rnd(x*3)>.62&&!L.plats.some(m=>m.k=='pad'&&x*T>m.x-60&&x*T<m.x+m.w+20))L.decor.push({x:(x+.5)*T,y:L.water+8,k:'waterlily',s:.8+rnd(x)*.4,b:0,push:0,tilt:0})}
-  L.total=L.hearts.length;return L;
+  L.total=L.hearts.length;
+  /* bubbles, a little too high to reach by accident: most of them have a petal in them, and the rest are full of hearts */
+  L.bubs=[];if(i<7){const top=x=>{const c=L.col[x]||[];for(let y=1;y<=c.length;y++)if(c[y-1]&&![4,6].includes(c[y-1])&&!c[y]&&!c[y+1]&&!c[y+2]&&!c[y+3]&&!c[y+4]&&!c[y+5])return y;return 0},clear=(x,y)=>![...L.hearts,...L.golds,...L.hooks,...L.springs,...L.flags,...L.npcs,...L.foes.filter(f=>f.kind!='beetle'&&f.kind!='snail'),L.reel,L.card].some(o=>o&&Math.abs(o.x-x)<T*1.7&&Math.abs(o.y-y)<T*3);
+    [.13,.22,.31,.4,.49,.58,.67,.76,.86].forEach((f,k)=>{for(let d=0;d<26;d++){const x=Math.round(L.x*f)+(d%2?-1:1)*Math.ceil(d/2),h=top(x);if(!h||top(x-1)!=h||top(x+1)!=h||L.nobub?.(x))continue;const X=(x+.5)*T,Y=(ROWS-h-3.4)*T;if(!clear(X,Y))continue;L.bubs.push({x:X,y:Y,k:k%3==2?'hearts':'petal',n:k,ph:k*1.7});break}})}
+  return L;
 }
 
 const PLAN=[

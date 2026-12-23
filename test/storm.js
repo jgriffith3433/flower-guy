@@ -31,6 +31,8 @@ try{r=vm.runInThisContext(`((i,sd)=>{
     plant(){if(P.ground&&!lock){for(let k=0;k<18;k++)Bot.tick(4);for(let k=0;k<30&&!P.ground;k++)Bot.tick(16)}},
     push(){if(P.ground&&!lock){for(let k=0;k<14;k++)Bot.tick(6);Bot.tick(2);for(let k=0;k<14;k++)Bot.tick(6)}},
     card(){if(!lock&&!UI.giftOpen){UI.gift(MOVES[Math.floor(rnd()*6)]);for(let k=0;k<70;k++){t+=1/60;Dir.step(1/60)}UI.giftDone()}},
+    dance(){const w=wearing().filter(Boolean);dance(w[Math.floor(rnd()*w.length)]);for(let k=0;k<96&&P.dance;k++)Bot.tick(0)},dance2(){this.dance()},
+    wheel(){Wheel.open('x');for(let k=0;k<5;k++)Wheel.lean(rnd()*200-100,rnd()*200-100);Wheel.release();Wheel.close();for(let k=0;k<96&&P.dance;k++)Bot.tick(0)},
     shut(){if(!lock)Dir.hush()}
   };
   const names=Object.keys(things).filter(k=>i<7||!['again','close','last'].includes(k));
@@ -39,6 +41,7 @@ try{r=vm.runInThisContext(`((i,sd)=>{
     if(P.pet<0||P.pet>maxPet())return{stuck:P.pet+' petals of '+maxPet(),did};
     held=lock||cine||P.fell||P.cut||UI.giftOpen?held+1/60:0;if(held>75)return{stuck:'held for '+Math.round(held)+' s at '+Math.round(P.x/T)+' '+JSON.stringify({lock,cine,fell:P.fell,cut:P.cut,puppet:!!P.puppet,acts:acts.length,dir:Dir.busy}),did};
     if(UI.giftOpen){t+=1;UI.giftDone()}
+    if(L.coach=='dance'&&canDance()){Bot.tick(128);continue}
     if(i==7&&Aud.box){signed=1;Aud.sign();for(let k=0;k<1500&&mode!='title';k++)PLAY.idle();return{done:mode=='title',did,time:t-t0,at:0}}
     if(t>next&&!clapper){next=t+3+rnd()*9;const k=names[Math.floor(rnd()*names.length)];did.push(k+' at '+Math.round(P.x/T)+','+Math.round(ROWS-P.y/T));things[k]();m=null;if(mode!='play'&&mode!='win')return{stuck:'mode '+mode+' after '+k,did};continue}
     if(i<7&&L.boss?.on==1&&!lock&&!cine&&!clapper&&!P.fell&&!P.cut){bt=t;m=null;if(L.boss.st=='down'){Bot.tick(20);Bot.tick(0)}else Bot.tick(Bot.fight());continue}

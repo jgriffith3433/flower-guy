@@ -26,11 +26,10 @@ const canBuy=k=>canGrow(k)&&save.purse>=price(k);
 
 /* ---------- the numbers behind his body ---------- */
 const grown=k=>rookie()?0:up(k);
-const maxPet=()=>MAXP+up('petals')+(Run?.sewn||0);                     // one or two more are sewn on for somebody who is having a hard time
 const runV=()=>RUN*(1+.03*grown('legs')),jumpV=()=>JUMP+16*grown('legs');
 const neckMax=()=>NECK+26*grown('neck');
 const fallV=()=>(115-9*grown('float'))*(has('fluff')?.6:1);                // how fast he comes down with his petals open
-const regrow=()=>25-5*up('roots');                                      // hearts for a new petal
+const regrow=()=>16-3*up('roots');                                      // hearts for a new petal
 const pull=()=>66+38*grown('scent');                                       // how far away hearts notice him
 const pushV=()=>740+45*up('bee');                                       // how hard Four can push
 const nets=()=>1+up('net');                                             // catches between one mark and the next
