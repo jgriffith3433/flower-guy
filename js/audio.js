@@ -106,8 +106,17 @@ const Snd=(()=>{
   /* an iPhone keeps web pages quiet while it's switched to silent, unless somebody asks for them */
   function loud(){try{if(navigator.audioSession)navigator.audioSession.type=save.set.loud?'playback':'ambient'}catch{}}
   /* ---------- switching on (a browser only allows this after a tap or a key press) ---------- */
-  function start(ctx){
-    if(ac){if(ac.state!='running')ac.resume?.();return}
+  /* When somebody comes back from another app, a phone often hands over a sound system that says it's running and plays nothing.
+     Asking it nicely doesn't help. So on the first touch after that, everything is built again: tap is true for the touches that a phone accepts. */
+  let stale=0,seenAt=0,seenT=0;
+  function renew(){
+    const old=ac;want=cur?{n:cur.name,k:cur.k}:want;cur=null;ac=null;for(const k in lastAt)delete lastAt[k];for(const a in ambs)ambs[a]={v:ambs[a].v};
+    start();if(!ac){ac=old;return}stale=0;try{old.close?.()?.catch?.(()=>{})}catch{}
+  }
+  /* is time still passing in there? */
+  function health(){const p=performance.now();if(!ac||document.hidden||ac.startRendering){seenAt=0;return}if(ac.state=='closed'){stale=1;return}if(!seenAt||ac.currentTime!=seenT){seenAt=p;seenT=ac.currentTime}else if(p-seenAt>900)stale=1}
+  function start(ctx,tap){
+    if(ac){if(tap&&stale)return renew();if(ac.state!='running')ac.resume?.()?.catch?.(()=>{});return}
     loud();try{ac=ctx||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return}
     const G=(v,to)=>{const g=ac.createGain();g.gain.value=v;g.connect(to);return g};
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;comp.knee.value=10;comp.connect(ac.destination);
@@ -153,7 +162,7 @@ const Snd=(()=>{
     for(const q of cur.parts){const on=k>=TH[q.p.l||0]&&!(q.p.until!=null&&k>=q.p.until),v=on?q.p.v:0;if(v!=q.v){q.v=v;q.g.gain.setTargetAtTime(v,now(),fast?.02:v?1.1:.5)}}
   }
   function tick(){
-    if(!cur||!on())return;
+    health();if(!cur||!on())return;
     const n=now(),spb=60/cur.tr.bpm;
     for(const q of cur.parts){const P=q.p;
       for(let guard=0;guard<400;guard++){
@@ -187,58 +196,59 @@ const Snd=(()=>{
     boost(){drum('brush',.2,1.4);syn({t:'sawtooth',f:190,f2:400,d:.17,v:.035});syn({t:'sine',f:470,f2:1020,d:.2,v:.08})},
     /* four beats, a bass line, and a little tune that belongs to the color */
     dance(h){
-      if(!on())return;const o=wet(.4),b=.325,i=Math.max(0,HUES.indexOf(h)),T=[[0,2,4,5],[4,5,4,6],[0,4,2,6],[0,0,3,0],[6,4,2,1],[2,4,6,8],[0,2,4,7]][i],I=['mar','kal','trp','pno','vox','mar','box'][i];
+      if(!on())return;const o=wet(.4),b=.325,i=Math.max(0,HUES.indexOf(h)),T=[[0,2,4,5],[4,5,4,6],[0,4,2,6],[0,0,3,0],[6,4,2,1],[2,4,6,8],[0,2,4,7]][i],I=['mar','cla','trp','pno','vox','mar','flu'][i];
       for(let k=0;k<4;k++){drum('kick',.5,1,k*b);drum('clap',.26,1,k*b+b/2);drum('shk',.12,1,k*b+b*.25);drum('shk',.12,1,k*b+b*.75);play('bas',chordNote(0,36)+(k==3?7:0),now()+k*b,b*.8,.55,o);play(I,chordNote(T[k],67),now()+k*b,b*.6,.34,o);play(I,chordNote(T[k]+1,67),now()+k*b+b*.5,b*.4,.2,o)}drum('tam',.2,1,b*3.4)},
     /* two and a half bars that somebody left in a drawer in 1967 */
     groove(){
       if(!on())return;const o=wet(.3),b=60/118,n=now()+.02;for(let k=0;k<7;k++){drum('kick',.55,1,k*b);if(k%2)drum('snare',.34,1.15,k*b);drum('tam',.2,1,k*b+b/2);for(let j=0;j<4;j++)drum('hat',j%2?.12:.2,1,k*b+j*b/4);if(k%4==2)drum('kick',.4,1,k*b+b*.75)}
       const B=[0,0,12,10,7,0,3,5,0,0,12,10,7,5,3,0];B.forEach((m,i)=>i*b*.5<3.4&&play('bas',40+m,n+i*b/2,b*.42,.62,o));[[0,[64,67,70]],[1.5,[64,67,70]],[2,[69,72,76]],[3.5,[69,72,76]],[4,[64,67,70]],[5.5,[62,66,69]],[6,[64,68,71]]].forEach(([t0,c])=>c.forEach(m=>{play('har',m,n+t0*b,b*.4,.15,o);play('gtr',m+12,n+t0*b,b*.3,.2,o)}));[76,79,81,83,86,88].forEach((m,i)=>play('trp',m,n+(4+i*.33)*b,b*.3,.16,o));play('vox',64,n+.1,2.6,.12,o)},
-    whack(){drum('wood',.4,.8);drum('paper',.3,1.3);if(on())play('mar',chordNote(Math.random()*5|0,72),now(),0,.26,wet(.3))},
+    whack(){drum('wood',.4,.8);drum('paper',.3,1.3);if(on())play('mar',chordNote(Math.random()*4|0,55),now(),0,.14,wet(.1))},
     drum(n=0){drum('tom',.6,.8+n*.09);drum('kick',.4,1.3);if(on())play('mar',chordNote(n,55),now(),0,.4,wet(.4))},
     record(n=0){drum('scratch',.4,1.4);if(!on())return;const o=wet(.35);[0,2,4,2,5,4].forEach((m,i)=>play('cla',chordNote(m+n,60),now()+.1+i*.13,.1,.2,o));for(let i=0;i<6;i++)drum(i%2?'hat':'shk',.14,1,.1+i*.13)},
-    flap(n=0){drum('brush',.16,1.8);if(!on())return;const o=wet(.8);play('box',chordNote([0,2,4,5,7,9,8,6,4,3][n%10],74),now(),0,.17,o);play('kal',chordNote([4,6,8,9][n%4],79),now()+.09,0,.08,o)},
-    fairy(){if(!on())return;const o=wet(.8);for(let i=0;i<15;i++)play(i%3?'kal':'box',chordNote(i,60),now()+i*.042,0,.13+.004*i,o);play('vox',chordNote(2,67),now()+.1,1.4,.1,o)},
+    flap(n=0){drum('brush',.15,1.8);if(on()&&n%2==0)play('flu',chordNote([0,2,4,5,6,5,3,1][n/2%8],62),now(),.18,.07,wet(.7))},
+    fairy(){if(!on())return;const o=wet(.7);drum('brush',.2,1.2);for(let i=0;i<5;i++)play('flu',chordNote(i,62),now()+i*.07,.12,.07,o);play('vox',chordNote(2,60),now()+.1,1.3,.13,o)},
     cloud(){syn({t:'sine',f:210,f2:620,d:.34,v:.13});drum('brush',.2,.7);if(on())play('flu',chordNote(4,67),now()+.03,.2,.09,wet(.6))},
     /* somebody losing something, one after another */
-    lost(n){if(!on())return;const o=wet(.8);play('box',chordNote(9-n,60),now(),0,.32,o);drum('brush',.2,1.2)},
+    lost(n){if(!on())return;const o=wet(.8);play('flu',chordNote(8-n,57),now(),.24,.13,o);drum('brush',.2,1.2)},
     bonk(k=1){drum('tom',.3*k,1.7);drum('wood',.2*k,.9)},
-    hop(n){syn({t:'sine',f:300+n*24,f2:620+n*40,d:.16,v:.1});if(on())play('kal',chordNote(Math.min(12,n+3),64),now(),0,.3,wet(.7))},
+    hop(n){syn({t:'sine',f:300+n*24,f2:620+n*40,d:.16,v:.1});if(on())play('vox',chordNote(Math.min(6,n+1),60),now(),.25,.09,wet(.7))},
     /* the encore: the audience keeps time, and somebody plays the tune */
-    tune(m){if(!on())return;const o=wet(.5);play('pno',m,now(),.5,.55,o);play('box',m+12,now()+.01,0,.2,o);play('str',m-12,now(),.5,.07,o)},
+    tune(m){if(!on())return;const o=wet(.5);play('pno',m,now(),.5,.5,o);play('str',m-12,now(),.5,.08,o)},
     beat(b){const r=[48,45,41,43][(Math.max(0,b)>>2)%4];if(b%2==0){drum('kick',.55);if(on()&&b>=0)play('bas',r-12,now(),.4,.5,wet(.1))}else{drum('clap',.4);if(on()&&b>=0)for(const k of[0,4,7])play('str',r+12+(k==4&&r==45?3:k),now(),.3,.05,wet(.4))}},
-    star(n){if(!on())return;const o=wet(.75),k=[0,2,4,5,7,6,8,9][n%8];play('box',chordNote(k,64),now(),0,.2,o);play('kal',chordNote(k,76),now()+.03,0,.1,o);play('vox',chordNote(k,52),now(),.7,.07,o)},
-    key(n){if(!on())return;const o=wet(.5);play('pno',chordNote(n%14,55),now(),.3,.5,o);play('box',chordNote(n%14,67),now()+.02,0,.12,o)},
+    star(n){if(!on())return;const o=wet(.6),k=[0,2,4,5,7,6,8,9][n%8];play('pno',chordNote(k,60),now(),.5,.24,o);play('vox',chordNote(k,52),now(),.7,.08,o)},
+    key(n){if(!on())return;const o=wet(.5);play('pno',chordNote(n%14,55),now(),.3,.4,o)},
     baa(n){for(let i=0;i<6;i++)syn({t:'sawtooth',f:i%2?330:300,f2:i%2?310:290,d:.07,v:.045,at:i*.055});if(on())play('cla',chordNote(n%9,60),now(),.2,.2,wet(.5))},
-    halo(n){if(!on())return;const o=wet(.8);[0,2,4,6].forEach((i,j)=>play('box',chordNote(i+n*2,66),now()+j*.06,0,.3,o));play('vox',chordNote(n+2,60),now(),.9,.2,o)},
+    halo(n){if(!on())return;const o=wet(.8);[0,2,4].forEach((i,j)=>play('flu',chordNote(i+n*2,60),now()+j*.07,.2,.1,o));play('vox',chordNote(n+2,60),now(),.9,.2,o)},
     yawn(){syn({t:'sine',f:300,f2:470,d:.4,v:.07});syn({t:'sine',f:470,f2:190,d:.7,v:.07,at:.4})},
     boing(){syn({t:'triangle',f:120,f2:520,d:.3,v:.16});drum('timp',.5,1.2)},
-    small(k){syn({t:'sine',f:300+900*k,f2:180+520*k,d:.13,v:.13});syn({t:'triangle',f:900*k+400,f2:1500*k+500,d:.09,v:.05,at:.03});if(on())play('kal',chordNote(Math.round(k*9),60),now(),0,.26,wet(.6))},
+    small(k){syn({t:'sine',f:300+900*k,f2:180+520*k,d:.13,v:.13});syn({t:'triangle',f:900*k+400,f2:1500*k+500,d:.09,v:.05,at:.03})},
     big(n){syn({t:'sawtooth',f:90+n*26,f2:180+n*60,d:.24,v:.05});syn({t:'sine',f:140+n*50,f2:300+n*130,d:.22,v:.15});if(on())play('trp',chordNote(n,55),now(),.12,.12,wet(.5))},
-    plink(n){if(!on())return;const o=wet(.8);play('box',chordNote(Math.min(12,n+2),67),now(),0,.42,o);play('kal',chordNote(Math.min(13,n+4),67),now()+.05,0,.2,o);drum('drip',.3,.9+n*.05)},
+    plink(n){if(!on())return;const o=wet(.8);play('mar',chordNote(Math.min(9,n+1),60),now(),0,.18,o);drum('drip',.3,.9+n*.05)},
     pop(){syn({t:'sine',f:520,f2:1500,d:.07,v:.16});syn({t:'sine',f:900,f2:300,d:.1,v:.07,at:.05});drum('drip',.3,1.6)},
     no(){syn({t:'triangle',f:240,f2:170,d:.13,v:.1});syn({t:'triangle',f:200,f2:140,d:.16,v:.1,at:.12})},
     dive(){syn({t:'sine',f:640,f2:180,d:.17,v:.08});drum('brush',.2,.6)},
     crack(){drum('wood',.4,.6);drum('snare',.22,.7);drum('rim',.2,.6,.04)},
-    glow(){if(!on())return;const o=wet(.6);[2,4,6].forEach((i,j)=>play('kal',chordNote(i,72),now()+j*.05,0,.16,o));play('str',chordNote(0,60),now(),.9,.06,o)},
-    heart(i){if(!on())return;const m=chordNote(Math.min(i,13),67),o=wet(.3);play('kal',m,now(),0,.42,o);play('box',m+12,now()+.02,0,.09,o)},
-    gold(){if(!on())return;const o=wet(.6);for(let i=0;i<7;i++)play('box',chordNote(i,72),now()+i*.065,0,.24,o);play('vox',chordNote(0,60),now(),1.1,.12,o)},
+    glow(){if(!on())return;const o=wet(.6);play('vox',chordNote(2,60),now(),.6,.12,o);play('str',chordNote(0,60),now(),.9,.06,o)},
+    /* a soft pop that climbs a little. There are hundreds of these, so it stays quiet, and quieter still in a crowd */
+    heart(i){if(!on())return;const f=hz(chordNote(Math.min(i,5),60)),many=now()-(lastAt.crowd||-9)<.2;lastAt.crowd=now();syn({t:'sine',f:f*.82,f2:f,d:.085,v:many?.06:.11})},
+    gold(){if(!on())return;const o=wet(.5);[0,2,4].forEach((i,j)=>play('pno',chordNote(i,60),now()+j*.08,.5,.18,o));play('vox',chordNote(0,60),now(),1,.11,o)},
     reel(){for(let i=0;i<14;i++)drum('rim',.12,1.5+i*.02,i*.055);if(on()){const o=wet(.5);[0,2,3].forEach((i,j)=>play('pno',chordNote(i,60),now()+.75+j*.12,1.6,.34,o))}},
-    award(){if(!on())return;const o=wet(.4);[67,72,76,79].forEach((m,i)=>play('trp',m,now()+i*.09,i==3?.5:.08,.16,o));drum('tam',.16,1,.27)},
+    award(){if(!on())return;const o=wet(.4);[60,64,67].forEach((m,i)=>play('cla',m,now()+i*.12,i==2?.45:.09,.1,o));play('str',55,now(),.7,.05,o)},
     hurt(){syn({t:'sawtooth',f:310,f2:80,d:.3,v:.1});drum('snare',.24,.8)},
     lose(){syn({f:420,f2:110,d:.6,v:.13});syn({f:300,f2:80,d:.7,v:.09,at:.1})},
     slate(){drum('slate',.7)},
     stomp(i=0){drum('tom',.34,1.5);syn({f:230*(1+i*.12),f2:640*(1+i*.12),d:.14,v:.09})},
     spring(){syn({t:'sine',f:170,f2:760,d:.28,v:.16});syn({t:'triangle',f:340,f2:1100,d:.22,v:.05,at:.03})},
     croak(){drum('croak',.5,.9+Math.random()*.25);syn({t:'sine',f:190,f2:680,d:.24,v:.1})},
-    bite(){if(!on())return;const o=wet(.5);play('box',chordNote(4,72),now(),0,.3,o);drum('wood',.2,1.3)},
+    bite(){drum('wood',.22,1.3);if(on())play('gtr',chordNote(2,60),now(),.12,.2,wet(.4))},
     fling(){syn({t:'sine',f:300,f2:1250,d:.24,v:.09});drum('brush',.2,.7)},
-    bloom(){if(on()&&every('bloom',.07))play('kal',chordNote(3+Math.random()*7|0,72),now(),0,.055+Math.random()*.04,wet(.5))},
-    comb(){if(!on())return;const o=wet(.3);[0,2,4].forEach((i,j)=>play('mar',chordNote(i,60),now()+j*.045,0,.4,o));drum('wood',.3)},
-    splash(){drum('splash',.42);drum('drip',.25,.7,.12)},
+    bloom(){drum('paper',.035+Math.random()*.02,1.5+Math.random()*.8)},
+    comb(){if(!on())return;const o=wet(.3);[0,2,4].forEach((i,j)=>play('mar',chordNote(i,55),now()+j*.045,0,.24,o));drum('wood',.24)},
+    splash(v=1){drum('splash',.34*v);drum('drip',.16*v,.7,.12)},
     drip(){drum('drip',.12,.8+Math.random()*.6)},
     tick(){drum('rim',.13,1.3)},
-    ui(){if(on())play('mar',76,now(),0,.24,wet(.2));},
-    save(){if(!on())return;const o=wet(.4);play('box',84,now(),0,.07,o);play('box',91,now()+.09,0,.07,o)},
+    ui(){if(on())play('mar',67,now(),0,.15,wet(.15))},
+    save(){drum('paper',.12,1.1)},
     flip(){if(every('flip',.05)){drum('clap',.2,1.4);drum('wood',.22,.8,.03)}},
     scratch(){if(every('scr',.045))drum('scratch',.2,.8+Math.random()*.7)},
     rub(){if(every('rub',.1))drum('rub',.45,.7+Math.random()*.5)},
@@ -248,10 +258,14 @@ const Snd=(()=>{
     shut(){drum('shut',.4)},paper(){drum('paper',.3)},
     boom(){drum('boom',.7)},slam(){drum('timp',.8);drum('boom',.6,1.5);drum('snare',.25,.6)},
     ride(){syn({t:'sine',f:330,f2:495,d:.2,v:.08})},
-    power(){if(!on())return;const o=wet(.5);[0,2,4,5].forEach((i,j)=>play('flu',chordNote(i,72),now()+j*.06,.12,.12,o))},
-    win(){if(!on())return;const o=wet(.6);[60,64,67,72,76,79,84].forEach((m,i)=>play(i%2?'box':'kal',m+(i>3?0:12),now()+i*.085,0,.3,o));play('str',60,now(),1.8,.09,o);play('str',67,now(),1.8,.09,o);drum('tam',.12,1,.6)},
-    rise(k){if(every('rise',.11)&&on())play('kal',chordNote(Math.min(12,k*12|0),60),now(),0,.2,wet(.5))}
+    power(){if(!on())return;const o=wet(.5);[0,2].forEach((i,j)=>play('flu',chordNote(i,65),now()+j*.09,.14,.1,o))},
+    win(){if(!on())return;const o=wet(.6);[48,60,64,67,72].forEach((m,i)=>play('pno',m,now()+i*.09,1,.2,o));play('str',60,now(),1.8,.09,o);play('str',67,now(),1.8,.09,o);drum('tam',.12,1,.6)},
+    /* one note for every step up, and none for standing still */
+    rise(k){if(!on())return;const n=Math.min(9,k*9|0);if(n==lastAt.step&&now()-(lastAt.stepT||0)<1.5)return;lastAt.step=n;lastAt.stepT=now();play('mar',chordNote(n,55),now(),0,.15,wet(.4))}
   };
+  /* nothing may ever pile up: the same sound has to wait this many seconds before it can be heard again */
+  const GAP={heart:.09,bloom:.7,splash:.35,award:6,power:2.5,save:4,gold:1,glow:.9,fairy:1.5,win:2,crack:.14,small:.1,big:.1,spring:.1,paper:.14,star:.09,pop:.1,stomp:.08,comb:.2,croak:.25,scratch:.09,rub:.16,reel:1,boom:.5,slam:.5,no:.25,hurt:.3,lose:.4,tick:.08,drip:.1,boost:.1,dive:.2,plink:.08,hop:.08,flap:.12};
+  for(const k in F){const f=F[k],g=GAP[k]??.06;F[k]=(...z)=>{if(every('fx '+k,g))f(...z)}}
   /* ---------- background sound of a place ---------- */
   function ambient(name,v){
     const a=ambs[name]??={v:0};if(a.v==v)return;a.v=v;if(!ac)return;
@@ -266,13 +280,15 @@ const Snd=(()=>{
   const bring=f=>clips[f]??=fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete clips[f];return null});
   const fetchClip=f=>bring(f).then(b=>b&&new Promise((ok,no)=>ac.decodeAudioData(b.slice(0),ok,no))).catch(()=>null);
   function talk(f){
-    if(!on())return null;const o={t0:null,over:0,bad:0,at:()=>o.t0==null?-1:ac.currentTime-o.t0,stop(fade=.05){if(o.dead)return;o.dead=o.over=1;if(o.g){o.g.gain.setTargetAtTime(0,now(),fade/3);const s=o.s;setTimeout(()=>{try{s.stop();o.g.disconnect()}catch{}},fade*1000+80)}}};
+    if(!on())return null;const my=ac,o={t0:null,over:0,bad:0,at:()=>my!=ac?(o.over=1,999):o.t0==null?-1:ac.currentTime-o.t0,stop(fade=.05){if(o.dead)return;o.dead=o.over=1;if(o.g){o.g.gain.setTargetAtTime(0,now(),fade/3);const s=o.s;setTimeout(()=>{try{s.stop();o.g.disconnect()}catch{}},fade*1000+80)}}};
     fetchClip(f).then(b=>{if(o.dead)return;if(!b){o.bad=1;return}const s=o.s=ac.createBufferSource(),g=o.g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g);g.connect(vox);const e=ac.createGain();e.gain.value=.07;g.connect(e);e.connect(rev);s.onended=()=>{o.over=1};o.t0=ac.currentTime+.02;s.start(o.t0)});return o;
   }
   let wave=0;const readAhead=fs=>{const w=++wave,q=[...fs];for(const f in clips)if(!fs.includes(f))delete clips[f];/* the last scene's */const next=()=>w==wave&&q.length?bring(q.shift()).then(next):0;for(let k=0;k<3;k++)next()};
   function volume(k,v){vol[k]=v;if(!ac)return;const g={music:mus,sfx,vox}[k];g?.gain.setTargetAtTime(v,now(),.04);if(k=='sfx')amb.gain.setTargetAtTime(v,now(),.04)}
   return{jobs,start,track,grow,tick,place,ambient,mumble,talk,readAhead,volume,fx:F,play,hit,
     duck(d){if(ac)duckG.gain.setTargetAtTime(d?.34:1,now(),d?.12:.5)},
-    sleep(z){if(ac&&!ac.startRendering)z?ac.suspend():ac.resume()},
+    sleep(z){if(!ac||ac.startRendering)return;if(z)stale=1;try{(z?ac.suspend():ac.resume())?.catch?.(()=>{})}catch{}},
+    /* came back to a computer, where it simply carries on */
+    fine(){if(ac?.state=='running')stale=0},get stale(){return stale},
     get ctx(){return ac},get name(){return cur?.name},get level(){return cur?.k||0},get ready(){return !!ac}};
 })();

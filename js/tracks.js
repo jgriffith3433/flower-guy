@@ -39,7 +39,7 @@ const TRACKS=(()=>{
   const rest=n=>({len:n,ev:[]});
   const late=(m,b)=>({len:m.len,ev:m.ev.map(e=>({...e,b:(e.b+b)%m.len})).sort((x,y)=>x.b-y.b)});
   /* overall balance between the instruments, measured one at a time */
-  const BAL={bas:.62,flu:1.5,cla:1.6,har:2.1,trp:1.45,str:1.4,vox:1.25,cel:1.5,gtr:1.4,kal:1.25,mar:1.15,box:1.1,pno:1,shk:1.9,tam:2.4,hat:1.7,brush:1.6,snap:1.4,croak:1.9,drip:2,rim:1.8,wood:1.7,kick:.95,tom:1.1,timp:1,snare:1.4,clap:1.4,crash:1.3};
+  const BAL={bas:.62,flu:1.5,cla:1.6,har:2.1,trp:1.45,str:1.4,vox:1.25,cel:.95,gtr:1.4,kal:.72,mar:1.15,box:.66,pno:1,shk:1.9,tam:2.4,hat:1.7,brush:1.6,snap:1.4,croak:1.9,drip:2,rim:1.8,wood:1.7,kick:.95,tom:1.1,timp:1,snare:1.4,clap:1.4,crash:1.3};
   const T_=(bpm,ch,parts,o={})=>({bpm,ch:prog(ch,o.beats||4),swing:o.swing||.5,v:o.v||1,parts:parts.map(p=>{if(!p.ev.length)throw Error('empty part');return{...p,v:p.v*(BAL[p.i||p.d]||1)}})});
 
   /* ---------- the tune ---------- */
@@ -64,10 +64,10 @@ const TRACKS=(()=>{
     {d:'shk',l:1,v:.1,p:.35,...beat('x.o.x.o.x.o.x.oo')},
     {d:'kick',l:2,v:.34,...beat('x.......x.....o.')},
     {d:'brush',l:2,v:.16,p:-.1,...beat('....x.......x..o')},
-    {i:'kal',l:2,v:.15,p:.4,r:.35,...arp(pr,[null,5,null,4,null,6,null,5],.5,60)},
+    {i:'gtr',l:2,v:.15,p:.4,r:.35,...arp(pr,[null,5,null,4,null,6,null,5],.5,48)},
     {i:'har',l:3,v:.06,p:-.35,r:.2,...comp(pr,[1,3],64,.35)},
     {i:'mar',l:3,v:.16,p:.25,r:.2,...arp(pr,[3,null,4,5,null,4,3,null],.5,60)},
-    {i:'box',l:4,v:.1,p:-.3,r:.5,...join(mel(THEME,24),mel(BRIDGE,24))},
+    {i:'vox',l:4,v:.1,p:-.3,r:.5,...join(mel(THEME,12),mel(BRIDGE,12))},
     {d:'tam',l:4,v:.07,p:.3,...beat('....x.......x...')},
     {i:'str',l:4,v:.07,r:.4,...pads(pr,64)}],{swing:.57})}
 
@@ -83,10 +83,10 @@ const TRACKS=(()=>{
     {d:'croak',l:2,v:.16,p:-.45,rate:.8,...beat('......x...........x.....',.5)},
     {d:'croak',l:2,v:.12,p:.5,rate:1.3,...beat('...........o.......x..x.',.5)},
     {d:'brush',l:2,v:.11,...beat('..x.x...x.xo',.5)},
-    {i:'kal',l:3,v:.15,p:.35,r:.4,...arp(pr,[null,4,6,null,5,null],.5,65)},
+    {i:'gtr',l:3,v:.15,p:.35,r:.4,...arp(pr,[null,4,6,null,5,null],.5,53)},
     {i:'str',l:3,v:.075,r:.4,...pads(pr,64)},
     {i:'flu',l:4,v:.075,p:-.2,r:.45,...join(mel(tune,12),mel(two,12))},
-    {i:'cel',l:4,v:.09,p:-.15,r:.3,...bass(pr,[[0,0,2.8]],40)}],{beats:3,swing:.53})}
+    {i:'pno',l:4,v:.09,p:-.15,r:.3,...bass(pr,[[0,0,2.8]],40)}],{beats:3,swing:.53})}
 
   {const a='Dmaj7 Bm7 Gmaj7 A6 Dmaj7 F#m7 G:2 A:2 D',b='Bm7 G D A Bm7 G Em7 A7sus4:2 A7:2',ch=a+' '+b,pr=prog(ch);
   const two='F#5:2 E5:1 D5 | D5:2 B4 | A4:1 D5 F#5 A5 | G5:1 F#5 E5:2 | F#5:2 E5:1 D5 | B4:2 G4 | E5:1 G5 F#5 E5 | A4:4';
@@ -99,20 +99,20 @@ const TRACKS=(()=>{
     {d:'kick',l:2,v:.3,...beat('x.....o.x.......')},
     {d:'rim',l:2,v:.12,p:.2,...beat('....x.......x...')},
     {d:'shk',l:2,v:.08,p:-.4,...beat('x.o.x.oox.o.x.o.')},
-    {i:'cel',l:3,v:.1,p:-.25,r:.35,...bass(pr,[[0,3,2],[2,1,2]],46)},
-    {i:'kal',l:3,v:.13,p:.4,r:.45,...arp(pr,[null,5,null,6,null,7,null,5],.5,62)},
+    {i:'pno',l:3,v:.1,p:-.25,r:.35,...bass(pr,[[0,3,2],[2,1,2]],46)},
+    {i:'gtr',l:3,v:.13,p:.4,r:.45,...arp(pr,[null,5,null,6,null,7,null,5],.5,50)},
     {i:'vox',l:4,v:.1,r:.55,...pads(pr,64)},
-    {i:'box',l:4,v:.1,p:.3,r:.6,...join(mel(tune,12),mel(two,12))}],{swing:.54})}
+    {i:'flu',l:4,v:.1,p:.3,r:.6,...join(mel(tune,12),mel(two,12))}],{swing:.54})}
 
   /* the same tune, when you're the size of a ladybird: everything is plucked */
   out.small=T_(126,ch_,[
-    {i:'kal',l:0,v:.24,p:-.2,r:.35,...mel(THEME,12)},
+    {i:'mar',l:0,v:.2,p:-.2,r:.35,...mel(THEME,12)},
     {i:'mar',l:0,v:.2,p:.25,r:.2,...arp(prog(ch_),[0,3,2,4,3,5,4,2],.5,52)},
     {d:'drip',l:0,v:.1,p:.5,r:.6,...beat('x.....o...x..o..')},
     {i:'bas',l:0,v:.36,...bass(prog(ch_),[[0,0,.4],[1.5,1,.3,.7],[2,0,.4],[3.5,2,.3,.6]])},
     {d:'wood',l:1,v:.13,p:-.4,...beat('..x...x...x..xo.')},
     {i:'gtr',l:1,v:.15,p:-.35,r:.2,...comp(prog(ch_),[.5,1.5,2.5,3.5],67,.1)},
-    {i:'box',l:2,v:.12,p:.35,r:.5,...late(mel(THEME,24),.25)},
+    {i:'vox',l:2,v:.12,p:.35,r:.5,...late(mel(THEME,12),.25)},
     {i:'cla',l:2,v:.07,p:.1,r:.3,...mel(THEME)},
     {d:'shk',l:2,v:.08,p:.3,...beat('o.x.o.x.o.x.o.xo')},
     {i:'str',l:3,v:.05,r:.4,...pads(prog(ch_),72)}],{swing:.58});
@@ -122,14 +122,14 @@ const TRACKS=(()=>{
   const tune='Bb4:2 G4:1 | A4:3 | Bb4:2 D5:1 | C5:3 | G4:1 Bb4 Eb5 | D5:2 C5:1 | Ab4:2 C5:1 | Bb4:3 | Bb4:2 G4:1 | A4:2 C5:1 | F5:2 D5:1 | Eb5:3 | C5:1 Eb5 G5 | F5:2 D5:1 | C5:2 Ab4:1 | Bb4:3';
   out.dream=T_(98,ch,[
     {i:'vox',l:0,v:.13,r:.7,...pads(pr,62)},
-    {i:'box',l:0,v:.2,p:.15,r:.75,...mel(tune,12)},
-    {i:'kal',l:0,v:.13,p:-.4,r:.7,...arp(pr,[0,2,4,6,5,3],.5,60)},
+    {i:'flu',l:0,v:.14,p:.15,r:.75,...mel(tune,12)},
+    {i:'gtr',l:0,v:.13,p:-.4,r:.7,...arp(pr,[0,2,4,6,5,3],.5,48)},
     {i:'bas',l:0,v:.34,...bass(pr,[[0,0,2.7]])},
     {i:'str',l:1,v:.08,p:.2,r:.6,...pads(pr,67)},
     {i:'mar',l:1,v:.13,p:.45,r:.6,...arp(pr,[null,null,5,null,7,null],.5,58)},
     {i:'flu',l:2,v:.07,p:-.2,r:.7,...late(mel(tune,12),1.5)},
     {d:'tam',l:2,v:.05,p:.3,...beat('....x...x...')},
-    {i:'cel',l:3,v:.12,p:-.1,r:.5,...mel(tune,-12)},
+    {i:'pno',l:3,v:.12,p:-.1,r:.5,...mel(tune,-12)},
     {d:'brush',l:3,v:.1,...beat('x.....o...o.')}],{beats:3})}
 
   {const ch='Dm9 Am7 Bbmaj7 C6 Dm9 Bbmaj7 Gm7:2 A7:2 Dm',pr=prog(ch);
@@ -137,13 +137,13 @@ const TRACKS=(()=>{
   out.roots=T_(70,ch,[
     {i:'mar',l:0,v:.3,p:-.15,r:.4,...arp(pr,[0,3,2,5,3,6,2,4],.5,38)},
     {d:'tom',l:0,v:.26,rate:.72,...beat('x.o.............')},
-    {i:'box',l:0,v:.1,p:.45,r:.9,...mel('_:3 A5:1 | _:2.5 E5:.5 G5:1 | _:3 F5:1 | _:1.5 E5:.5 _:2 | _:3 A5:1 | _:2 D5:1 F5 | _:3 E5:1 | _:2 A4:.5 D5 F5:1')},
+    {i:'flu',l:0,v:.1,p:.45,r:.9,...mel('_:3 A5:1 | _:2.5 E5:.5 G5:1 | _:3 F5:1 | _:1.5 E5:.5 _:2 | _:3 A5:1 | _:2 D5:1 F5 | _:3 E5:1 | _:2 A4:.5 D5 F5:1')},
     {i:'vox',l:1,v:.1,r:.6,...pads(pr,57)},
-    {i:'cel',l:1,v:.13,p:.1,r:.45,...join(rest(32),mel(tune))},
+    {i:'pno',l:1,v:.13,p:.1,r:.45,...join(rest(32),mel(tune))},
     {i:'bas',l:2,v:.42,...bass(pr,[[0,0,3],[3,1,1,.6]],26)},
     {d:'shk',l:2,v:.07,p:.4,...beat('..x...x...x...xo')},
-    {i:'kal',l:3,v:.15,p:-.35,r:.6,...late(mel(tune,12),.5)},
-    {i:'kal',l:3,v:.18,p:.3,r:.5,...mel(tune,12)},
+    {i:'gtr',l:3,v:.15,p:-.35,r:.6,...late(mel(tune,12),.5)},
+    {i:'gtr',l:3,v:.18,p:.3,r:.5,...mel(tune,12)},
     {i:'str',l:4,v:.1,r:.5,...pads(pr,65)},
     {d:'wood',l:4,v:.12,p:-.3,r:.3,...beat('......x..x......')}],{swing:.55})}
 
@@ -168,7 +168,7 @@ const TRACKS=(()=>{
     {i:'bas',l:0,v:.55,...bass(pr,[[0,0,.8],[1,1,.8],[2,0,.8],[3,1,.8]],26)},
     {i:'str',l:0,v:.12,r:.3,...comp(pr,[1,3],64,.22)},
     {d:'timp',l:0,v:.3,r:.3,...beat('x.......x...x.x.')},
-    {i:'cel',l:0,v:.2,r:.25,...mel('D3:.5 _ D3 _ F3:1 E3:.5 D3 | A3:1 G3:.5 F3 D3:2 | Bb2:.5 _ Bb2 _ D3:1 F3 | E3:1 C#3 A2:2 | D3:.5 _ D3 _ F3:1 E3:.5 D3 | Bb3:1 A3:.5 G3 D3:2 | C#3:1 E3 G3 Bb3 | A3:1 D3 _:2')},
+    {i:'pno',l:0,v:.2,r:.25,...mel('D3:.5 _ D3 _ F3:1 E3:.5 D3 | A3:1 G3:.5 F3 D3:2 | Bb2:.5 _ Bb2 _ D3:1 F3 | E3:1 C#3 A2:2 | D3:.5 _ D3 _ F3:1 E3:.5 D3 | Bb3:1 A3:.5 G3 D3:2 | C#3:1 E3 G3 Bb3 | A3:1 D3 _:2')},
     {i:'trp',l:1,v:.13,p:.2,r:.35,...mel('D5:.5 _ D5 _ F5:1 E5:.5 D5 | A5:1 G5:.5 F5 D5:2 | Bb4:.5 _ Bb4 _ D5:1 F5 | E5:1 C#5 A4:2 | D5:.5 _ D5 _ F5:1 E5:.5 D5 | Bb5:1 A5:.5 G5 D5:2 | C#5:1 E5 G5 Bb5 | A5:1 D5 _:2')},
     {i:'mar',l:1,v:.22,p:-.35,r:.2,...arp(pr,[0,2,1,3,2,4,3,5],.5,62)},
     {d:'snare',l:1,v:.2,...beat('....x.......x.oo')},
@@ -182,9 +182,9 @@ const TRACKS=(()=>{
     {i:'pno',l:0,v:.4,p:.08,r:.6,...mel(slow)},
     {i:'pno',l:0,v:.24,p:-.12,r:.55,...arp(pr,[0,null,2,null,4,null,3,null],.5,41)},
     {i:'str',l:1,v:.075,r:.5,...pads(pr,60)},
-    {i:'box',l:2,v:.1,p:.35,r:.8,...late(mel(slow,12),1)},
-    {i:'cel',l:2,v:.11,p:-.15,r:.4,...bass(pr,[[0,0,3.9]],41)},
-    {i:'kal',l:3,v:.13,p:.3,r:.5,...arp(pr,[null,4,null,5,null,6,null,5],.5,65)},
+    {i:'flu',l:2,v:.1,p:.35,r:.8,...late(mel(slow,12),1)},
+    {i:'pno',l:2,v:.11,p:-.15,r:.4,...bass(pr,[[0,0,3.9]],41)},
+    {i:'gtr',l:3,v:.13,p:.3,r:.5,...arp(pr,[null,4,null,5,null,6,null,5],.5,53)},
     {i:'vox',l:3,v:.09,r:.6,...pads(pr,65)},
     {i:'flu',l:4,v:.08,r:.5,...mel(slow,12)}],{v:.88})}
 
@@ -195,21 +195,21 @@ const TRACKS=(()=>{
     {d:'tom',l:0,v:.32,...beat('x.....x.....x...')},
     {d:'hat',l:0,v:.1,p:.3,...beat('x.x.x.x.')},
     {i:'str',l:0,v:.11,r:.3,...pads(pr,64)},
-    {i:'cel',l:0,v:.17,r:.3,...mel('A3:3 C4 | B3:2 | A3:3 C4:3 F4:2 | E4:3 D4 | F4:2 | E4:4 G#4')},
+    {i:'pno',l:0,v:.17,r:.3,...mel('A3:3 C4 | B3:2 | A3:3 C4:3 F4:2 | E4:3 D4 | F4:2 | E4:4 G#4')},
     {d:'snare',l:0,v:.14,...beat('....x.......x..o')}],{v:.72})}
 
   /* the mirror: the tune played from its last note to its first */
   {const ch='C G Am Am/C G/B Am C/G G Em Am F F G Am C/G G7',pr=prog(ch,3);
   const wards='C5:3 | G4:1 B4 C5 | A4:3 | C5:1 D5 E5 | D5:3 | E5:1 C5 A4 | G4:3 | G4:1 B4 D5 | B4:3 | D5:1 C5 A4 | F4:3 | A4:1 C5 A4 | D5:3 | E5:1 C5 A4 | G4:3 | _:3';
   out.mirror=T_(92,ch,[
-    {i:'box',l:0,v:.2,p:-.2,r:.7,...mel(wards,12)},
-    {i:'box',l:0,v:.07,p:.45,r:.9,...late(mel(wards,12),1.5)},
+    {i:'flu',l:0,v:.15,p:-.2,r:.7,...mel(wards,12)},
+    {i:'flu',l:0,v:.07,p:.45,r:.9,...late(mel(wards,12),1.5)},
     {i:'str',l:0,v:.08,r:.55,...pads(pr,60)},
-    {i:'kal',l:1,v:.15,p:.2,r:.5,...arp(pr,[0,2,3,4,3,2],.5,57)},
+    {i:'gtr',l:1,v:.15,p:.2,r:.5,...arp(pr,[0,2,3,4,3,2],.5,45)},
     {i:'bas',l:1,v:.38,...bass(pr,[[0,0,2.8]])},
     {i:'vox',l:2,v:.1,r:.65,...pads(pr,64)},
     {d:'brush',l:2,v:.09,...beat('..x.x.',.5)},
-    {i:'cel',l:3,v:.12,p:-.1,r:.4,...mel(wards,-12)},
+    {i:'pno',l:3,v:.12,p:-.1,r:.4,...mel(wards,-12)},
     {i:'pno',l:3,v:.2,p:.15,r:.4,...arp(pr,[null,null,5,null,4,null],.5,60)},
     {i:'flu',l:4,v:.08,r:.55,...mel(wards,12)}],{beats:3})}
 
@@ -257,11 +257,11 @@ const TRACKS=(()=>{
   out.book=T_(66,CA,[
     {i:'pno',l:0,v:.26,p:.1,r:.5,...arp(prog(CA),[0,2,3,4,3,2,3,2],.5,48)},
     {i:'str',l:1,v:.07,r:.5,...pads(prog(CA),60)},
-    {i:'box',l:2,v:.1,p:.3,r:.7,...mel(THEME,12)},
-    {i:'cel',l:3,v:.12,p:-.2,r:.4,...bass(prog(CA),[[0,0,3.8]],41)}]);
+    {i:'flu',l:2,v:.1,p:.3,r:.7,...mel(THEME,12)},
+    {i:'pno',l:3,v:.12,p:-.2,r:.4,...bass(prog(CA),[[0,0,3.8]],41)}]);
   out.hum=T_(70,CA,[
     {i:'vox',l:0,v:.34,r:.55,...mel(THEME)},
-    {i:'kal',l:2,v:.12,p:.3,r:.5,...arp(prog(CA),[0,2,3,4,5,4,3,2],.5,60)},
+    {i:'gtr',l:2,v:.12,p:.3,r:.5,...arp(prog(CA),[0,2,3,4,5,4,3,2],.5,48)},
     {i:'str',l:2,v:.07,r:.5,...pads(prog(CA),60)},
     {i:'bas',l:2,v:.3,...bass(prog(CA),[[0,0,2],[2,1,2]])}]);
   return out;

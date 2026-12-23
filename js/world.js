@@ -242,7 +242,7 @@ function water(dt,vy){
     P.swim=0;P.inv=0;const c={x:P.x,t:0,who:1};L.carol=c;splash(P.x);jump(1120);P.boost=1;P.vx=0;P.ouch=.5;P.inv=1.2;P.vx=cl((P.sx-P.x)*.9,-420,420);
     if(!save.set.perennial)P.pet--;Snd.fx.hurt();jolt(.2);snapSoon('hit','carol');if(P.pet<=0)cut('carol');ev('carol')}}
 }
-const splash=x=>{if(SIM)return;Snd.fx.splash();for(let i=0;i<16;i++)bits.push({x:x+R(-18,18),y:L.water,vx:R(-150,150),vy:R(-420,-120),l:R(.4,.8),c:L.mirror?'#cfdcff':'#d8f0ee',r:R(4,9),a:0,k:2,g:1100});L.rings?.push({x,t:0})};
+const splash=(x,v=1)=>{if(SIM)return;if(v>.3)Snd.fx.splash(v);else Snd.fx.drip();for(let i=0;i<(v>.3?16:6);i++)bits.push({x:x+R(-18,18),y:L.water,vx:R(-150,150),vy:R(-420,-120),l:R(.4,.8),c:L.mirror?'#cfdcff':'#d8f0ee',r:R(4,9),a:0,k:2,g:1100});L.rings?.push({x,t:0})};
 /* knock on a block with his head */
 function bonk(tx,ty){
   if(SIM||cell(tx,ty)!=3)return;const y=ROWS-1-ty;L.col[tx][y]=2;(L.used[tx]??={})[y]=1;
@@ -304,7 +304,10 @@ function stepFoe(f,dt){
     else{f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.stT>.75){f.st=0;f.stT=0;f.vx=0;f.tilt=0}}return;
    case'spider':f.y=f.y0+f.amp*Math.sin(t*1.7+f.ph);return;
    case'mole':{const c=(t+f.ph)%3.5;f.w=c<.7?Math.abs(Math.sin(t*22)):0;f.up=c<.7?0:c<.9?(c-.7)/.2:c<2.3?1:c<2.5?1-(c-2.3)/.2:0;if(c>=.7&&c<.72)puff(f.x,f.y+14,'#7a5c5c',5,150);return}
-   case'pike':{const c=((t+f.ph)%3.1)-1.5;f.bub=c>-.55&&c<0;if(c<0){f.y=L.water+90;f.in=1;f.open=0;if(c>-.03)f.sp=0}else{const u=c/1.35;if(f.in){f.in=0;if(near(f.x,P.x,500))splash(f.x)}if(u>=1){if(!f.in){f.in=1}f.y=L.water+90}else{f.y=L.water+60-Math.sin(u*Math.PI)*f.amp;f.rot=-Math.PI/2+u*Math.PI;f.open=u<.55?1:0}}return}
+   /* under the water, up in the air, and under again. One small sound on the way out and one splash on the way back in */
+   case'pike':{const c=((t+f.ph)%3.1)-1.5,u=c/1.35,by=Math.abs(f.x-P.x);f.bub=c>-.55&&c<0;
+    if(u<0||u>=1){if(f.out&&by<500)splash(f.x,1-by/620);f.out=0;f.in=1;f.open=0;f.y=L.water+90;if(u<0&&c>-.03)f.sp=0}
+    else{if(!f.out&&by<500)splash(f.x,.25);f.out=1;f.in=0;f.y=L.water+60-Math.sin(u*Math.PI)*f.amp;f.rot=-Math.PI/2+u*Math.PI;f.open=u<.55?1:0}return}
    case'bag':
     if(!f.down){f.y=f.y0;if(!f.shake&&Math.abs(P.x-f.x)<62&&P.y>f.y0&&mode=='play'){f.shake=.001;Snd.fx.tick()}if(f.shake){f.shake+=dt;if(f.shake>.42){f.down=1;f.vy=0}}}
     else if(f.down==1){f.vy+=2300*dt;f.y+=f.vy*dt;const g=groundUnder(f.x,f.y);if(g!=null&&f.y+21>=g){f.y=g-21;f.down=2;f.stT=0;Snd.fx.land();jolt(.1,0);puff(f.x,g,'#d8c8a8',8,140)}if(f.y>ROWS*T+200)f.down=2,f.stT=0}

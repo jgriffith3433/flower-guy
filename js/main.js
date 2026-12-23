@@ -129,15 +129,17 @@ function readPad(){
 let awayT=0,hidAt=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hidAt=Date.now();if(mode=='play'){save.stats.away++;UI.pause()}persist(1);Snd.sleep(true)}
-  else{Snd.sleep(false);if(mode=='pause'&&hidAt)awayT=(Date.now()-hidAt)/1e3;hidAt=0;last=0}
+  else{Snd.sleep(false);if(!touchy())setTimeout(()=>Snd.fine(),700);if(mode=='pause'&&hidAt)awayT=(Date.now()-hidAt)/1e3;hidAt=0;last=0}
 });
+addEventListener('pageshow',e=>{if(e.persisted)Snd.sleep(false)});
 addEventListener('pagehide',()=>{if(Run&&mode=='play')UI.saveNow();persist(1)});
 addEventListener('blur',()=>{letGo()});
 let tall=innerHeight>innerWidth;addEventListener('resize',()=>{const n=innerHeight>innerWidth;if(n!=tall&&mode=='play'&&touchy())setTimeout(()=>React.from('rotate',0,{gap:0,p:2}),700);tall=n});
 $('pz').onclick=()=>UI.pause();
 /* a browser only lets a page make sound after somebody touches it */
 let awake=0,spoke=0;
-function wakeUp(e){Snd.start();if(!awake){awake=1;for(const k of['music','sfx','vox'])Snd.volume(k,save.set[k])}if(!spoke&&e?.type!='pointerdown'){spoke=1;Dir.wake()}}
+const FIRM=e=>e?.type=='touchend'||e?.type=='click'||e?.type=='keydown'||e?.type=='pointerdown'&&e.pointerType=='mouse';      // what a phone counts as a real touch
+function wakeUp(e){Snd.start(null,FIRM(e));if(!awake){awake=1;for(const k of['music','sfx','vox'])Snd.volume(k,save.set[k])}if(!spoke&&e?.type!='pointerdown'){spoke=1;Dir.wake()}}
 /* phones only count a finished tap, so listen for those too (this also brings the sound back after a phone call) */
 for(const x of['touchend','click'])addEventListener(x,wakeUp,{capture:true,passive:true});
 /* a thumb that lands on the very edge of the screen should steer, not turn the page back */
