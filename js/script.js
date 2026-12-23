@@ -19,21 +19,6 @@ const SCENES=[
 
 const LOADING=['Waking the Director','Painting the sky by hand','Growing the stems','Asking the bee to arrive on time','Casting the snail','Tuning the wind','Rehearsing the frogs','Teaching a fish some manners','Hiding hearts where you will complain about them','Checking that you are real','Nearly'];
 
-const PROLOGUE={
- a:'Is this on?|It\u2019s on. Hello.',
- b:'This is the director\u2019s commentary. Normally I just talk over an empty garden.',
- c:by('There\u2019s a seed down there. Give it a tap.','There\u2019s a seed down there. Give it a click.'),
- d:'That was you.|I felt that.',
- e:'Again. He likes it.',
- f:'Nobody has ever been this nice to a circle.',
- g:'Once more. Gently.',
- h:'There he is.',
- i:by('He can\u2019t see me. But he can see you. Move your finger about.','He can\u2019t see me. But he can see you. Move the mouse about.'),
- j:'Look. He\u2019s looking.',
- k:'From now on he does what you do. You press, he jumps. You stop, he stops.',
- l:'So when I say you, I mean both of you.'
-};
-
 /* ---------- what the Director says at particular moments in each scene ---------- */
 const LINES=[
 { /* 1. the meadow */
@@ -65,6 +50,8 @@ const LINES=[
  hive2:'She isn\u2019t going in.|She\u2019s looking at you.',
  hive3:'All right, Four. I\u2019ll tell them.',
  gift:'She wants to help you jump.|She\u2019s a bee. She can carry about a gram.||She\u2019s going to try anyway.',
+ dance:'He\u2019s got a petal to spare. Every one of them is a dance.|It costs him the petal. It\u2019s always worth it.',
+ after:'I did not draw any of that.|I\u2019m leaving it in.',
  gift2:'She did it.|Don\u2019t say anything. She\u2019ll get embarrassed.',
  garyend:'How did Gary get here before you?',
  finish:'And cut. Lovely.|I only pointed the camera. That was you.'
@@ -245,7 +232,7 @@ const LINES=[
 
 /* The story: what he says when the commentary is set to "Story only". It is what somebody needs to know, and what the tale can't do without.
    Everything else in here is commentary, and is only heard by people who ask for all of it */
-const MAIN=['start move bee four gift2','start frank small boats climb post big gift2','start harold gift2','start fall follow sleepy dream sheep moon falling awake stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
+const MAIN=['start move bee four dance fly after gift2','start frank letter small boats climb post big crack gift2','start wind harold gift2','start fall follow wait sleepy dream sheep moon falling awake stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
 /* the few reactions that explain something that just happened, or answer the player */
 const VITAL=['bridge','spare','sewn','news','daily','every','note','notforsale','allgrown'];
 

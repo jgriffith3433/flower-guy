@@ -12,16 +12,22 @@ const Dir=(()=>{
     voice=voices.find(v=>v.name==save.set.voiceName);if(voice)return;for(const w of WISH){voice=voices.find(v=>w.test(v.name));if(voice)return}voice=voices.find(v=>/en.GB/i.test(v.lang))||voices.find(v=>/en.US/i.test(v.lang))||voices[0]||null;
   }
   if(synth){cast();synth.addEventListener?.('voiceschanged',cast)}
-  const aloud=()=>save.set.talk&&save.set.voice=='speak'&&voice&&failed<2;
+  /* his real voice, where there's a recording of it (see tools/voice.js). Once he has one, the browser's voice is never used again */
+  let real=null;const speaks=()=>save.set.talk&&save.set.voice=='speak'&&real;
+  fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j?.lines&&Object.keys(j.lines).length)real=j.lines}).catch(()=>{});
+  /* how much of the text he has got through: w is where each word starts, and when */
+  const reach=(r,part,at)=>{const w=r.w;let i=0;while(i+2<w.length&&w[i+3]<=at+.04)i+=2;const a=w[i]||0,b=w[i+2]??part.length,t0=w[i+1]||0,t1=w[i+3]??r.d;return at<t0?a:a+(b-a)*cl((at-t0)/Math.max(.08,t1-t0),0,1)};
+  const aloud=()=>save.set.talk&&save.set.voice=='speak'&&voice&&failed<2&&!real;
   /* long lines are broken at the ends of sentences so that each subtitle is easy to read */
   function split(s){const out=[];for(const[i,part]of s.split('|').entries()){if(!part.trim()){if(out.length)out[out.length-1].gap+=.7;continue}
-    let l='';for(const m of part.trim().match(/[^.!?]+[.!?]*\s*/g)||[part]){if(l&&(l+m).length>(innerHeight>innerWidth?64:84)){out.push({s:l.trim(),gap:.06});l=m}else l+=m}out.push({s:l.trim(),gap:.42})}
+    const n0=out.length,whole=part.trim();let l='';for(const m of part.trim().match(/[^.!?]+[.!?]*\s*/g)||[part]){if(l&&(l+m).length>(innerHeight>innerWidth?64:84)){out.push({s:l.trim(),gap:.06});l=m}else l+=m}out.push({s:l.trim(),gap:.42});for(let k=n0,at=0;k<out.length;k++){const c=out[k];c.part=whole;c.off=whole.indexOf(c.s,at);at=c.off+c.s.length;c.first=k==n0;c.last=k==out.length-1}}
     return out}
+  const wordAt=(r,off)=>{for(let i=0;i<r.w.length;i+=2)if(r.w[i]>=off)return r.w[i+1];return r.d};
   function utter(c){
     const u=new SpeechSynthesisUtterance(c.s.replace(/\u2019/g,"'").replace(/[\u201C\u201D]/g,'').replace(/Four\?/,'four?'));u.voice=voice;u.lang=voice.lang;u.rate=1.02;u.pitch=.94;u.volume=1;
     u.onstart=()=>{c.on=1};u.onend=()=>{c.over=1};u.onerror=()=>{if(!c.on)failed++;c.over=1;c.bad=!c.on};u.onboundary=e=>{c.at=Math.max(c.at||0,e.charIndex+(e.charLength||5))};c.u=u;c.spoken=1;synth.speak(u);
   }
-  function begin(o){cur=o;o.i=0;o.t=-.05;box.hidden=false;box.classList.toggle('low',o.p<2);txt.textContent='';save.stats.lines=(save.stats.lines||0)+1;if(save.stats.lines==120)award('listener')}
+  function begin(o){cur=o;o.i=0;o.t=-.05;box.hidden=false;box.classList.toggle('tale',save.set.talk<2&&Run?.i!=AUD);box.classList.toggle('low',o.p<2);txt.textContent='';save.stats.lines=(save.stats.lines||0)+1;if(save.stats.lines==120)award('listener')}
   function finish(){cur=null;quiet=0;if(ducked){ducked=false;Snd.duck(false)}}
   function say(s,o={}){
     if(!s||!save.set.talk&&(!o.must||o.extra))return;         // with the commentary off, only story scenes keep their words, and only as subtitles
@@ -33,10 +39,10 @@ const Dir=(()=>{
       q.push(n);if(q.length>3){const k=q.findIndex(x=>!x.must);if(k>=0)q.splice(k,1)}return}
     if(q.length&&n.p<2)return;q.length?q.push(n):begin(n);
   }
-  function silence(){if(cur?.c[cur.i]?.spoken)try{synth.cancel()}catch{}cur=null}
+  function silence(){if(cur?.c[cur.i]?.spoken)try{synth.cancel()}catch{}cur?.clip?.stop();cur=null}
   /* one line from the script of the scene that is playing */
   function line(id,o={}){
-    const i=Run.i;let s=LINES[i]?.[id];if(!s)return;
+    const i=Run.i;let s=(save.set.talk<2&&TALE[i]?.[id])||LINES[i]?.[id];if(!s)return;
     if(save.set.talk<2&&!o.must&&!cine&&!lock&&i!=AUD){
       const k=i+'.'+id,main=MAIN[i]?.includes(id)||i==0&&save.aud!=2&&TEACH.includes(id);
       if(!save.set.talk||!main||save.heard[k]&&save.lv[i]?.done)return;save.heard[k]=1}
@@ -44,7 +50,11 @@ const Dir=(()=>{
   function step(dt){
     if(!cur){quiet+=dt;while(q.length){const n=q.shift();if(n.must||t-n.at<7&&!(n.x!=null&&P&&Math.abs(P.x-n.x)>15*T)&&!(n.on&&!n.on())){begin(n);break}}if(!cur&&quiet>.5&&!box.hidden)box.hidden=true;return}
     const c=cur.c[cur.i];cur.t+=dt;if(cur.t<0)return;
-    if(!c.go){c.go=1;c.at=0;c.n=0;if(aloud())utter(c);else c.mute=1;if(!ducked&&save.set.talk&&save.set.voice!='off'){ducked=true;Snd.duck(true)}}
+    if(!c.go){c.go=1;c.at=0;c.n=0;const r=speaks()&&real[c.part];if(r&&(c.first||cur.clip)){if(c.first)cur.clip=Snd.talk(r.f);c.r=cur.clip?r:null;c.mute=c.r?0:1;c.wait=0}else if(aloud())utter(c);else c.mute=1;if(!ducked&&save.set.talk&&save.set.voice!='off'){ducked=true;Snd.duck(true)}}
+    /* the recording leads, and the subtitles follow it */
+    if(c.r){const k=cur.clip,at=k.at();if(at<0){c.wait+=dt;if(k.bad||c.wait>3){k.stop();cur.clip=null;c.r=null;c.mute=1;cur.t=0}else return}
+      if(c.r){c.n=cl(Math.ceil(reach(c.r,c.part,at))-c.off,c.cutoff?0:c.n,c.s.length);if(k.over)c.n=c.s.length;let show=c.s.slice(0,c.n);if(txt.textContent!=show)txt.textContent=show;const nx=c.last?null:cur.c[cur.i+1];
+        if(c.last?k.over||at>c.r.d+.5:k.over||at>=wordAt(c.r,nx.off)-.05){cur.i++;cur.t=c.last?-c.gap:0;if(c.last)cur.clip=null;if(cur.i>=cur.c.length)finish()}return}}
     if(c.spoken&&!c.on&&cur.t>1.6){failed++;try{synth.cancel()}catch{}c.spoken=0;c.mute=1;cur.t=0}
     if(c.bad){c.bad=c.over=c.spoken=0;c.mute=1;cur.t=0}
     const want=c.cutoff?c.n:c.mute?cur.t*30:c.on?Math.max(c.at||0,(c.st??=cur.t,cur.t-c.st)*15.5):0;
@@ -56,13 +66,15 @@ const Dir=(()=>{
   }
   const api={say,line,step,
     quiet:()=>!cur&&!q.length,free:s=>!cur&&!q.length&&quiet>s,
-    skip(){if(!cur)return;const c=cur.c[cur.i];if(c?.spoken)try{synth.cancel()}catch{}cur.i++;cur.t=-.08;if(cur.i>=cur.c.length)finish()},
+    skip(){if(!cur)return;const c=cur.c[cur.i];if(c?.spoken)try{synth.cancel()}catch{}if(cur.clip){cur.clip.stop();cur.clip=null;while(cur.i<cur.c.length-1&&cur.c[cur.i+1].part==c.part)cur.i++}cur.i++;cur.t=-.08;if(cur.i>=cur.c.length)finish()},
     hush(){silence();q=[];finish();box.hidden=true},
     /* stopped in the middle of a word */
-    chop(){q=[];if(!cur)return;const c=cur.c[cur.i];if(c?.spoken)try{synth.cancel()}catch{}if(!c||!c.go){finish();return}c.cutoff=cur.t+.5;c.spoken=0;c.mute=1},
+    chop(){q=[];if(!cur)return;const c=cur.c[cur.i];if(c?.spoken)try{synth.cancel()}catch{}if(!c||!c.go){finish();return}if(cur.clip){cur.clip.stop(.09);cur.clip=null;c.r=null}c.cutoff=cur.t+.5;c.spoken=0;c.mute=1},
     wake(){/* phones only let a page speak after it has spoken once during a tap */if(!synth)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch{}cast()},
     recast(){if(!voices.length)return null;const i=(voices.indexOf(voice)+1)%voices.length;voice=voices[i];save.set.voiceName=voice.name;failed=0;persist();return voice.name.replace(/\s*\(.*|Microsoft |Google | Online.*/g,'').trim()},
-    get can(){return !!voices.length},get busy(){return !!cur}};
+    /* get the recordings for this scene ready before they're needed */
+    ready(i){if(!speaks())return;const fs=[];for(const id of new Set([...(MAIN[i]||[]),...Object.keys(TALE[i]||{})])){let s=(save.set.talk<2&&TALE[i]?.[id])||LINES[i]?.[id];if(typeof s=='function')try{s=s()}catch{continue}for(const p of(s||'').split('|')){const r=real[p.trim()];if(r)fs.push(r.f)}}Snd.readAhead(fs)},
+    get at(){return cur?cur.i:99},get real(){return !!real},get can(){return !!voices.length||!!real},get busy(){return !!cur}};
   return api;
 })();
 

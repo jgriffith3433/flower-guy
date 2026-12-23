@@ -321,7 +321,7 @@ function bubble(q,x,y,s,age,k=1){
   q.save();q.translate(x,y);q.scale(flipped()?-o:o,o);q.fillStyle='#ffffff';q.strokeStyle=INK;q.lineWidth=3;rrect(q,-w/2,-h,w,h,14);q.fill();q.stroke();q.beginPath();q.moveTo(-9,-2);q.lineTo(0,14);q.lineTo(9,-2);q.fill();q.beginPath();q.moveTo(-10,0);q.lineTo(0,14);q.lineTo(10,0);q.stroke();q.fillStyle='#fff';q.fillRect(-8,-4,16,5);
   q.fillStyle=INK;let n=Math.floor(age*34);lines.forEach((l,i)=>{if(n>0)q.fillText(l.slice(0,n),0,-h+size*1.05+9+i*size*1.22);n-=l.length});q.restore();
 }
-const HINT={walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell'],boost:['Jump, then tap jump again','Jump, then Space again'],plant:['Jump, then pull the stick down','Jump, then \u2193'],sun:['Run, and don\u2019t stop','Run, and don\u2019t stop'],fluff:['Hold jump all the way across','Hold Space all the way across'],rain:['Bounce on the raindrops','Bounce on the raindrops'],hop:['Tap jump, again and again','Space, again and again'],grip:['Lean on the wall, tap jump to climb','Lean on the wall, Space to climb']};
+const HINT={walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell'],boost:['Jump, then tap jump again','Jump, then Space again'],plant:['Jump, then pull the stick down','Jump, then \u2193'],sun:['Run, and don\u2019t stop','Run, and don\u2019t stop'],fluff:['Hold jump all the way across','Hold Space all the way across'],rain:['Bounce on the raindrops','Bounce on the raindrops'],hop:['Tap jump, again and again','Space, again and again'],dance:['Hold Dance, slide to a petal, let go','Hold E, press \u2191, let go'],grip:['Lean on the wall, tap jump to climb','Lean on the wall, Space to climb']};
 function drawHint(q,h){if(save.aud==2&&BASICS[h.k])return;const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 19px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24,w,34,17);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.translate(x,0);if(flipped())q.scale(-1,1);q.fillText(s,0,y);q.restore()}
 
 /* ---------- the Director, in the background, where he thinks nobody can see ---------- */
@@ -563,20 +563,3 @@ function drawTitle(q,v){
 const faceLook={x:0,y:0};
 
 /* ================= the very beginning: one seed ================= */
-const seed={n:0,k:0,tap:-9,open:0,look:0};
-function drawPrologue(q,v){
-  q.fillStyle='#0c0b0d';q.fillRect(0,v.top,v.w,v.h);const x=v.w/2,gy=v.top+v.h*.66,u=Math.min(1.25,v.w/420,v.h/640);
-  seed.k+=(seed.n-seed.k)*.06;const k=seed.k,grow=cl(k-1,0,2)/2;
-  q.fillStyle=(()=>{const e=q.createRadialGradient(x,gy-120*u,20,x,gy-90*u,430*u);e.addColorStop(0,'#ffeebc'+(k>.1?'58':'30'));e.addColorStop(.55,'#ffeebc14');e.addColorStop(1,'#ffeebc00');return e})();q.fillRect(0,v.top,v.w,v.h);
-  q.fillStyle=lin(q,gy,gy+260,'#5a3a28','#2a1a16','#0c0b0d');q.beginPath();q.moveTo(0,gy+8);for(let i=0;i<=v.w+16;i+=16)q.lineTo(i,gy+Math.sin(i*.03)*3);q.lineTo(v.w+16,v.top+v.h);q.lineTo(0,v.top+v.h);q.fill();for(let i=0;i<60;i++){q.fillStyle=i%3?'#6b4836':'#00000030';el(q,rnd(i)*v.w,gy+16+rnd(i*3)*v.h*.3,2+rnd(i*5)*5,2+rnd(i*7)*3)}
-  q.save();q.translate(x,gy);q.scale(u,u);const hit=Math.max(0,1-(t-seed.tap)*3);
-  /* roots, then a stem, then a bud, then him */
-  if(k>.4){q.lineCap='round';for(let i=0;i<5;i++){const L_=cl(k-.4,0,1)*(60+i*14),a=(i-2)*.5;line(q,'#d8b890',3-i%2,0,44,Math.sin(a)*L_*.4,50+L_*.5,Math.sin(a)*L_,50+Math.cos(a)*L_)}}
-  if(grow>0){const h=grow*150;line(q,'#4f9140',9,0,34,-9*Math.sin(grow*3),-h*.5,0,-h);line(q,'#8fd05a',3,-2,34,-2-9*Math.sin(grow*3),-h*.5,-2,-h);for(const s of[-1,1])if(grow>.4){const m=(grow-.4)*1.6;q.fillStyle='#62ab4a';q.beginPath();q.moveTo(0,-h*.35);q.quadraticCurveTo(s*30*m,-h*.35-34*m,s*62*m,-h*.35-14*m);q.quadraticCurveTo(s*30*m,-h*.35+6,0,-h*.35);q.fill()}
-   if(k>2.4&&seed.open<=.02){const m=cl(k-2.4,0,1);q.fillStyle='#62ab4a';el(q,0,-h-14*m,20*m,30*m);q.fillStyle='#ff9dbb';el(q,0,-h-34*m,9*m,14*m)}}
-  if(k<2.6){q.save();q.translate(0,30+hit*3);q.scale(1+hit*.12,1-hit*.1);if(k<.5)stamp(q,glow('#ffe9a0',70),0,0,1+Math.sin(t*3)*.08);q.fillStyle=rad(q,-5,-6,26,'#f0cf98','#b98a50','#7a5428');q.beginPath();q.moveTo(0,-24);q.bezierCurveTo(16,-14,18,14,0,22);q.bezierCurveTo(-18,14,-16,-14,0,-24);q.fill();line(q,'#5a3c1c70',2,0,-18,3,0,0,16);q.restore()}
-  if(seed.open>0){const o=seed.open;q.save();q.translate(0,-150-24);q.rotate(Math.sin(t*1.6)*.02);q.scale(.46,.46);q.translate(-345,-560);seed.lx=(seed.lx||0)+((seed.look?cl((pointer.x*v.w-x)/(v.w*.3),-1,1):0)-(seed.lx||0))*.14;seed.ly=(seed.ly||0)+((seed.look?cl((v.top+pointer.y*v.h-(gy-190*u))/(v.h*.3),-1,1):0)-(seed.ly||0))*.14;
-    face(q,{all:1,open:o,spin:calm?0:t*.05,lw:13,eye:1.15,lx:seed.lx,ly:seed.ly,shut:o<.9?2:t%3.7<.12?1:0,wow:o>=.9&&t-seed.openAt<4.2&&t-seed.openAt>2.6,happy:t-seed.tap<1&&o>=1});q.restore()}
-  if(t-seed.tap<.7){const m=(t-seed.tap)/.7;q.globalAlpha=1-m;q.strokeStyle='#fff';q.lineWidth=3;q.beginPath();q.arc(0,seed.open?-170:30,20+m*60,0,TAU);q.stroke();q.globalAlpha=1}
-  q.restore();
-}

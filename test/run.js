@@ -104,7 +104,7 @@ if(scenes.includes(0)&&tapes['1 start to finish']){js('i=>PLAY.begin(i)',0);js('
 
 lap(5);
 /* ---------- 6. nothing is missing from the script ---------- */
-for(const i of scenes){const r=js(`i=>{PLAY.begin(i);return{card:!!L.card,cues:L.cues.filter(c=>c.id&&!LINES[i][c.id]).map(c=>c.id),npc:L.npcs.filter(n=>!FRIENDS[n.k]&&n.k!='gary').map(n=>n.k),golds:L.golds.length,reel:!!L.reel,goal:L.goal||i==6}}`,i);check(!r.cues.length&&!r.npc.length&&r.golds==3&&r.reel&&r.goal&&r.card,'scene '+(i+1)+' is complete',JSON.stringify(r))}
+for(const i of scenes){const r=js(`i=>{PLAY.begin(i);return{card:!!L.card,cues:L.cues.filter(c=>c.id&&!LINES[i][c.id]&&!TALE[i][c.id]).map(c=>c.id),npc:L.npcs.filter(n=>!FRIENDS[n.k]&&n.k!='gary').map(n=>n.k),golds:L.golds.length,reel:!!L.reel,goal:L.goal||i==6}}`,i);check(!r.cues.length&&!r.npc.length&&r.golds==3&&r.reel&&r.goal&&r.card,'scene '+(i+1)+' is complete',JSON.stringify(r))}
 
 const finish=()=>{for(const e of[...new Set(errors)].slice(0,6))check(0,'error: '+e.split('\n').slice(0,3).join(' '));console.log((bad.length?bad.length+' PROBLEMS, ':'')+good.length+' checks passed in '+(Date.now()-T0)+' ms');process.exit(bad.length?1:0)};
 if(!again.length)finish();

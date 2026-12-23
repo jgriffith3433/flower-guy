@@ -35,6 +35,7 @@ body.paper #hud{color:var(--ink);text-shadow:0 0 5px #fff}
 
 /* ---------- the Director's subtitles ---------- */
 #cap{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--b));width:max-content;max-width:min(720px,76vw);padding:8px 18px 10px;border-radius:14px;background:#101113d6;text-align:center;font-size:21px;line-height:1.32;pointer-events:none;text-wrap:balance}
+#cap.tale b{display:none}
 #cap b{display:block;font:700 13px "Courier Prime","Courier New",monospace;color:var(--lemon)}
 #capT{display:block;min-height:1.32em}
 body.under #capT{transform:scaleY(-1)}

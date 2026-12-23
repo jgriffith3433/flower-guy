@@ -91,7 +91,7 @@ b=>{
  b.g(8,3);b.say(1,'bite');b.hook(5.4,7.7);b.hint(3,9.6,'bite');
  b.g(9,9);b.h(2,9,6);b.on(1,()=>Run.said.bitten||(Run.said.bitten=1,Dir.line('bitten')));b.room(1,3,7,4,5,9);b.crack(2,7,2,2);b.card(1,3.5);b.h(3,3.2,2);b.say(1.8,'cracked');
  b.gap(12);b.path(10,[0,9.6],[11,4.4]);
- b.g(20,2);b.c(1);b.say(3,'bee',{on:()=>!St.four});b.prop('bigdaisy',9,{id:'bed'});b.e(16);b.h(13,5.4,4,.8);
+ b.g(20,2);b.c(1);b.say(3,'bee',{on:()=>!St.four});b.hint(14.6,8.4,'dance');b.say(13.4,'dance',{on:()=>P.pet>1});b.prop('bigdaisy',9,{id:'bed'});b.e(16);b.h(13,5.4,4,.8);
  b.g(15,2);b.s(4);b.say(.5,'spring');b.p(7,8,5);b.h(7,8,3);b.k(10,12.4);b.e(9);b.e(13);
  b.gap(6);b.m(.8,3,2.6);b.h(0,6,6,1);
  b.g(12,4);b.say(1,'spot');b.lady(2);b.b(6,4,3);b.b(7,5,2);b.q(8,9);b.h(6,7,3,1);
@@ -101,7 +101,7 @@ b=>{
  b.path(15,[23,13],[28,7.6],[35,16]);b.f(28,13,1.3);b.cloud(25,8.4,3);b.cloud(31,11,3);b.roof(37,12,6,2);b.fly(39.4,16.2);b.k(39.6,20.6);
  for(let k=0;k<18;k++)b.h(50.2+Math.cos(k/18*TAU)*4.4,14.6+Math.sin(k/18*TAU)*4.4);b.q(50,14.6);b.cloud(45,10,3);b.cloud(54,18.6,3);b.roof(59,10,6,2);b.fly(61.4,14.2);
  b.path(16,[66,14],[70,18],[75,7]);b.f(70.6,11,1.3);b.cloud(68,7.4,3);
- b.g(6,3);b.c(2);
+ b.g(6,3);b.c(2);b.say(3.4,'after');
  b.g(27,2);b.sn(5);b.say(1,'bowl');b.e(11);b.e(14);b.e(17);b.h(9,2,8);b.b(21,2,2,2);b.k(21.5,9);
  b.gap(5);b.h(0,5,5,1);
  b.g(19,2);b.prop('hivetree',12,{id:'hive'});b.on(7,()=>STORY[0].hive());b.hint(16.6,9.6,'boost');b.col(17,4.8,4);

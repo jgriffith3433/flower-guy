@@ -1,5 +1,5 @@
 {
- "cap": 9000,
+ "cap": 10500,
  "seed": 7,
  "models": [
   "eleven_v4",
@@ -14,6 +14,194 @@
   "sample": "You’re a flower with legs. Try not to think about it. Now, it was only one drop of dew. But it was the kind that makes you small. I’d tell you not to drink it. But you’re in the story already, aren’t you? So off you go."
  },
  "lines": [
+  {
+   "id": "0.a",
+   "text": "Once upon a time, there was a garden."
+  },
+  {
+   "id": "0.b",
+   "text": "And in the garden, there was a seed."
+  },
+  {
+   "id": "0.c",
+   "text": "Give it a tap."
+  },
+  {
+   "id": "0.d",
+   "text": "It had been waiting for somebody to do that."
+  },
+  {
+   "id": "0.e",
+   "text": "Again."
+  },
+  {
+   "id": "0.f",
+   "text": "Nobody had ever been this nice to it."
+  },
+  {
+   "id": "0.g",
+   "text": "Once more. Gently."
+  },
+  {
+   "id": "0.h",
+   "text": "And up he came. He had a petal for every color there is."
+  },
+  {
+   "id": "0.i",
+   "text": "He wondered who’d done that. Move your finger about."
+  },
+  {
+   "id": "0.j.1",
+   "text": "Oh. It was you.",
+   "after": "So that was that. He was your flower."
+  },
+  {
+   "id": "0.j.2",
+   "text": "So that was that. He was your flower.",
+   "before": "Oh. It was you."
+  },
+  {
+   "id": "0.k",
+   "text": "And then came the wind."
+  },
+  {
+   "id": "0.l",
+   "text": "It took all of his colors, and it left him two petals."
+  },
+  {
+   "id": "0.m",
+   "text": "Most flowers would have stayed exactly where they were."
+  },
+  {
+   "id": "0.n.1",
+   "text": "But he’d noticed something that the others hadn’t.",
+   "after": "He had feet."
+  },
+  {
+   "id": "0.n.2",
+   "text": "He had feet.",
+   "before": "But he’d noticed something that the others hadn’t."
+  },
+  {
+   "id": "0.o",
+   "text": "So he went to get them back."
+  },
+  {
+   "id": "1.start.1",
+   "text": "He followed the wind as far as the meadow.",
+   "after": "It was early. Nobody was up except the beetles."
+  },
+  {
+   "id": "1.start.2",
+   "text": "It was early. Nobody was up except the beetles.",
+   "before": "He followed the wind as far as the meadow."
+  },
+  {
+   "id": "1.move",
+   "text": "Lean your left thumb to the right, and he walks."
+  },
+  {
+   "id": "1.leap",
+   "text": "Tap anywhere on the right, and he jumps."
+  },
+  {
+   "id": "1.gap",
+   "text": "Some holes are wider than others. Hold the jump, and his petals will carry him."
+  },
+  {
+   "id": "1.stretch",
+   "text": "And when he can’t reach something, he stretches. Push your left thumb up."
+  },
+  {
+   "id": "1.bite",
+   "text": "If there’s a bell, he bites it. Nobody taught him that."
+  },
+  {
+   "id": "1.bee",
+   "text": "Somebody had overslept."
+  },
+  {
+   "id": "1.four.1",
+   "text": "Her name was Four, and she was late for work.",
+   "after": "So he walked her there."
+  },
+  {
+   "id": "1.four.2",
+   "text": "So he walked her there.",
+   "before": "Her name was Four, and she was late for work."
+  },
+  {
+   "id": "1.dance.1",
+   "text": "Every petal is a dance. And every dance costs him a petal.",
+   "after": "He thought that was fair."
+  },
+  {
+   "id": "1.dance.2",
+   "text": "He thought that was fair.",
+   "before": "Every petal is a dance. And every dance costs him a petal."
+  },
+  {
+   "id": "1.fly",
+   "text": "They say that when a butterfly beats its wings, something changes, somewhere far away."
+  },
+  {
+   "id": "1.after",
+   "text": "After that, the sky was never quite the same."
+  },
+  {
+   "id": "1.hive",
+   "text": "All the other bees were out looking for her."
+  },
+  {
+   "id": "1.hive2",
+   "text": "She could have gone straight home."
+  },
+  {
+   "id": "1.hive3",
+   "text": "She looked at the flower instead."
+  },
+  {
+   "id": "1.gift.1",
+   "text": "The wind had dropped a yellow petal on her doorstep.",
+   "after": "She gave it back. And she had an idea about how to carry him."
+  },
+  {
+   "id": "1.gift.2",
+   "text": "She gave it back. And she had an idea about how to carry him.",
+   "before": "The wind had dropped a yellow petal on her doorstep."
+  },
+  {
+   "id": "1.gift2.1",
+   "text": "It was a terrible idea.",
+   "after": "It worked."
+  },
+  {
+   "id": "1.gift2.2",
+   "text": "It worked.",
+   "before": "It was a terrible idea."
+  },
+  {
+   "id": "1.finish",
+   "text": "And that was the first one back."
+  },
+  {
+   "id": "2.start",
+   "text": "It was raining at the pond. Flowers like that sort of thing."
+  },
+  {
+   "id": "2.frank.1",
+   "text": "This was Franklin. He was waiting for somebody.",
+   "after": "He’d been waiting for about a year."
+  },
+  {
+   "id": "2.frank.2",
+   "text": "He’d been waiting for about a year.",
+   "before": "This was Franklin. He was waiting for somebody."
+  },
+  {
+   "id": "2.letter",
+   "text": "So now there was a letter to deliver."
+  },
   {
    "id": "2.small.1",
    "text": "It was only one drop of dew.",
@@ -45,6 +233,128 @@
   {
    "id": "2.big",
    "text": "And then the sun came out. And the sun is what makes flowers grow."
+  },
+  {
+   "id": "2.jo.1",
+   "text": "And there she was.",
+   "after": "She’d been on the other side the whole time."
+  },
+  {
+   "id": "2.jo.2",
+   "text": "She’d been on the other side the whole time.",
+   "before": "And there she was."
+  },
+  {
+   "id": "2.jo2",
+   "text": "It was a round pond. That was the trouble with it."
+  },
+  {
+   "id": "2.end.1",
+   "text": "They might have waited forever, those two.",
+   "after": "They only needed a postman."
+  },
+  {
+   "id": "2.end.2",
+   "text": "They only needed a postman.",
+   "before": "They might have waited forever, those two."
+  },
+  {
+   "id": "2.gift.1",
+   "text": "They’d found something blue in the reeds. It was his.",
+   "after": "So they gave it back, and they showed him how to fall over properly."
+  },
+  {
+   "id": "2.gift.2",
+   "text": "So they gave it back, and they showed him how to fall over properly.",
+   "before": "They’d found something blue in the reeds. It was his."
+  },
+  {
+   "id": "2.crack",
+   "text": "Some floors only need somebody to land on them."
+  },
+  {
+   "id": "2.gift2",
+   "text": "And wherever he landed, things grew."
+  },
+  {
+   "id": "2.finish",
+   "text": "That made two."
+  },
+  {
+   "id": "3.start",
+   "text": "By the time he got to the cliffs, the day was nearly over."
+  },
+  {
+   "id": "3.wind.1",
+   "text": "This was where the wind lived.",
+   "after": "It didn’t say sorry."
+  },
+  {
+   "id": "3.wind.2",
+   "text": "It didn’t say sorry.",
+   "before": "This was where the wind lived."
+  },
+  {
+   "id": "3.harold.1",
+   "text": "And right at the top stood Harold. Sunflowers are supposed to turn.",
+   "after": "Harold hadn’t turned for nine years."
+  },
+  {
+   "id": "3.harold.2",
+   "text": "Harold hadn’t turned for nine years.",
+   "before": "And right at the top stood Harold. Sunflowers are supposed to turn."
+  },
+  {
+   "id": "3.turn",
+   "text": "And he turned round."
+  },
+  {
+   "id": "3.turn2",
+   "text": "It wasn’t the sun that he’d been waiting for."
+  },
+  {
+   "id": "3.gift.1",
+   "text": "He’d caught an orange petal once, and kept it warm.",
+   "after": "He thought that somebody might come back for it."
+  },
+  {
+   "id": "3.gift.2",
+   "text": "He thought that somebody might come back for it.",
+   "before": "He’d caught an orange petal once, and kept it warm."
+  },
+  {
+   "id": "3.gift2",
+   "text": "When he ran, he looked like the last ten minutes of a very good day."
+  },
+  {
+   "id": "3.finish",
+   "text": "Harold never turned back."
+  },
+  {
+   "id": "4.start.1",
+   "text": "The next one had blown down a hole.",
+   "after": "So he went down it, too."
+  },
+  {
+   "id": "4.start.2",
+   "text": "So he went down it, too.",
+   "before": "The next one had blown down a hole."
+  },
+  {
+   "id": "4.fall",
+   "text": "Nobody ever asks what a flower looks like from underneath."
+  },
+  {
+   "id": "4.maybe",
+   "text": "Somebody very small was sitting in the dark."
+  },
+  {
+   "id": "4.follow",
+   "text": "Her name was Maybe. She was a seed, and nobody had told her what kind."
+  },
+  {
+   "id": "4.wait",
+   "text": "Everybody down there was waiting to find out what they were."
   },
   {
    "id": "4.sleepy.1",
@@ -93,6 +403,749 @@
    "id": "4.awake.2",
    "text": "Nobody has ever been able to explain that.",
    "before": "They woke up on the other side of the wall."
+  },
+  {
+   "id": "4.stand",
+   "text": "She only needed somebody to stand next to."
+  },
+  {
+   "id": "4.rise",
+   "text": "And up she went."
+  },
+  {
+   "id": "4.back",
+   "text": "He fell back down the hole. She sent the leaf."
+  },
+  {
+   "id": "4.dandy.1",
+   "text": "She was a dandelion.",
+   "after": "Some people call that a weed."
+  },
+  {
+   "id": "4.dandy.2",
+   "text": "Some people call that a weed.",
+   "before": "She was a dandelion.",
+   "after": "She never met any of those people."
+  },
+  {
+   "id": "4.dandy.3",
+   "text": "She never met any of those people.",
+   "before": "Some people call that a weed."
+  },
+  {
+   "id": "4.gift",
+   "text": "She gave him a white petal. It was mostly her own hair."
+  },
+  {
+   "id": "4.gift2.1",
+   "text": "It was a very long way down.",
+   "after": "He wasn’t going down."
+  },
+  {
+   "id": "4.gift2.2",
+   "text": "He wasn’t going down.",
+   "before": "It was a very long way down."
+  },
+  {
+   "id": "4.finish",
+   "text": "Maybe turned out to be a yes."
+  },
+  {
+   "id": "5.start",
+   "text": "The red one should have been just past the big tree."
+  },
+  {
+   "id": "5.edge.1",
+   "text": "Nobody ever went past the big tree.",
+   "after": "Because past the big tree was the end of the"
+  },
+  {
+   "id": "5.edge.2",
+   "text": "Because past the big tree was the end of the",
+   "before": "Nobody ever went past the big tree."
+  },
+  {
+   "id": "5.oops.1",
+   "text": "Every story has a back.",
+   "after": "He’d found it."
+  },
+  {
+   "id": "5.oops.2",
+   "text": "He’d found it.",
+   "before": "Every story has a back."
+  },
+  {
+   "id": "5.flip",
+   "text": "Back there, the scenery moved whenever he jumped."
+  },
+  {
+   "id": "5.temp",
+   "text": "This was Temp. He was only supposed to be in the story for a week."
+  },
+  {
+   "id": "5.temp2",
+   "text": "He’d always wanted to be a tree."
+  },
+  {
+   "id": "5.boss",
+   "text": "And somebody had been waiting there for nine years."
+  },
+  {
+   "id": "5.bosshint",
+   "text": "There was only one way to reach him. Climb on his hand, and stretch up to his nose."
+  },
+  {
+   "id": "5.boss2",
+   "text": "He was having a wonderful time."
+  },
+  {
+   "id": "5.yes.1",
+   "text": "He wanted to know if he’d been scary.",
+   "after": "Jump, for yes."
+  },
+  {
+   "id": "5.yes.2",
+   "text": "Jump, for yes.",
+   "before": "He wanted to know if he’d been scary."
+  },
+  {
+   "id": "5.waiting",
+   "text": "Go on. Jump, for yes."
+  },
+  {
+   "id": "5.yes2",
+   "text": "It was the nicest thing that anybody had ever said to him."
+  },
+  {
+   "id": "5.gift.1",
+   "text": "Weeds only know one thing, but they know it very well. They don’t let go.",
+   "after": "He let go of the red petal, though."
+  },
+  {
+   "id": "5.gift.2",
+   "text": "He let go of the red petal, though.",
+   "before": "Weeds only know one thing, but they know it very well. They don’t let go."
+  },
+  {
+   "id": "5.door",
+   "text": "The door was only painted on. So he went over it."
+  },
+  {
+   "id": "5.gift2",
+   "text": "Somebody down there was cheering."
+  },
+  {
+   "id": "5.finish",
+   "text": "It was the best fight that either of them had ever had."
+  },
+  {
+   "id": "6.start",
+   "text": "And then he came to a page that nobody had finished."
+  },
+  {
+   "id": "6.four",
+   "text": "It was too cold there for a bee. So he tucked her into his petals."
+  },
+  {
+   "id": "6.four2",
+   "text": "She weighed nothing at all."
+  },
+  {
+   "id": "6.colour",
+   "text": "Wherever he walked, the color came back."
+  },
+  {
+   "id": "6.gap.1",
+   "text": "There wasn’t any floor.",
+   "after": "There was a pencil, though."
+  },
+  {
+   "id": "6.gap.2",
+   "text": "There was a pencil, though.",
+   "before": "There wasn’t any floor."
+  },
+  {
+   "id": "6.wrong",
+   "text": "Not there. Lower."
+  },
+  {
+   "id": "6.duck.1",
+   "text": "It was meant to be a bridge.",
+   "after": "It was a duck."
+  },
+  {
+   "id": "6.duck.2",
+   "text": "It was a duck.",
+   "before": "It was meant to be a bridge."
+  },
+  {
+   "id": "6.eraser.1",
+   "text": "And something was rubbing it all out again, from the beginning.",
+   "after": "Run."
+  },
+  {
+   "id": "6.eraser.2",
+   "text": "Run.",
+   "before": "And something was rubbing it all out again, from the beginning."
+  },
+  {
+   "id": "6.off",
+   "text": "And then it stopped."
+  },
+  {
+   "id": "6.breathe",
+   "text": "You can breathe out now."
+  },
+  {
+   "id": "6.edge",
+   "text": "And that was the end of the page. After that, there wasn’t even any air."
+  },
+  {
+   "id": "6.leap.1",
+   "text": "Jump.",
+   "after": "Somebody will catch you."
+  },
+  {
+   "id": "6.leap.2",
+   "text": "Somebody will catch you.",
+   "before": "Jump."
+  },
+  {
+   "id": "6.leap2",
+   "text": "Go on. I’m right here."
+  },
+  {
+   "id": "6.wait",
+   "text": "Wait. Wait, wait, wait."
+  },
+  {
+   "id": "6.caught.1",
+   "text": "Got him.",
+   "after": "I wasn’t going to let that happen. I’ve got rather fond of him."
+  },
+  {
+   "id": "6.caught.2",
+   "text": "I wasn’t going to let that happen. I’ve got rather fond of him.",
+   "before": "Got him."
+  },
+  {
+   "id": "6.dawn",
+   "text": "And it got light."
+  },
+  {
+   "id": "6.fourup.1",
+   "text": "Four?",
+   "after": "There she was."
+  },
+  {
+   "id": "6.fourup.2",
+   "text": "There she was.",
+   "before": "Four?"
+  },
+  {
+   "id": "6.finish",
+   "text": "So that one’s finished, too."
+  },
+  {
+   "id": "7.start.1",
+   "text": "The last place the wind goes is the lake.",
+   "after": "It was so still that night, you could see yourself in it."
+  },
+  {
+   "id": "7.start.2",
+   "text": "It was so still that night, you could see yourself in it.",
+   "before": "The last place the wind goes is the lake."
+  },
+  {
+   "id": "7.stop",
+   "text": "He stopped for a second."
+  },
+  {
+   "id": "7.didnt",
+   "text": "The other one didn’t."
+  },
+  {
+   "id": "7.follow",
+   "text": "So he followed himself."
+  },
+  {
+   "id": "7.ring.1",
+   "text": "There was only one way to catch him up.",
+   "after": "In."
+  },
+  {
+   "id": "7.ring.2",
+   "text": "In.",
+   "before": "There was only one way to catch him up."
+  },
+  {
+   "id": "7.under",
+   "text": "And then he was the reflection."
+  },
+  {
+   "id": "7.over",
+   "text": "And then he wasn’t."
+  },
+  {
+   "id": "7.s2",
+   "text": "He’d opened flowers all the way here. Nobody had asked him to."
+  },
+  {
+   "id": "7.s4.1",
+   "text": "And every time he fell over, he got up again. Every single time.",
+   "after": "That was you, by the way."
+  },
+  {
+   "id": "7.s4.2",
+   "text": "That was you, by the way.",
+   "before": "And every time he fell over, he got up again. Every single time."
+  },
+  {
+   "id": "7.mark",
+   "text": "There was a light at the end of it. So he went and stood in it."
+  },
+  {
+   "id": "7.last.1",
+   "text": "There was only one more thing to do.",
+   "after": "And it was nothing."
+  },
+  {
+   "id": "7.last.2",
+   "text": "And it was nothing.",
+   "before": "There was only one more thing to do."
+  },
+  {
+   "id": "7.letgo",
+   "text": "Let go. Both hands."
+  },
+  {
+   "id": "7.no1",
+   "text": "That was a button."
+  },
+  {
+   "id": "7.no2",
+   "text": "So was that."
+  },
+  {
+   "id": "7.no3",
+   "text": "Take your time."
+  },
+  {
+   "id": "7.still.1",
+   "text": "There.",
+   "after": "Nobody’s touching anything, and he’s still here."
+  },
+  {
+   "id": "7.still.2",
+   "text": "Nobody’s touching anything, and he’s still here.",
+   "before": "There."
+  },
+  {
+   "id": "7.b1.1",
+   "text": "He’d looked everywhere for his petals.",
+   "after": "And then he looked down, and there was the whole flower."
+  },
+  {
+   "id": "7.b1.2",
+   "text": "And then he looked down, and there was the whole flower.",
+   "before": "He’d looked everywhere for his petals."
+  },
+  {
+   "id": "7.b2.1",
+   "text": "All he’d ever needed was a bit of light, and somebody looking.",
+   "after": "That was you."
+  },
+  {
+   "id": "7.b2.2",
+   "text": "That was you.",
+   "before": "All he’d ever needed was a bit of light, and somebody looking."
+  },
+  {
+   "id": "7.pals",
+   "text": "And everybody came."
+  },
+  {
+   "id": "7.garyend",
+   "text": "Even Gary."
+  },
+  {
+   "id": "7.found.1",
+   "text": "I was in it too, you know. In the background.",
+   "after": "It’s all right. I’m easy to miss."
+  },
+  {
+   "id": "7.found.2",
+   "text": "It’s all right. I’m easy to miss.",
+   "before": "I was in it too, you know. In the background."
+  },
+  {
+   "id": "7.t1.1",
+   "text": "You kept finding me, in the background.",
+   "after": "I’m not supposed to be in it. I only tell it."
+  },
+  {
+   "id": "7.t1.2",
+   "text": "I’m not supposed to be in it. I only tell it.",
+   "before": "You kept finding me, in the background."
+  },
+  {
+   "id": "7.t2.1",
+   "text": "A cactus can go years without anybody checking on it.",
+   "after": "People say that like it’s a compliment."
+  },
+  {
+   "id": "7.t2.2",
+   "text": "People say that like it’s a compliment.",
+   "before": "A cactus can go years without anybody checking on it."
+  },
+  {
+   "id": "7.t3",
+   "text": "What’s that? There’s something on my head."
+  },
+  {
+   "id": "7.t4.1",
+   "text": "Oh.",
+   "after": "That only happens one night a year."
+  },
+  {
+   "id": "7.t4.2",
+   "text": "That only happens one night a year.",
+   "before": "Oh."
+  },
+  {
+   "id": "7.t5.1",
+   "text": "It’s midnight, isn’t it.",
+   "after": "Thank you for looking."
+  },
+  {
+   "id": "7.t5.2",
+   "text": "Thank you for looking.",
+   "before": "It’s midnight, isn’t it."
+  },
+  {
+   "id": "7.cut",
+   "text": "The end."
+  },
+  {
+   "id": "7.after.1",
+   "text": "You’re still here.",
+   "after": "You can put it down. He’ll be fine."
+  },
+  {
+   "id": "7.after.2",
+   "text": "You can put it down. He’ll be fine.",
+   "before": "You’re still here."
+  },
+  {
+   "id": "7.after2",
+   "text": "Same time tomorrow?"
+  },
+  {
+   "id": "pool.bridge.0.1",
+   "text": "All right. I’m drawing something over it.",
+   "after": "We’ll never speak of this."
+  },
+  {
+   "id": "pool.bridge.0.2",
+   "text": "We’ll never speak of this.",
+   "before": "All right. I’m drawing something over it."
+  },
+  {
+   "id": "pool.bridge.1",
+   "text": "There. It’s called a bridge. Nobody saw me do that."
+  },
+  {
+   "id": "pool.bridge.2",
+   "text": "I’ve got plenty of pencil. Don’t worry about it."
+  },
+  {
+   "id": "pool.bridge.3",
+   "text": "Another one. I’m starting to enjoy these."
+  },
+  {
+   "id": "pool.spare.0",
+   "text": "I’ll stand underneath this time."
+  },
+  {
+   "id": "pool.spare.1",
+   "text": "Go on. I’m underneath. I’ve got the pencil."
+  },
+  {
+   "id": "pool.spare.2",
+   "text": "Still here. Still underneath."
+  },
+  {
+   "id": "pool.sewn.0",
+   "text": "I’ve sewn on an extra petal. Don’t tell anyone."
+  },
+  {
+   "id": "pool.sewn.1",
+   "text": "And one more. You’re mostly petal now."
+  },
+  {
+   "id": "pool.news.0",
+   "text": "You were gone, so I built a greenhouse. And I’ve lost my sketchbook. If you find it, don’t."
+  },
+  {
+   "id": "pool.news.1",
+   "text": "We did some work on the place while you were away. He helped. That’s why it took so long."
+  },
+  {
+   "id": "pool.daily.0.1",
+   "text": "He saved those for you.",
+   "after": "He wanted me to say that they were from me."
+  },
+  {
+   "id": "pool.daily.0.2",
+   "text": "He wanted me to say that they were from me.",
+   "before": "He saved those for you."
+  },
+  {
+   "id": "pool.daily.1",
+   "text": "You came back. There’s a small payment for that."
+  },
+  {
+   "id": "pool.daily.2",
+   "text": "More hearts. I don’t know where he gets them. I’ve stopped asking."
+  },
+  {
+   "id": "pool.daily.3",
+   "text": "You’re becoming a habit. A good one, like stretching."
+  },
+  {
+   "id": "pool.every.0.1",
+   "text": "That’s one hundred percent. That’s everything there is.",
+   "after": "Do you want to see the airing cupboard?"
+  },
+  {
+   "id": "pool.every.0.2",
+   "text": "Do you want to see the airing cupboard?",
+   "before": "That’s one hundred percent. That’s everything there is."
+  },
+  {
+   "id": "pool.note.0",
+   "text": "You did the note. Nobody does the notes."
+  },
+  {
+   "id": "pool.note.1",
+   "text": "That was my note. I wrote it on a napkin, and you did it."
+  },
+  {
+   "id": "pool.note.2",
+   "text": "Note done. I’ve put a tick next to it. I enjoyed that very much."
+  },
+  {
+   "id": "pool.note.3",
+   "text": "You read the note, and then you did the note. I may have to sit down."
+  },
+  {
+   "id": "pool.notforsale.0.1",
+   "text": "I’m not for sale.",
+   "after": "How much were you going to offer, though?"
+  },
+  {
+   "id": "pool.notforsale.0.2",
+   "text": "How much were you going to offer, though?",
+   "before": "I’m not for sale."
+  },
+  {
+   "id": "pool.notforsale.1",
+   "text": "I just come here for the light."
+  },
+  {
+   "id": "pool.allgrown.0.1",
+   "text": "That’s everything. You’ve grown all of it.",
+   "after": "He’s going to need a bigger greenhouse."
+  },
+  {
+   "id": "pool.allgrown.0.2",
+   "text": "He’s going to need a bigger greenhouse.",
+   "before": "That’s everything. You’ve grown all of it."
+  },
+  {
+   "id": "reel.0.1",
+   "text": "All right. I did leave one thing there.",
+   "after": "That’s a deleted scene. I was saving it for somebody nosy."
+  },
+  {
+   "id": "reel.0.2",
+   "text": "That’s a deleted scene. I was saving it for somebody nosy.",
+   "before": "All right. I did leave one thing there."
+  },
+  {
+   "id": "reel.1",
+   "text": "A deleted scene. It was floating. Like most of my ideas."
+  },
+  {
+   "id": "reel.2",
+   "text": "You went all that way for a deleted scene. It isn’t even finished. Take it."
+  },
+  {
+   "id": "reel.3",
+   "text": "I buried that one. I thought buried meant buried."
+  },
+  {
+   "id": "reel.4",
+   "text": "That’s not deleted, that’s just misplaced. Give it a good home."
+  },
+  {
+   "id": "reel.5",
+   "text": "That’s the only page from that winter. Keep it flat."
+  },
+  {
+   "id": "reel.6",
+   "text": "That’s the last one. It’s about me. Read it when I’m not here."
+  },
+  {
+   "id": "spot.0.1",
+   "text": "You tapped on me.",
+   "after": "Fine. Yes. I’m a cactus. We don’t have to make it a thing."
+  },
+  {
+   "id": "spot.0.2",
+   "text": "Fine. Yes. I’m a cactus. We don’t have to make it a thing.",
+   "before": "You tapped on me."
+  },
+  {
+   "id": "spot.1",
+   "text": "Yes, hello. It’s very wet. Please don’t wave."
+  },
+  {
+   "id": "spot.2",
+   "text": "I’m painting the view. It isn’t going well. You’re in most of it."
+  },
+  {
+   "id": "spot.3",
+   "text": "This is where I live. Between scenes. You could have knocked."
+  },
+  {
+   "id": "spot.4.1",
+   "text": "I’m working.",
+   "after": "Is that what the back of my head looks like?"
+  },
+  {
+   "id": "spot.4.2",
+   "text": "Is that what the back of my head looks like?",
+   "before": "I’m working."
+  },
+  {
+   "id": "spot.5",
+   "text": "That’s me, before I’d decided what I was."
+  },
+  {
+   "id": "spot.6.1",
+   "text": "I’m not up there. You’d only find me if you looked down.",
+   "after": "You looked down."
+  },
+  {
+   "id": "spot.6.2",
+   "text": "You looked down.",
+   "before": "I’m not up there. You’d only find me if you looked down."
+  },
+  {
+   "id": "spot.all.1",
+   "text": "That’s all seven. Nobody has ever looked that hard.",
+   "after": "For me, I mean."
+  },
+  {
+   "id": "spot.all.2",
+   "text": "For me, I mean.",
+   "before": "That’s all seven. Nobody has ever looked that hard."
+  },
+  {
+   "id": "card.0.1",
+   "text": "That’s a postcard. It’s addressed to me.",
+   "after": "Iris. I never knew her name."
+  },
+  {
+   "id": "card.0.2",
+   "text": "Iris. I never knew her name.",
+   "before": "That’s a postcard. It’s addressed to me."
+  },
+  {
+   "id": "card.1.1",
+   "text": "Another one.",
+   "after": "I thought she’d stopped. She hadn’t stopped."
+  },
+  {
+   "id": "card.1.2",
+   "text": "I thought she’d stopped. She hadn’t stopped.",
+   "before": "Another one."
+  },
+  {
+   "id": "card.2.1",
+   "text": "Hold on. That’s what this scene’s about.",
+   "after": "I drew it years ago. I’d never read that."
+  },
+  {
+   "id": "card.2.2",
+   "text": "I drew it years ago. I’d never read that.",
+   "before": "Hold on. That’s what this scene’s about."
+  },
+  {
+   "id": "card.3.1",
+   "text": "They must have come through the door. All of them.",
+   "after": "I can’t see the door from here."
+  },
+  {
+   "id": "card.3.2",
+   "text": "I can’t see the door from here.",
+   "before": "They must have come through the door. All of them."
+  },
+  {
+   "id": "card.4.1",
+   "text": "Nine years of post, and nobody to hold it up for me.",
+   "after": "Thank you for holding it up."
+  },
+  {
+   "id": "card.4.2",
+   "text": "Thank you for holding it up.",
+   "before": "Nine years of post, and nobody to hold it up for me."
+  },
+  {
+   "id": "card.5.1",
+   "text": "Read me the last line again.",
+   "after": "No, it’s fine. I’ve got something in my eye. It’s a spine. I’ve got a spine in my eye."
+  },
+  {
+   "id": "card.5.2",
+   "text": "No, it’s fine. I’ve got something in my eye. It’s a spine. I’ve got a spine in my eye.",
+   "before": "Read me the last line again."
+  },
+  {
+   "id": "card.6.1",
+   "text": "That’s all of them.",
+   "after": "She’s coming home. Is my hat straight?"
+  },
+  {
+   "id": "card.6.2",
+   "text": "She’s coming home. Is my hat straight?",
+   "before": "That’s all of them."
+  },
+  {
+   "id": "0.c",
+   "text": "Give it a click."
+  },
+  {
+   "id": "0.i",
+   "text": "He wondered who’d done that. Move the mouse about."
+  },
+  {
+   "id": "1.move",
+   "text": "Hold the right arrow, and he walks."
+  },
+  {
+   "id": "1.leap",
+   "text": "Press Space, and he jumps."
+  },
+  {
+   "id": "1.stretch",
+   "text": "And when he can’t reach something, he stretches. Hold the up arrow."
+  },
+  {
+   "id": "spot.0.1",
+   "text": "You clicked on me.",
+   "after": "Fine. Yes. I’m a cactus. We don’t have to make it a thing."
   }
  ]
 }

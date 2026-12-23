@@ -10,7 +10,7 @@ function go(i,cur){
 function stepCard(dt){
   const c=card;if(c.out!=null){if(t-c.out>.5)card=null;return}
   c.age+=dt;if(c.age<.4)return;const till=performance.now()+12;while(c.n<c.jobs.length&&performance.now()<till)c.jobs[c.n++]();c.done+=(c.n/c.jobs.length-c.done)*.3;
-  if(c.n>=c.jobs.length&&c.age>1.9){Snd.fx.slate();c.out=t;c.done=1;mode='play';if(c.fresh)Run.takes=1;letGo();React.saidIdle=0;if(!Snd.name)Snd.track(SCENES[c.i].track,.12,.1);Snd.place(SCENES[c.i].amb);if(!save.cur)saveMark(1)}
+  if(c.n>=c.jobs.length&&c.age>1.9){Snd.fx.slate();c.out=t;c.done=1;mode='play';if(c.fresh)Run.takes=1;letGo();Dir.ready(c.i);React.saidIdle=0;if(!Snd.name)Snd.track(SCENES[c.i].track,.12,.1);Snd.place(SCENES[c.i].amb);if(!save.cur)saveMark(1)}
 }
 
 /* ================= listening ================= */
@@ -143,16 +143,6 @@ for(const x of['touchend','click'])addEventListener(x,wakeUp,{capture:true,passi
 /* a thumb that lands on the very edge of the screen should steer, not turn the page back */
 addEventListener('touchstart',e=>{if(mode=='play'&&e.cancelable&&!e.target.closest?.('button,input,#pop'))e.preventDefault()},{passive:false});
 
-/* ================= the very beginning ================= */
-function prologue(){
-  mode='prologue';Snd.track('title',.05);const by=id=>{const s=PROLOGUE[id];Dir.say(typeof s=='function'?s():s,{p:2,must:1})},tap=n=>()=>seed.n>=n;
-  act(function*(){
-    yield .9;by('a');yield hush;yield .3;by('b');yield hush;by('c');seed.ask=1;yield tap(1);yield .5;by('d');yield hush;by('e');yield tap(2);yield .5;by('f');yield tap(3);yield .4;by('g');yield tap(4);
-    Snd.fx.power();for(let k=0;k<1;k+=1/60){seed.open=k;yield 1/50}seed.open=1;seed.openAt=t;Snd.fx.gold();Snd.grow(.4);yield 1;by('h');yield hush;yield 1.5;seed.look=1;by('i');yield hush;yield 1.6;by('j');yield hush;yield .7;by('k');yield hush;by('l');yield hush;yield .9;
-    leave()});
-  const leave=()=>{if(!skip.isConnected)return;skip.remove();acts=[];Dir.hush();save.intro=1;persist();if(save.aud)slate(()=>UI.title(),1);else go(AUD)};
-  const skip=UI.btn('Skip',leave,'b skip');document.body.append(skip);
-}
 function tapSeed(){if(seed.n>=4){Dir.skip();return}if(!seed.ask)return;seed.n++;seed.tap=t;Snd.fx.heart(seed.n*2);Snd.fx.drip()}
 
 /* ================= the clock ================= */
