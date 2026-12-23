@@ -1,0 +1,98 @@
+{
+ "cap": 9000,
+ "seed": 7,
+ "models": [
+  "eleven_v4",
+  "eleven_v3",
+  "eleven_multilingual_v2"
+ ],
+ "voice": {
+  "name": "The Director (Flower Guy)",
+  "seed": 1967,
+  "pace": 13,
+  "describe": "A very old, very dry talking cactus who runs a tiny puppet theatre in a garden. Male, in his seventies, with a soft West Country English accent. His voice is papery and a little croaky, but warm and full of mischief, as if he is always about to laugh and is far too polite to do it. He speaks slowly and close to the microphone, with odd little pauses, like somebody telling a bedtime story that he is making up as he goes along. Perfect audio quality.",
+  "sample": "You’re a flower with legs. Try not to think about it. Now, it was only one drop of dew. But it was the kind that makes you small. I’d tell you not to drink it. But you’re in the story already, aren’t you? So off you go."
+ },
+ "lines": [
+  {
+   "id": "2.small.1",
+   "text": "It was only one drop of dew.",
+   "after": "But it was the kind that makes you small."
+  },
+  {
+   "id": "2.small.2",
+   "text": "But it was the kind that makes you small.",
+   "before": "It was only one drop of dew."
+  },
+  {
+   "id": "2.boats",
+   "text": "It was the ants’ regatta. Nobody had told him."
+  },
+  {
+   "id": "2.climb",
+   "text": "When you’re small enough, you can climb the rain."
+  },
+  {
+   "id": "2.post.1",
+   "text": "The letter hadn’t shrunk.",
+   "after": "That turned out to be useful."
+  },
+  {
+   "id": "2.post.2",
+   "text": "That turned out to be useful.",
+   "before": "The letter hadn’t shrunk."
+  },
+  {
+   "id": "2.big",
+   "text": "And then the sun came out. And the sun is what makes flowers grow."
+  },
+  {
+   "id": "4.sleepy.1",
+   "text": "Maybe had fallen asleep.",
+   "after": "So he went in after her."
+  },
+  {
+   "id": "4.sleepy.2",
+   "text": "So he went in after her.",
+   "before": "Maybe had fallen asleep."
+  },
+  {
+   "id": "4.dream",
+   "text": "In a dream, you can jump on nothing at all."
+  },
+  {
+   "id": "4.sheep",
+   "text": "He tried counting the sheep. Then he tried counting on them."
+  },
+  {
+   "id": "4.moon.1",
+   "text": "Somebody up there was snoring.",
+   "after": "It held his weight, which was a surprise."
+  },
+  {
+   "id": "4.moon.2",
+   "text": "It held his weight, which was a surprise.",
+   "before": "Somebody up there was snoring."
+  },
+  {
+   "id": "4.falling.1",
+   "text": "And then they were falling.",
+   "after": "You know the one. It’s always right before you wake up."
+  },
+  {
+   "id": "4.falling.2",
+   "text": "You know the one. It’s always right before you wake up.",
+   "before": "And then they were falling."
+  },
+  {
+   "id": "4.awake.1",
+   "text": "They woke up on the other side of the wall.",
+   "after": "Nobody has ever been able to explain that."
+  },
+  {
+   "id": "4.awake.2",
+   "text": "Nobody has ever been able to explain that.",
+   "before": "They woke up on the other side of the wall."
+  }
+ ]
+}

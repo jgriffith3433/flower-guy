@@ -1,0 +1,32 @@
+# Gives the Director his voice. It needs one repository secret, ELEVENLABS_API_KEY, and stays quiet without it.
+name: Voice
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: voice
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Speak every line that is new
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node tools/voice.js
+      - name: Put it in the game
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A voice
+          if git diff --cached --quiet; then echo "Nothing new."; exit 0; fi
+          git commit -m "The Director speaks"
+          for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break; sleep 5; done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
