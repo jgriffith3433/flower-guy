@@ -85,7 +85,7 @@ const UI=(()=>{
       btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():start(Math.min(7,save.open)-1),'b.go'),
       el('div.row',{},btn('Scenes',scenes),btn('Petals',()=>book('wear')),save.open>1||save.purse>24?shedBtn(null):null,btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)))));
     if(!greeted){greeted=1;setTimeout(()=>mode=='title'&&Snd.fx.bloom(),640);if(save.news<4){if(save.news)save.news++;else setTimeout(()=>mode=='title'&&pop.className=='title'&&news(),1900)}
-      if(save.news&&save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(backLine(Date.now()-lastSeen),{p:2}),900)}
+      if(save.news&&save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(save.set.talk<2?BETWEEN.back:backLine(Date.now()-lastSeen),{p:2}),900)}
   }
   /* everything there is, how much of it he has done, and the way to the rest */
   function rest(){
@@ -99,7 +99,7 @@ const UI=(()=>{
     save.news=Math.max(1,save.news);persist();const him=(q,o)=>guy(q,{...still,face:1,sq:0,step:0,n:0,ring:fullRing(),spin:0,ground:1,ouch:0,happy:1,fly:0,fit:save.fit,out:'#fff',...o}),there=(i,mark,st)=>()=>go(i,{i,mark,st,takes:1}),sky=(q,c)=>{q.fillStyle=c;rrect(q,-50,-50,100,100,14);q.fill();q.save();q.clip()};
     const row=(draw,h,p,f)=>el('button.it.nw',{onclick:()=>{Snd.fx.ui();f()}},pic(62,draw),el('div',{},el('h3',{},h),el('p',{},p)),el('i',{'aria-hidden':'true',html:'<svg width="13" height="20" viewBox="0 0 13 20"><path d="M2.500 2.500L10.500 10L2.500 17.500" fill="none" stroke="#1e1f21" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}));
     open('',card('While you were away',title,el('div.scroll',{},el('p.lead',{},'It got strange out there.'),el('div.set',{},
-      row(q=>{sky(q,lin(q,-50,50,'#5bb8e8','#fff0c4'));q.translate(0,12);q.scale(.2,.2);q.translate(-345,-500);face(q,{ring:[...BLOOM],spin:0,lw:16,eye:1.2,lx:0,ly:0});q.restore()},'A new beginning','Once upon a time, he had a petal for every color. Watch what happened.',()=>{UI.close();L=null;P=null;prologue()}),
+      row(q=>{sky(q,lin(q,-50,50,'#5bb8e8','#fff0c4'));q.translate(0,12);q.scale(.2,.2);q.translate(-345,-500);face(q,{ring:[...BLOOM],spin:0,lw:16,eye:1.2,lx:0,ly:0});q.restore()},'Once upon a time','There\u2019s a new beginning, and he tells it out loud now. Turn the sound up.',()=>{UI.close();L=null;P=null;prologue()}),
       row(q=>{HUES.forEach((h,i)=>{q.save();q.rotate(i/7*TAU);q.scale(.2,.2);q.drawImage(petalSpr(save.fit,'#fff',h),-130,-268,260,270);q.restore()});q.fillStyle='#1e1f21';q.beginPath();q.arc(0,0,13,0,TAU);q.fill();heart(q,0,1,.62,RED)},'Petals are dances','He starts with two. Every color is a different dance, and it uses up the petal.',()=>book('wear')),
       row(q=>{sky(q,'#c9a4ff');fairy(q,.8,.9);q.translate(0,34);q.scale(.62,.62);him(q,{ground:0,vy:-90});q.restore()},'The butterfly effect','Borrow some wings. Everything you do up there changes something.',there(0,2,{four:1})),
       row(q=>{sky(q,lin(q,-50,50,'#fffbd0','#8fd070'));q.drawImage(dropSpr(),-10,-46,60,76);q.translate(-20,42);q.scale(.42,.42);him(q,{});q.restore()},'The small hours','One drop of dew, and he\u2019s the size of a ladybird.',there(1,3,{letter:1})),
@@ -162,13 +162,13 @@ const UI=(()=>{
   /* ---------- settings ---------- */
   function settings(goBack){
     const S=save.set,seg=(k,opts,f)=>el('div.seg',{},opts.map(([v,n])=>el('button',{'aria-pressed':String(S[k]==v),onclick:()=>{S[k]=v;persist();f?.(v);Snd.fx.ui();settings(goBack)}},n)));
-    const slide=(k,name)=>el('label',{},el('span',{},name),el('input',{type:'range',min:0,max:1,step:.05,value:S[k],'aria-label':name,oninput:e=>{S[k]=+e.target.value;Snd.volume(k,S[k]);persist()},onchange:()=>k=='sfx'&&Snd.fx.heart(3)}));
+    const slide=(k,name)=>el('label',{},el('span',{},name),el('input',{type:'range',min:0,max:1,step:.05,value:S[k],'aria-label':name,oninput:e=>{S[k]=+e.target.value;Snd.volume(k,S[k]);persist()},onchange:()=>k=='sfx'?Snd.fx.heart(3):k=='vox'&&!Dir.busy&&Dir.say(PROLOGUE.a,{p:2})}));
     const top=pop.querySelector('.set')?.parentNode.scrollTop;
     open('',card('Settings',goBack,el('div.scroll',{},el('div.set',{},
-      slide('music','Music'),slide('sfx','Sounds'),
+      slide('music','Music'),slide('sfx','Sounds'),Dir.real&&S.talk&&S.voice=='speak'?slide('vox','His voice'):null,
       navigator.audioSession?el('div.line',{},el('span',{},'Play on silent',el('small',{},'Lets you hear him when your phone is switched to silent')),seg('loud',[[0,'Off'],[1,'On']],()=>Snd.loud())):null,
-      el('div.line',{},el('span',{},'Commentary',el('small',{},['Nobody talks. Story scenes keep their subtitles','He tells the story, and leaves you to play','He has opinions about everything you do'][S.talk]||'')),seg('talk',[[0,'Off'],[1,'Story only'],[2,'Everything']],v=>{Dir.hush();if(v)Dir.say(v>1?'Oh, good. Now, where was I?':'All right. I\u2019ll just tell the story.',{p:2})})),
-      S.talk?el('div.line',{},el('span',{},'His voice',el('small',{},Dir.can?'How he does his commentary':'This browser has no voice, so he mumbles')),seg('voice',[...(Dir.can?[['speak','Out loud']]:[]),['mumble','Mumbled'],['off','Subtitles']],v=>{Dir.hush();Dir.say(v=='speak'?'Can you hear me? Good. That goes for both of us.':v=='mumble'?'I\u2019ll keep my voice down.':'I\u2019ll just write it down for you.',{p:2})})):null,
+      el('div.line',{},el('span',{},'Commentary',el('small',{},['Nobody talks. Story scenes keep their subtitles','He tells the story, and leaves you to play','He has opinions about everything you do'+(Dir.real?', and he mumbles those':'')][S.talk]||'')),seg('talk',[[0,'Off'],[1,'Story only'],[2,'Everything']],v=>{Dir.hush();if(v)Dir.say(v>1?'Oh, good. Now, where was I?':PROLOGUE.a,{p:2})})),
+      S.talk?el('div.line',{},el('span',{},'His voice',el('small',{},Dir.can?'How he tells it':'This browser has no voice, so he mumbles')),seg('voice',[...(Dir.can?[['speak','Out loud']]:[]),['mumble','Mumbled'],['off','Subtitles']],v=>{Dir.hush();Dir.say(v=='speak'?Dir.real?PROLOGUE.a:'Can you hear me? Good. That goes for both of us.':v=='mumble'?'I\u2019ll keep my voice down.':'I\u2019ll just write it down for you.',{p:2})})):null,
       S.talk&&Dir.can&&!Dir.real&&S.voice=='speak'?el('div.line',{},el('span',{},'Recast the Director',el('small',{},'Try another of your device\u2019s voices')),btn('Next actor',()=>{const n=Dir.recast();Dir.hush();Dir.say(pick(['Hello. I\u2019m the new Director. I\u2019ve always been the Director.','I\u2019ve been replaced. By me.','This is my real voice. The other one was an impression.','Same cactus. New throat.']),{p:2,must:1});if(n)toast(n)})):null,
       el('div.line',{},el('span',{},'Perennial mode',el('small',{},'His petals never fall off. Good for relaxing, or for small children.')),seg('perennial',[[0,'Off'],[1,'On']])),
       el('div.line',{},el('span',{},'Thumb controls',el('small',{},'Which side the stick is on')),seg('swap',[[0,'Stick left'],[1,'Stick right']],v=>document.body.classList.toggle('swap',!!v))),
@@ -244,7 +244,7 @@ const UI=(()=>{
       el('p',{},'No flowers were harmed. Several were startled.'),el('div',{},el('h2',{},'Thank you for looking.'),el('div.row',{style:'margin-top:20px'},btn('One more page',()=>Book.last(),'b.go')),el('div.row',{style:'margin-top:12px'},btn('Tell somebody',share),lastShot?btn('Photo',sharePhoto):null,btn('Back to the garden',()=>{slate(title,1)}))));
     open('credits',roll);let hold=0;pop.onwheel=pop.ontouchstart=pop.onpointerdown=()=>{hold=performance.now()+2600};const t0=performance.now();let last=t0;
     (function crawl(n){if(mode!='credits'){pop.onwheel=pop.ontouchstart=pop.onpointerdown=null;return}const d=Math.min(60,n-last||0);last=n;if(n>hold&&!calm)creep+=d*.052;else creep=pop.scrollTop;if(n>hold)pop.scrollTop=creep;requestAnimationFrame(crawl)})(t0);
-    setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1,extra:1})}},calm?9000:42000);
+    setTimeout(()=>{if(mode=='credits'){const A=(save.set.talk<2?TALE:LINES)[6];Dir.say(A.after,{p:2});Dir.say(A.after2,{p:2,must:1,extra:1})}},calm?9000:42000);
   }
   /* their own name on it, the way they signed it */
   function signed(){const c=el('canvas.sig',{width:640,height:170,'aria-label':'Your signature'}),q=c.getContext('2d');signature(q,save.sig,0,0,640,170,7,'#dde288');return el('div.signed',{},el('p',{},'Starring'),c)}

@@ -10,10 +10,10 @@ const freshSave=()=>({
   can:{},up:{},purse:0,          // moves he has been given, what has been grown in the greenhouse, and hearts to spend
   shots:{},                      // outtakes: small pictures of the player's own falls
   stats:{jumps:0,falls:0,hits:0,bops:0,hearts:0,time:0,still:0,float:0,bites:0,pokes:0,pauses:0,away:0,takes:0,blooms:0,left:0,first:Date.now(),last:0,visits:0},
-  set:{music:.75,sfx:.8,loud:0,talk:1,voice:'speak',voiceName:'',perennial:0,swap:0,shake:1,mirror:0,echo:1},
+  set:{music:.75,sfx:.8,vox:1,loud:0,talk:1,voice:'speak',voiceName:'',perennial:0,swap:0,shake:1,mirror:0,echo:1},
   intro:0,done:0,trueEnd:0,
   pages:{},                      // which pages of the sketchbook have been turned
-  newsV:4,news:9,                        // below 4: there is something new they haven't been told about
+  newsV:5,news:9,                        // below 4: there is something new they haven't been told about
   day:'',streak:0,note:null,     // when he last gave them their hearts for coming back, and today's note
   aud:0,sig:null                 // the audition: 1 skipped, 2 got the part. And how the contract was signed
 });
@@ -23,7 +23,7 @@ try{
   if(s&&s.v==2){const f=freshSave();save={...f,...s,stats:{...f.stats,...s.stats},set:{...f.set,...s.set}};
     /* the commentary used to be switched off with his voice */
     if(s.set?.voice=='none'){save.set.voice='speak';save.set.talk=0}
-    if((s.newsV||0)<4){if(s.open>1||s.cur||s.done)save.news=0;save.newsV=4}
+    if((s.newsV||0)<5){if(s.open>1||s.cur||s.done)save.news=0;save.newsV=5}
     /* somebody who played before there were moves to learn: they have earned them */
     if(!s.can){['boost','plant','sun','fluff','grip','net'].forEach((k,i)=>{if(save.lv[i]?.done)save.can[k]=Date.now()});save.purse=Object.values(save.lv).reduce((n,v)=>n+(v.best||0),0)}}
 }catch{}

@@ -137,7 +137,7 @@ let tall=innerHeight>innerWidth;addEventListener('resize',()=>{const n=innerHeig
 $('pz').onclick=()=>UI.pause();
 /* a browser only lets a page make sound after somebody touches it */
 let awake=0,spoke=0;
-function wakeUp(e){Snd.start();if(!awake){awake=1;for(const k of['music','sfx'])Snd.volume(k,save.set[k])}if(!spoke&&e?.type!='pointerdown'){spoke=1;Dir.wake()}}
+function wakeUp(e){Snd.start();if(!awake){awake=1;for(const k of['music','sfx','vox'])Snd.volume(k,save.set[k])}if(!spoke&&e?.type!='pointerdown'){spoke=1;Dir.wake()}}
 /* phones only count a finished tap, so listen for those too (this also brings the sound back after a phone call) */
 for(const x of['touchend','click'])addEventListener(x,wakeUp,{capture:true,passive:true});
 /* a thumb that lands on the very edge of the screen should steer, not turn the page back */

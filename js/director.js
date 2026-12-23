@@ -14,7 +14,7 @@ const Dir=(()=>{
   if(synth){cast();synth.addEventListener?.('voiceschanged',cast)}
   /* his real voice, where there's a recording of it (see tools/voice.js). Once he has one, the browser's voice is never used again */
   let real=null;const speaks=()=>save.set.talk&&save.set.voice=='speak'&&real;
-  fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j?.lines&&Object.keys(j.lines).length)real=j.lines}).catch(()=>{});
+  fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j?.lines&&Object.keys(j.lines).length){real=j.lines;if(!save.set.cast){save.set.cast=1;if(save.set.voice=='mumble')save.set.voice='speak'}}}).catch(()=>{});
   /* how much of the text he has got through: w is where each word starts, and when */
   const reach=(r,part,at)=>{const w=r.w;let i=0;while(i+2<w.length&&w[i+3]<=at+.04)i+=2;const a=w[i]||0,b=w[i+2]??part.length,t0=w[i+1]||0,t1=w[i+3]??r.d;return at<t0?a:a+(b-a)*cl((at-t0)/Math.max(.08,t1-t0),0,1)};
   const aloud=()=>save.set.talk&&save.set.voice=='speak'&&voice&&failed<2&&!real;

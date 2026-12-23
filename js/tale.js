@@ -23,6 +23,12 @@ const PROLOGUE={
  o:'So he went to get them back.'
 };
 
+/* the few things he says in between, when he's only telling the story */
+const BETWEEN={
+ shed:'This is Gary\u2019s greenhouse.|Hearts grow into things here.',
+ back:'You came back. He pretended not to notice.'
+};
+
 /* ================= the rest of it ================= */
 const TALE=[
 { /* 1. the meadow */

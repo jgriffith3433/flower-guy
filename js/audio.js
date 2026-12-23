@@ -5,7 +5,7 @@
 const Snd=(()=>{
   const SR=24000,S={},D={},LOOP={},VOW=[];
   let ac=null,out,mus,sfx,vox,amb,duckG,rev,cur=null,want=null,ambs={},lastAt={};
-  const vol={music:.75,sfx:.8,voice:1};
+  const vol={music:.75,sfx:.8,vox:1};
   const hz=m=>440*2**((m-69)/12);
 
   /* ---------- building blocks ---------- */
@@ -111,7 +111,7 @@ const Snd=(()=>{
     loud();try{ac=ctx||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return}
     const G=(v,to)=>{const g=ac.createGain();g.gain.value=v;g.connect(to);return g};
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;comp.knee.value=10;comp.connect(ac.destination);
-    out=G(.95,comp);duckG=G(1,out);mus=G(vol.music,duckG);sfx=G(vol.sfx,out);vox=G(vol.voice,out);amb=G(vol.sfx,duckG);
+    out=G(.95,comp);duckG=G(1,out);mus=G(vol.music,duckG);sfx=G(vol.sfx,out);vox=G(vol.vox,out);amb=G(vol.sfx,duckG);
     const c=ac.createConvolver(),n=Math.round(ac.sampleRate*2.1),ir=ac.createBuffer(2,n,ac.sampleRate);
     for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let p=0;for(let i=0;i<n;i++){const s=i/ac.sampleRate,k=.55*Math.exp(-s*1.1)+.03;p+=(hiss()-p)*k;d[i]=p*Math.exp(-s*3.1)*(s<.012?s/.012:1)}}
     c.buffer=ir;const back=G(.9,out);c.connect(back);rev=G(1,c);
@@ -261,17 +261,18 @@ const Snd=(()=>{
   const place=o=>{for(const k in ambs)if(!o[k])ambient(k,0);for(const k in o)ambient(k,o[k])};
   /* made-up speech, one small sound for each few letters */
   function mumble(ch,pitch=1){if(!on()||!VOW.length)return;const i='aeiou'.indexOf(ch),s=ac.createBufferSource(),g=ac.createGain();s.buffer=VOW[i<0?ch.charCodeAt(0)%5:i];s.playbackRate.value=pitch*(.92+Math.random()*.2);g.gain.value=.2;s.connect(g);g.connect(vox);s.start()}
-  /* somebody who really talks: a recording from the voice folder. Fetched once, then kept */
+  /* somebody who really talks: a recording from the voice folder. Fetched once and kept small, and only unpacked when he says it */
   const clips={};
-  const fetchClip=f=>clips[f]??=fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(()=>{delete clips[f];return null});
+  const bring=f=>clips[f]??=fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete clips[f];return null});
+  const fetchClip=f=>bring(f).then(b=>b&&new Promise((ok,no)=>ac.decodeAudioData(b.slice(0),ok,no))).catch(()=>null);
   function talk(f){
     if(!on())return null;const o={t0:null,over:0,bad:0,at:()=>o.t0==null?-1:ac.currentTime-o.t0,stop(fade=.05){if(o.dead)return;o.dead=o.over=1;if(o.g){o.g.gain.setTargetAtTime(0,now(),fade/3);const s=o.s;setTimeout(()=>{try{s.stop();o.g.disconnect()}catch{}},fade*1000+80)}}};
     fetchClip(f).then(b=>{if(o.dead)return;if(!b){o.bad=1;return}const s=o.s=ac.createBufferSource(),g=o.g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g);g.connect(vox);const e=ac.createGain();e.gain.value=.07;g.connect(e);e.connect(rev);s.onended=()=>{o.over=1};o.t0=ac.currentTime+.02;s.start(o.t0)});return o;
   }
-  const readAhead=fs=>{if(ac)fs.reduce((p,f)=>p.then(()=>fetchClip(f)),Promise.resolve())};
-  function volume(k,v){vol[k]=v;if(!ac)return;const g={music:mus,sfx,voice:vox}[k];g?.gain.setTargetAtTime(v,now(),.04);if(k=='sfx')amb.gain.setTargetAtTime(v,now(),.04)}
+  const readAhead=fs=>{if(!ac)return;for(const f in clips)if(!fs.includes(f))delete clips[f];/* the last scene's */fs.reduce((p,f)=>p.then(()=>bring(f)),Promise.resolve())};
+  function volume(k,v){vol[k]=v;if(!ac)return;const g={music:mus,sfx,vox}[k];g?.gain.setTargetAtTime(v,now(),.04);if(k=='sfx')amb.gain.setTargetAtTime(v,now(),.04)}
   return{jobs,start,track,grow,tick,place,ambient,mumble,talk,readAhead,volume,fx:F,play,hit,
-    duck(d){if(ac)duckG.gain.setTargetAtTime(d?.42:1,now(),d?.12:.5)},
+    duck(d){if(ac)duckG.gain.setTargetAtTime(d?.34:1,now(),d?.12:.5)},
     sleep(z){if(ac&&!ac.startRendering)z?ac.suspend():ac.resume()},
     get ctx(){return ac},get name(){return cur?.name},get level(){return cur?.k||0},get ready(){return !!ac}};
 })();

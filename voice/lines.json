@@ -937,6 +937,20 @@
    "text": "Same time tomorrow?"
   },
   {
+   "id": "between.shed.1",
+   "text": "This is Gary’s greenhouse.",
+   "after": "Hearts grow into things here."
+  },
+  {
+   "id": "between.shed.2",
+   "text": "Hearts grow into things here.",
+   "before": "This is Gary’s greenhouse."
+  },
+  {
+   "id": "between.back",
+   "text": "You came back. He pretended not to notice."
+  },
+  {
    "id": "pool.bridge.0.1",
    "text": "All right. I’m drawing something over it.",
    "after": "We’ll never speak of this."
