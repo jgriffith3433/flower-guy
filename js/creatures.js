@@ -57,7 +57,7 @@ function snail(q,f){
 
 /* ---------- the enemies ---------- */
 function foeDraw(q,f){
-  if(f.skin=='bear'){bear(q,f);return}
+  if(f.skin=='bear'){bear(q,f);return}if(f.skin=='alarm'){alarm(q,f);return}
   if(f.kind=='snail'){const on=f.play>0;snail(q,{...f,y:f.y+18+(on?-Math.abs(Math.sin(t*9.7))*4:0)});if(on){/* the needle */line(q,'#fff',6,f.x+30,f.y+16,f.x+31,f.y-8,f.x+9,f.y-4);line(q,'#5a4a6a',3,f.x+30,f.y+16,f.x+31,f.y-8,f.x+9,f.y-4);q.fillStyle='#5a4a6a';el(q,f.x+30,f.y+16,5,3);notes(q,f.x,f.y-22,t,3)}return}
   q.save();q.translate(f.x,f.y);const d=Math.sign(f.vx||(P?P.x:0)-f.x)||1;
   if(f.kind=='spider'){
@@ -169,13 +169,16 @@ function worm(q,m){
 }
 /* Maybe. grow: 0 a seed, 1 a dandelion */
 function maybe(q,m){
-  const hop=m.hop||0,g=m.grow||0;q.save();q.translate(m.x,m.y-hop);q.scale(m.f||1,1);
+  const hop=m.hop||0,g=m.grow||0;q.save();q.translate(m.x,m.y-hop);
+  if(m.dream&&m.as!=null){/* whatever she is at the moment */const k=outBack(cl((t-m.newAt)*3.4,0,1)),s=Math.sin(t*2)*4;line(q,'#fff',11,0,-40,s*.3,-66,s,-44-52*k);line(q,'#4fae8a',5.5,0,-40,s*.3,-66,s,-44-52*k);q.save();q.translate(s,-52-52*k);q.scale(1.75*k,1.75*k);q.rotate(s*.03);q.drawImage(bloomSpr(WILD[m.as]),-42,-42,84,84);q.restore()}
+  if(m.sleep){for(let i=0;i<3;i++){const u=(t*.45+i/3)%1;q.globalAlpha=Math.sin(u*Math.PI);if(flipped()){q.save();q.scale(-1,1)}lettering(q,'z',14+u*24+Math.sin(u*6)*5,-46-u*58,12+u*14,'#fff');if(flipped())q.restore()}q.globalAlpha=1}
+  q.scale(m.f||1,1);
   if(g<1){
     if(!m.noglow)stamp(q,glow('#ffe9a0',60),0,-16);
     line(q,'#8a6a44',4,0,-4,0,-1);q.fillStyle='#6b4e30';el(q,2,0,7,3);
     q.rotate(Math.sin(t*3)*.05);q.fillStyle=rad(q,-4,-24,30,'#e9c890','#b98a50','#7a5428');q.beginPath();q.moveTo(0,-44);q.bezierCurveTo(9,-34,17,-22,13,-11);q.bezierCurveTo(9,0,-9,0,-13,-11);q.bezierCurveTo(-17,-22,-9,-34,0,-44);q.fill();
     q.strokeStyle='#5a3c1c60';q.lineWidth=2;for(const k of[-7,0,7]){q.beginPath();q.moveTo(k*.2,-40);q.quadraticCurveTo(k*1.5,-22,k*.7,-4);q.stroke()}
-    const lx=m.lx||1.2;eyeball(q,-4,-19,5,lx,m.ly||0);eyeball(q,8,-19,5,lx,m.ly||0);if(m.scared)line(q,'#4a3018',1.8,-1,-9,2,-12,5,-9);else line(q,'#4a3018',1.8,-2,-10,2,-7,6,-10);
+    const lx=m.lx||1.2;if(m.sleep){line(q,'#4a3018',2,-9,-19,-4,-15,1,-19);line(q,'#4a3018',2,3,-19,8,-15,13,-19)}else{eyeball(q,-4,-19,5,lx,m.ly||0);eyeball(q,8,-19,5,lx,m.ly||0)}if(m.scared)line(q,'#4a3018',1.8,-1,-9,2,-12,5,-9);else line(q,'#4a3018',1.8,-2,-10,2,-7,6,-10);
     line(q,'#7fae5a',2.6,0,-44,-3,-50,-8,-52);
   }
   q.restore();

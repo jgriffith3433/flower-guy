@@ -134,6 +134,12 @@ const LINES=[
  worm2:'The next stop is further along.',
  wait:'Everyone down here is waiting to find out what they are.|I try not to think about it.',
  nursery:'This is where they wait. People think they\u2019re dead. They\u2019re not. They\u2019re early.',
+ sleepy:'Maybe had fallen asleep.|So he went in after her.',
+ dream:'In a dream, you can jump on nothing at all.',
+ sheep:'He tried counting the sheep. Then he tried counting on them.',
+ moon:'Somebody up there was snoring.|It held his weight, which was a surprise.',
+ falling:'And then they were falling.|You know the one. It\u2019s always right before you wake up.',
+ awake:'They woke up on the other side of the wall.|Nobody has ever been able to explain that.',
  shaft:'That\u2019s daylight, up there.',
  stand:'Go on. Stand by her.',
  rise:'Hold on to something. You haven\u2019t got hands.|Just think about holding on.',
@@ -239,7 +245,7 @@ const LINES=[
 
 /* The story: what he says when the commentary is set to "Story only". It is what somebody needs to know, and what the tale can't do without.
    Everything else in here is commentary, and is only heard by people who ask for all of it */
-const MAIN=['start move bee four gift2','start frank small boats climb post big gift2','start harold gift2','start fall follow stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
+const MAIN=['start move bee four gift2','start frank small boats climb post big gift2','start harold gift2','start fall follow sleepy dream sheep moon falling awake stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
 /* the few reactions that explain something that just happened, or answer the player */
 const VITAL=['bridge','spare','sewn','news','daily','every','note','notforsale','allgrown'];
 
@@ -249,6 +255,7 @@ const BUBBLES={
  jo0:['He said, meet me at the pond.','I\u2019ve BEEN at the pond.'],jo:['This is from Franklin?','There are two SIDES?'],
  harold:['There you are.'],
  maybe:['Are you a flower?','What\u2019s it like?','I\u2019m a seed.','I don\u2019t know what kind.','What if I\u2019m the wrong kind?'],
+ dreamall:['I\u2019m ALL OF THEM!'],dreamt:['I had the best dream.','I was everything.','Which one was me?'],
  maybe2:['I\u2019m scared.','Stand with me?'],maybe3:['What am I?'],maybe4:['I\u2019m a FLOWER!'],
  temp:['Hi! I\u2019m a tree!','I\u2019m going to be a tree.','Is this the game?','Am I in it?'],
  weed:['AT LAST! A PLAYER!','I HAVE REHEARSED FOR NINE YEARS!','PREPARE TO BE...','LINE?'],

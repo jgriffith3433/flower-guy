@@ -32,7 +32,7 @@ const setCell=(tx,y,v)=>{(L.col[tx]??=[])[y]=v};
 const groundUnder=(x,y)=>{for(let ty=Math.floor(y/T);ty<ROWS+1;ty++)if(cell(Math.floor(x/T),ty))return ty*T;return null};
 
 /* ================= starting a scene ================= */
-function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,has:Array(12).fill(1),get pet(){return countPetals(this)},set pet(n){setPetals(this,n)},dance:null,fever:0,magnet:0,leap:0,shy:-9,grew:-9,inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,carry:null,puppet:null,fit:save.fit}}
+function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,has:Array(12).fill(1),get pet(){return countPetals(this)},set pet(n){setPetals(this,n)},dance:null,fever:0,magnet:0,leap:0,shy:-9,grew:-9,inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,hops:3,fallD:0,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,carry:null,puppet:null,fit:save.fit}}
 function loadScene(i,cur){
   dropWorld();Aud.clear();L=build(i);
   Run={i,mark:0,hearts:0,since:0,gold:[0,0,0],reel:0,spot:0,blooms:0,time:0,takes:1,cuts:0,hits:0,bops:0,chain:0,chainT:0,chainMax:0,flips:0,far:0,holes:{},said:{}};
@@ -134,6 +134,7 @@ function stepPlayer(dt){
   if(P.puppet){P.inv-=dt;P.ouch-=dt;P.happy-=dt;P.puppet(dt);return}                 // somebody else is moving him, for a scene
   P.fever-=dt;P.magnet-=dt;if(P.dance){P.inv-=dt;P.spin+=dt*5;jbuf=0;stepDance(dt);return}
   P.inv-=dt;P.ouch-=dt;P.happy-=dt;P.coy-=dt;P.fly-=dt;P.hookT-=dt;P.wallT-=dt;P.planted-=dt;jbuf-=dt;
+  const dz=L.zones.length?zoneAt(P.x):null,dreams=dz?.k=='dream',lo=dreams?.42:1,D=P.fallD=dreams&&inDrop()?1:0;
   const d=dirNow(),held=jumpHeld(),down=downHeld(),blank=L.leap&&!St.leapt&&P.x>L.leap[0]&&P.x<L.leap[1];      // past the end of the page nobody has drawn any air
   if(Math.abs(d)>.15&&!P.hook&&!(P.drift>0))P.face=sgn(d);
   if(P.hook){hanging(dt,d);return}
@@ -162,6 +163,7 @@ function stepPlayer(dt){
       if(L.flips){L.side^=1;Run.flips++;Snd.fx.flip()}L.yes=1;ev('jump');
     }else if(P.wallT>0){
       jbuf=0;if(!SIM)save.stats.jumps++;jump(820);P.boost=1;P.vx=-P.wallS*230;P.drift=.12;P.wallT=0;P.wall=0;Snd.fx.jump();puff(P.x+P.wallS*16,P.y-20,'#8fd05a',6,120);ev('jump');ev('climb');
+    }else if(dreams){jbuf=0;if(!D)airhop();
     }else if(has('boost')&&!blank&&!P.boosted&&!(P.fly>0)&&!P.plant&&P.air>.05&&!landing()){
       jbuf=0;P.boosted=1;P.vy=-pushV();P.boost=0;P.glide=0;P.sq=-.25;P.sx=P.sx;Snd.fx.boost();puff(P.x,P.y+8,GOLD,10,170);if(Four.b&&!SIM)Four.b.lift=.42;L.yes=1;ev('boost');
     }
@@ -169,15 +171,18 @@ function stepPlayer(dt){
   /* plant himself: a small breath in, then straight down */
   if(down&&!P.downWas&&has('plant')&&!P.ground&&!P.swim&&!P.plant&&!(P.fly>0)){P.plant=.001;P.vy=-150;P.vx*=.25;P.boost=0;Snd.fx.dive()}
   P.downWas=down;if(P.plant){P.plant+=dt;P.vx*=Math.pow(.02,dt)}
-  if(!held&&P.vy<-300&&!P.boost)P.vy+=4200*dt;
+  if(!held&&P.vy<-300&&!P.boost)P.vy+=4200*dt*lo;
   /* wings: hold to climb, let go to drift down. Every beat of them changes something */
   if(P.fly>0&&held&&!P.boost){P.vy+=((P.y<cam.y+2.4*T?0:-330)-P.vy)*Math.min(1,dt*7)-G*dt;P.ground=0;if((P.beatT=(P.beatT||0)-dt)<=0){P.beatT=.46;flap()}}else P.beatT=0;
   if(P.fly>0&&L.sky&&P.x>L.sky[0]&&P.x<L.sky[1])P.fly=Math.max(P.fly,1.7);
   P.glide=held&&!blank&&!P.plant&&!P.wall&&P.vy>(wy!=null?wy-30:-60)&&!P.ground&&!P.swim&&P.y<ROWS*T+20;
   if(P.glide&&wy!=null){P.vy+=(wy-P.vy)*Math.min(1,dt*5)-900*dt}
-  if(P.swim){P.vy+=((L.water+34-P.y)*9-P.vy*3.2)*dt*3.2}
+  const vyD=P.vy;if(P.swim){P.vy+=((L.water+34-P.y)*9-P.vy*3.2)*dt*3.2}
   else if(P.plant>.13)P.vy=1400;
-  else P.vy=Math.min(P.vy+(P.glide?900:P.plant?600:P.fly>0?1100:G)*dt,P.fly>0&&!P.plant?(P.glide?fallV():190):P.glide?fallV():900);
+  else P.vy=Math.min(P.vy+(P.glide?900:P.plant?600:P.fly>0?1100:G)*dt*lo,P.fly>0&&!P.plant?(P.glide?fallV():190):P.glide?fallV():dreams?520:900);
+  /* in a dream there's no bottom to hit. Something soft throws him back */
+  if(D){P.vy=vyD+((held?250:440)-vyD)*Math.min(1,dt*2.6);P.glide=0}
+  if(dreams)dreamWalls(dz,D);
   if(P.vy>0)P.boost=0;if(P.glide)save.stats.float+=dt;
   P.flap=held;if(P.ground&&Math.abs(P.vx)<14&&!P.plant)P.spin+=(Math.round(P.spin/TAU)*TAU-P.spin)*Math.min(1,dt*5);else P.spin+=dt*(P.plant?34:P.glide?16:P.ground?Math.abs(P.vx)/200:1.5);
   const vy0=P.vy;move(dt);if(P.ground&&P.plant)planted();if(P.leap&&P.vy>0&&!P.ground)P.leap=2;if(P.ground&&P.leap){const big=P.leap>1;P.leap=0;if(big&&!SIM){planted();P.planted=0}}
@@ -190,6 +195,7 @@ function stepPlayer(dt){
   P.sq+=(0-P.sq)*Math.min(1,dt*11);
   stretch(dt);water(dt,vy0);
   /* off the bottom of the world. If somebody is going to catch him, they do it while he can still be seen */
+  if(dreams)return;
   if(P.y>ROWS*T+150||(P.y>P.sy+10*T&&P.vy>600&&groundUnder(P.x,P.y)==null&&!L.water)
     ||!SIM&&!lock&&Run.net>0&&(has('net')||Run.spare)&&!L.water&&P.vy>200&&P.y>P.sy+T*2.4&&P.y>cam.y+sceneV.top+sceneV.h-46&&groundUnder(P.x,P.y)==null)fell();
 }

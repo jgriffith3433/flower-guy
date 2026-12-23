@@ -95,8 +95,9 @@ const STORY=[
   const m=npc('maybe');L.gusts=[];if(St.maybe){m.follow=30;m.x=P.x-40;m.y=P.y}if(St.up)this.grown(m);
   if(!cur)act(function*(){yield 1;Dir.line('start')});
  },
- respawn(){const m=npc('maybe');if(m.follow){m.x=P.x-30;m.y=P.y}const r=L.rise;if(r&&!St.up){r.y=r.y0;r.go=0;r.v=0}},
- step(dt){const m=npc('maybe'),r=L.rise;if(r&&!St.up&&!m.follow&&r.go)m.y=r.y;m.lx=cl((P.x-m.x)/60,-1.4,1.4);m.scared=m.fear},
+ respawn(){if(L.fallen)L.cam=null;L.fallen=null;L.woke=0;const m=npc('maybe');if(m.follow){m.x=P.x-30;m.y=P.y}const r=L.rise;if(r&&!St.up){r.y=r.y0;r.go=0;r.v=0}},
+ doze(){const z=L.zones[0];if(P.x>z.a*T||z.busy)return;z.busy=1;act(()=>doze(z))},
+ step(dt){stepDream(dt);const m=npc('maybe'),r=L.rise;if(r&&!St.up&&!m.follow&&r.go)m.y=r.y;m.lx=cl((P.x-m.x)/60,-1.4,1.4);m.scared=m.fear},
  meet(){
   if(St.maybe)return;const m=npc('maybe');
   act(function*(){film(1);Dir.line('maybe');yield 1.2;m.f=-1;yield*speak(m,BUBBLES.maybe);St.maybe=1;friend('maybe');m.follow=30;puff(m.x,m.y-30,RED,8,180,1);film(0);Dir.line('follow')});

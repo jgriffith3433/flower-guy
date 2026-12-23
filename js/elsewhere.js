@@ -7,6 +7,8 @@
 const ELSE={};
 const zoneAt=x=>L.zones.find(z=>x>=z.a*T&&x<z.b*T);
 /* how far the camera may look to either side, so that nobody ever sees a place end */
+/* a different place has different music */
+function zoneMusic(){const k=zoneAt(P.x)?.k||'';if(k==(L.zoneNow||''))return;L.zoneNow=k;Snd.track(k?ELSE[k].track:SCENES[L.i].track,.7,.35)}
 const spanAt=x=>{let a=0,b=L.w;for(const z of L.zones)for(const e of[z.a*T,z.b*T])if(e<=x)a=Math.max(a,e);else b=Math.min(b,e);return[a,b]};
 /* put him down somewhere else, in one frame, with the light in everybody's eyes */
 function setDown(x,y,o={}){
@@ -126,7 +128,7 @@ function bear(q,f){
 
 /* ================= the small hours ================= */
 LOOK['1s']={dirt:'#6b4a34',dirt2:'#7f5a40',stone:'#c9b79a',g:['#b6e86a','#5fae48','#86cc56'],stem:'#4f9a48',leaf:'#6cba58'};
-ELSE.small={i:1,li:'1s',
+ELSE.small={i:1,li:'1s',track:'small',
  jobs:()=>[
   ()=>strip('bg1sfar',1400,1240,(q,w,h)=>{for(let i=0;i<30;i++){const x=rnd(i*3)*w,W=54+rnd(i*5)*70,H=560+rnd(i*7)*700,b=(rnd(i*11)-.5)*330;wrap(q,w,x,420,()=>blade(q,0,h+20,W,H,b,['#c8ea8c','#b4e07e','#dcf4a4','#a2d474'][i%4],'#ffffff30'))}q.fillStyle=lin(q,h-520,h,'#9ad47a00','#7cc468');q.fillRect(0,h-520,w,520)},.45),
   ()=>strip('bg1smid',1700,1240,(q,w,h)=>{

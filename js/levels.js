@@ -5,7 +5,7 @@
    g(length,height) lays ground, gap(length) leaves a hole. Everything after that is placed from
    the left end of the last piece:  h(4,5,3) is three hearts, 4 along and 5 up. */
 function build(i){
-  const L={i,zones:[],x:0,s:0,h:0,col:[],used:{},shown:{},hearts:[],golds:[],reel:null,foes:[],thorns:[],springs:[],plats:[],hooks:[],flags:[],hints:[],ladies:[],flies:[],npcs:[],props:[],pins:[],jig:[],winds:[],cues:[],decor:[],slick:[],rings:[],rooms:[],card:null,water:0,start:[3.5*T,10*T],goal:0,goalY:0,side:0,inks:[]};
+  const L={i,zones:[],halos:[],x:0,s:0,h:0,col:[],used:{},shown:{},hearts:[],golds:[],reel:null,foes:[],thorns:[],springs:[],plats:[],hooks:[],flags:[],hints:[],ladies:[],flies:[],npcs:[],props:[],pins:[],jig:[],winds:[],cues:[],decor:[],slick:[],rings:[],rooms:[],card:null,water:0,start:[3.5*T,10*T],goal:0,goalY:0,side:0,inks:[]};
   const X=dx=>(L.s+dx)*T,Y=y=>(ROWS-y)*T,set=(x,y,v)=>{x=Math.round(x);if(y>=0)(L.col[x]??=[])[y]=v};
   const foe=(kind,dx,y,o={})=>{const f={kind,x:X(dx+.5),y,r:20,vx:0,ph:dx*1.7,...o};f.home={...f};L.foes.push(f);return f};
   const plat=(k,dx,top,w,o={})=>{const m={k,x:X(dx),y:Y(top),x0:X(dx),y0:Y(top),w:w*T,dx:0,dy:0,ph:dx,...o};L.plats.push(m);return m};
@@ -59,7 +59,7 @@ function build(i){
     ink(dx,top,n,trig,o={}){L.inks.push({x:L.s+dx,y:top-1,n,at:trig==null?null:X(trig),i:0,...o})},   // drawn while you watch
     goal(dx){L.goal=X(dx+1);L.goalY=Y(L.h)}
   };
-  Object.assign(b,elsewhere(b,L,plat,X,Y));
+  Object.assign(b,elsewhere(b,L,plat,X,Y),dreaming(b,L,plat,X,Y));
   PLAN[i](b,L);
   L.w=L.x*T;
   /* plant the garden: buds wherever there is open soil */
@@ -69,7 +69,7 @@ function build(i){
       for(let j=0;j<2;j++){const r=rnd(x*2+j+i*77+y),px=(x+.2+j*.5+r*.2)*T,thin=L.thin?.(x)??.3;if(r<thin||no(px))continue;
         const set=L.flora?.(x,y+1)||KINDS[i];L.decor.push({x:px,y:(ROWS-1-y)*T,k:set[Math.floor(rnd(x*5+j*3+i)*set.length)],s:.72+rnd(x+j*9)*.5,b:0,push:0,tilt:(rnd(x*3+j)-.5)*.5})}}}
   if(L.water&&!L.mirror)for(let x=2;x<L.x;x++){if(!L.col[x]?.length&&rnd(x*3)>.62&&!L.plats.some(m=>m.k=='pad'&&x*T>m.x-60&&x*T<m.x+m.w+20))L.decor.push({x:(x+.5)*T,y:L.water+8,k:'waterlily',s:.8+rnd(x)*.4,b:0,push:0,tilt:0})}
-  for(const f of L.decor)if(L.zones.some(z=>z.k=='small'&&f.x>z.a*T&&f.x<z.b*T)){f.s*=f.k=='waterlily'?2.6:1.9+rnd(f.x)*1.7;f.big=1}
+  for(const f of L.decor)if(L.zones.some(z=>z.k=='small'&&f.x>z.a*T&&f.x<z.b*T)){f.s*=f.k=='waterlily'?2.6:1.9+rnd(f.x)*1.7;f.big=1}else if(L.zones.some(z=>z.k=='dream'&&f.x>z.a*T&&f.x<z.b*T)){f.k=WILD[Math.floor(rnd(f.x)*WILD.length)];f.s*=1.5}
   L.total=L.hearts.length;
   /* bubbles, a little too high to reach by accident: most of them have a petal in them, and the rest are full of hearts */
   L.bubs=[];if(i<7){const top=x=>{const c=L.col[x]||[];for(let y=1;y<=c.length;y++)if(c[y-1]&&![4,6].includes(c[y-1])&&!c[y]&&!c[y+1]&&!c[y+2]&&!c[y+3]&&!c[y+4]&&!c[y+5])return y;return 0},clear=(x,y)=>![...L.hearts,...L.golds,...L.hooks,...L.springs,...L.flags,...L.npcs,...L.foes.filter(f=>f.kind!='beetle'&&f.kind!='snail'),L.reel,L.card].some(o=>o&&Math.abs(o.x-x)<T*1.7&&Math.abs(o.y-y)<T*3);
@@ -168,7 +168,7 @@ b=>{
 /* ================= 4. UNDER THE MEADOW: find your way by what glows ================= */
 (b,L)=>{
  const TOP=24,tun=(n,fl,room)=>{b.g(n,fl);b.roof(0,fl+room,n,TOP-fl-room)},pit=(n,y)=>{b.gap(n);b.roof(0,y,n,TOP-y)};
- L.dark=TOP;L.flora=(x,y)=>y>=TOP?KINDS[0]:null;L.thin=x=>.52;L.bare=(x,y)=>y>=TOP&&x>30&&x<L.hole+7;
+ L.dark=TOP;L.flora=(x,y)=>y>=TOP?KINDS[0]:null;L.thin=x=>.52;L.bare=(x,y)=>y>=TOP&&x>30&&x<L.hole+7&&!L.zones.some(z=>x>=z.a&&x<z.b);
  b.at(3,TOP);
  b.g(12,TOP);b.h(5,TOP,4);b.prop('board',7,{s:['PLEASE','JUMP IN']});
  b.g(6,11);b.col(2.6,13,8);
@@ -183,7 +183,16 @@ b=>{
  pit(38,18);b.say(-2.4,'worm');b.ride('worm',.6,3.6,6,168,[0,0],[9,1.4],[18,-.6],[30.6,1.6]);b.sp(10,16,6.6);b.sp(17,14.6,7);b.bag(23,15,'rock');b.bag(27,15,'rock');b.path(20,[4,6.6],[12,8.2],[21,5.8],[33,8]);b.k(20,12.6);b.hook(20.4,9.6);
  tun(9,5,9);b.c(3);b.lady(6);
  tun(25,4,7);b.say(.6,'mole');b.mole(5,0);b.mole(10,1.6);b.mole(15,.7);b.mole(20,2.3);b.h(3,4,4);b.h(8,6.6,3,.6);b.h(13,6.6,3,.6);b.h(18,6.6,3,.6);
- tun(17,4,12);b.say(1,'wait');b.say(7,'nursery');b.prop('nursery',8);b.k(14.6,12.4);b.hook(12,9.4);
+ tun(17,4,12);b.say(1,'wait');b.say(7,'nursery');b.prop('nursery',8);b.on(12.6,()=>STORY[3].doze());b.g(5,TOP);
+ /* asleep. B is how high up her dream is */
+ {const B=88,isle=(dx,y,n,m=4)=>b.roof(dx,y-m,n,m);b.zone('dream');Object.assign(L.zones[0],{base:B,floor:B-9});b.gap(118);L.h=B;
+  isle(0,B,13);b.c(7.4);b.h(9,B,3);b.hint(12.6,B+5.6,'hop');b.keys(14.1,B+.3,17);b.path(15,[14.6,B+2],[20,B+3.6],[26,B+2],[31,B+3.6]);
+  for(let k=0;k<19;k++)b.h(22.6+Math.cos(k*.66)*(1.3+k*.26),B+12+Math.sin(k*.66)*(1.3+k*.26));b.k(22.6,B+12);
+  L.h=B+1;isle(33.4,B+1,6);b.c(35.4);b.prop('stairs',29.6,{y:B+7.4});b.flock(40.2,22.6,B+1.7,5);b.say(37,'sheep');b.prop('fence',51,{y:B-3});b.path(16,[41,B+5],[46,B+7.4],[51,B+5.4],[56,B+7.4],[61.4,B+5]);b.f(50.6,B+10.4,1.4,{skin:'alarm'});
+  isle(63.4,B+1,8);b.c(65);b.lady(68);b.prop('moon',74.6,{y:B+3.4});b.say(66,'moon');b.snore(75.6,B+4.6,B+18.4,9,6);b.path(11,[76.4,B+8],[84,B+20]);b.f(79,B+15,1.7,{skin:'alarm'});b.prop('stairs',70,{y:B+13});
+  L.h=B+18;isle(86,B+18,10);b.c(88);b.prop('door',90.6,{y:B+18});b.h(92.4,B+18,3);b.p(96,B+18,3);L.drop=[b.X(97),b.X(113.4),b.Y(B+16.4),b.Y(B-44)];
+  for(let k=0;k<52;k++){const a=k*.37,y=B+11.4-k*1.02;b.h(104.7+Math.sin(a)*4.7,y);if(k%2)b.h(104.7-Math.sin(a)*4.7,y)}b.halo(105.2,B+3);b.halo(101.4,B-10);b.halo(109,B-22.4);b.halo(105.2,B-35);b.unzone()}
+ b.g(5,TOP);tun(11,4,12);b.h(6,4,4);
  b.g(9,4);L.hole=L.s;b.say(-1.5,'shaft');b.on(1.2,()=>STORY[3].shaft());b.col(6,9,5);b.col(6,16,5);
  b.g(13,TOP);b.c(2);b.hint(9,TOP+7.4,'fluff');
  b.gap(23);b.m(9.6,TOP+.4,0,0,3);b.path(9,[-1,TOP+3],[3,TOP+6],[8.6,TOP+2.6]);b.path(9,[13,TOP+3.4],[16,TOP+6],[21.6,TOP+2.4]);b.on(4,()=>Dir.line('gift2'));
