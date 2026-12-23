@@ -42,7 +42,7 @@ Tip: on a phone, use "Add to Home Screen" to play it full screen.
 
 ## How it is made
 
-Plain HTML, CSS and JavaScript. There are no libraries and no build step, and all the pictures and music are made by code while the game loads. GitHub Pages serves the files in this repository exactly as they are.
+Plain HTML, CSS and JavaScript. There are no libraries and no build step, and all the pictures are drawn by code while the game loads. GitHub Pages serves the files in this repository exactly as they are.
 
 | To change | Edit |
 |---|---|
@@ -51,7 +51,8 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 | The layout of the scenes | `js/levels.js` |
 | What happens in the story | `js/story.js` |
 | The scenery | `js/scenes.js` |
-| The music | `js/tracks.js` |
+| The music | `tools/music/scores.py` |
+| The sound effects, and how loud everything is | `js/audio.js` |
 | How he runs and jumps | `js/world.js` |
 | Petals and dances | `js/petals.js` |
 | The butterfly effect, the small hours, the dream, the last page | `js/flutter.js`, `js/elsewhere.js`, `js/dream.js`, `js/page.js` |
@@ -62,6 +63,18 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 | The audition | `js/audition.js` |
 | The greenhouse | `js/greenhouse.js` |
 | The sketchbook | `js/sketchbook.js` |
+
+### The music
+
+One tune runs through the whole game: on a recorder in the meadow, in the strings at sunset, on a lone piano when he reaches the page that nobody finished, and backwards at the mirror.
+
+![All seventeen pieces, drawn as sound. Time runs from left to right, low notes are at the bottom, and bright lines are the notes that are playing.](images/music.jpg)
+
+*Every piece in the game. Time runs from left to right, low notes are at the bottom, and every bright line is a note.*
+
+It's played on recordings of real instruments: a Steinway, a harp, strings, a flute, a clarinet, a recorder and a few friends. They come from the [VS Chamber Orchestra: Community Edition](https://github.com/sgossner/VSCO-2-CE) and the [Versilian Community Sample Library](https://github.com/sgossner/VCSL), which Versilian Studios gave to everybody (CC0). Every piece is two recordings that go round together. The first one is always there. The second one has the tune, and it comes in as more flowers open. When the storyteller speaks, or something big happens, the music makes room.
+
+To change a piece, edit `tools/music/scores.py` and run it. The first lines of `tools/music/inst.py` say what it needs.
 
 ### His voice
 

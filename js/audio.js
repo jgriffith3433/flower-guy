@@ -1,7 +1,8 @@
 'use strict';
 /* Flower Guy: the sound engine.
-   There are no sound files. Every instrument is calculated while the game loads,
-   and the music in tracks.js is played live, adding instruments as the garden blooms. */
+   The music is played by real instruments (see tools/music): every piece is two recordings that go round together,
+   and the second one, with the tune in it, comes in as the garden grows. The effects borrow single notes from the same
+   instruments, in whatever chord the music has got to. The small noises are calculated while the game loads. */
 const Snd=(()=>{
   const SR=24000,S={},D={},LOOP={},VOW=[];
   let ac=null,out,mus,sfx,vox,amb,duckG,dipG,lowG,rev,cur=null,want=null,ambs={},lastAt={};
@@ -20,38 +21,15 @@ const Snd=(()=>{
   const struck=(sec,m,parts,atk=.002,extra)=>{const f=hz(m);return{f,b:buf(sec,SR,(d,n,sr)=>{
     for(const[r,a,dec]of parts){const w=TAU*f*r/sr;if(w>2.8)continue;const k=2*Math.cos(w),e1=Math.exp(-1/(dec*sr));let s0=0,s1=Math.sin(w),e=a;for(let i=0;i<n;i++){d[i]+=s0*e;const x=k*s1-s0;s0=s1;s1=x;e*=e1}}
     if(extra)extra(d,n,sr,f);edges(d,sr,atk);level(d)})}};
-  /* a real string: a burst of noise going round a short loop */
-  const string=(sec,m,bright,keep,body=0)=>{const n0=Math.round(SR/hz(m)+.5),f=SR/(n0-.5);return{f,b:buf(sec,SR,(d,n,sr)=>{
-    const r=new Float32Array(n0);let p=0;for(let i=0;i<n0;i++){p+=(hiss()-p)*bright;r[i]=p}
-    const k=Math.floor(n0*.22),c=r.slice();for(let i=0;i<n0;i++)r[i]=c[i]-.7*c[(i+k)%n0];
-    let j=0;for(let i=0;i<n;i++){const a=r[j],b=r[(j+1)%n0];d[i]=a;r[j]=(a+b)*.5*keep;j=(j+1)%n0}
-    if(body){level(d,.7);const w=TAU*f/sr;for(let i=0;i<n;i++)d[i]+=Math.sin(w*i)*body*Math.exp(-i/(sr*.5))}
-    edges(d,sr,.001,.05);level(d)})}};
-  /* a held note that loops for ever: two seconds long, so every part must repeat exactly in that time */
-  const held=(m,parts,o={})=>{const f=Math.round(hz(m)*2)/2,vh=o.vib?.[0]||5,dep=o.vib?f*(2**(o.vib[1]/1200)-1)/vh:0;return{f,b:buf(2,SR,(d,n,sr)=>{
-    const ph=new Float64Array(n);for(let i=0;i<n;i++)ph[i]=TAU*f*i/sr+dep*Math.sin(TAU*vh*i/sr);
-    for(const dv of o.det||[0])for(const[r,a]of parts){if(f*r>sr*.45||a<.004)continue;const q=Math.random()*TAU,w=TAU*dv*r/sr;for(let i=0;i<n;i++)d[i]+=a*Math.sin(r*ph[i]+w*i+q)}
-    if(o.trem)for(let i=0;i<n;i++)d[i]*=1-o.trem*(.5+.5*Math.sin(TAU*5.5*i/sr));
-    if(o.air){const x=new Float32Array(n*2);for(let i=0;i<n;i++)x[i]=x[i+n]=hiss();biq(x,'bp',Math.min(f*2.2,8000),1.2,sr);level(d,1);for(let i=0;i<n;i++)d[i]+=x[i+n]*o.air}
-    level(d,.8)})}};
-  const formant=(f,list)=>{const p=[];for(let k=1;k*f<5200&&k<34;k++){let a=0;for(const[F,w,g]of list)a+=g*Math.exp(-(((k*f-F)/w)**2));p.push([k,a/Math.sqrt(k)])}return p};
 
-  /* ---------- the orchestra: b = notes that get a sample of their own ---------- */
-  const INST={
-    kal:{b:[60,74,88],g:m=>struck(1.7,m,[[1,1,.6],[2.01,.14,.3],[2.76,.2,.12],[5.4,.1,.05]])},
-    box:{b:[72,84,96],g:m=>struck(2.6,m,[[1,1,1.3],[2,.2,.8],[3.01,.3,.5],[5.02,.1,.25],[8.1,.06,.1]])},
-    mar:{b:[45,57,69,81],g:m=>struck(1.2,m,[[1,1,.36],[3.93,.3,.1],[9.3,.1,.03]],.002)},
-    pno:{b:[36,48,60,72,84],damp:.22,g:m=>struck(3.4,m,[1,2,3,4,5,6,7].map(k=>[k*Math.sqrt(1+.0004*k*k),k**-1.75,(2.7/(1+.42*k))*2**((60-m)/40)]),.004,(d,n,sr)=>{const x=new Float32Array(1800);for(let i=0;i<1800;i++)x[i]=hiss()*Math.exp(-i/300);biq(x,'lp',420,.8,sr);for(let i=0;i<1800;i++)d[i]+=x[i]*.5})},
-    gtr:{b:[40,50,60,70],damp:.3,g:m=>string(2.2,m,.5,.9955)},
-    bas:{b:[29,36,43],damp:.12,g:m=>string(1.8,m,.16,.993,.75)},
-    str:{b:[43,55,67,79],loop:1,a:.45,r:1,g:m=>{const f=hz(m);return held(m,Array.from({length:10},(_,i)=>[i+1,(i+1)**-1.05/(1+((i+1)*f/2300)**2)]),{det:f>400?[-2,0,1.5]:f>180?[-1,0,1]:[-.5,0,.5],vib:[5,5]})}},
-    cel:{b:[43,55,67],loop:1,a:.13,r:.3,g:m=>{const f=hz(m);return held(m,Array.from({length:14},(_,i)=>{const k=i+1,F=k*f;return[k,(1/k)*(1+1.6*Math.exp(-(((F-260)/90)**2))+1.1*Math.exp(-(((F-800)/200)**2)))/(1+(F/2600)**2)]}),{vib:[5.5,13]})}},
-    flu:{b:[67,79,91],loop:1,a:.05,r:.12,g:m=>held(m,[[1,1],[2,.22],[3,.07],[4,.02]],{vib:[5,14],air:.05})},
-    cla:{b:[55,67,79],loop:1,a:.04,r:.1,g:m=>held(m,[[1,1],[2,.05],[3,.5],[4,.03],[5,.24],[7,.12],[9,.05]],{vib:[5,5],air:.012})},
-    har:{b:[60,72,84],loop:1,a:.06,r:.14,g:m=>held(m,[[1,1],[2,.75],[3,.5],[4,.42],[5,.22],[6,.18],[8,.08]],{det:[0,1.5],vib:[5,6],trem:.16})},
-    trp:{b:[57,67,77],loop:1,a:.035,r:.09,g:m=>held(m,formant(hz(m),[[500,300,.5],[1500,520,1],[2600,600,.5]]),{vib:[5.5,12]})},
-    vox:{b:[50,60,70],loop:1,a:.5,r:1.1,g:m=>held(m,formant(hz(m),[[370,170,1],[820,240,.45],[2700,400,.06]]),{det:m<55?[-.5,0,.5]:[-1,0,1.5],vib:[5,10],air:.02})}
-  };
+  /* ---------- the orchestra: music/kit.mp3 is one note after another. Which note, where it starts, how long it is ---------- */
+  const KIT={"pno":[[48,0.1,2.4],[54,2.56,2.4],[60,5.02,2.4],[65,7.48,2.4],[70,9.94,2.4],[75,12.4,2.4],[80,14.86,2.4],[86,17.32,2.4]],"gtr":[[52,19.78,2.0],[59,21.84,2.0],[66,23.9,2.0],[73,25.96,2.0],[80,28.02,2.0],[86,30.08,2.0]],"mar":[[55,32.14,1.0],[62,33.2,1.0],[69,34.26,1.0],[76,35.32,1.0],[83,36.38,1.0]],"flu":[[62,37.44,1.5],[68,39.0,1.5],[74,40.56,1.5],[80,42.12,1.5],[86,43.68,1.5]],"cla":[[55,45.24,1.4],[61,46.7,1.4],[67,48.16,1.4],[73,49.62,1.4],[79,51.08,1.4]],"str":[[50,52.54,2.2],[56,54.8,2.2],[62,57.06,2.2],[68,59.32,2.2],[74,61.58,2.2]],"trp":[[58,63.84,0.9],[65,64.8,0.9],[72,65.76,0.9],[78,66.72,0.9]],"bas":[[31,67.68,1.1],[37,68.84,1.1],[43,70.0,1.1],[49,71.16,1.1]],"piz":[[57,72.32,0.7],[64,73.08,0.7],[71,73.84,0.7],[78,74.6,0.7]]},AS={vox:'str',har:'cla',box:'pno',kal:'gtr',cel:'pno'},HELD={flu:1,cla:1,str:1,trp:1};
+  let kit=null,kitAt=0;
+  /* unpacking works before anybody has touched the screen. 32000 a second is plenty for music this soft, and saves memory */
+  const unpack=b=>new Promise((ok,no)=>{let o;try{o=new OfflineAudioContext(1,1,32000)}catch{o=new OfflineAudioContext(1,1,44100)}o.decodeAudioData(b,ok,no)}),
+    get=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(unpack);
+  /* some browsers leave a little silence in front, so look for where the first note really is */
+  const fetchKit=()=>get('music/kit.mp3').then(b=>{const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;kitAt=i/b.sampleRate-.1005;kit=b}).catch(()=>{});
   /* ---------- drums and small noises ---------- */
   const R3=32000,noisy=(sec,f,after)=>buf(sec,R3,(d,n,sr)=>{for(let i=0;i<n;i++)d[i]=f(i/sr);after?.(d,sr);edges(d,sr,.0006,.004);level(d)});
   const DR={
@@ -96,7 +74,7 @@ const Snd=(()=>{
   /* work for the loading screen: a list of small jobs */
   function jobs(){
     const j=[];
-    for(const k in INST)for(const m of INST[k].b)j.push(()=>{(S[k]??=[]).push(INST[k].g(m))});
+    fetchKit();tape('title');
     for(const k in DR)j.push(()=>{D[k]=DR[k]()});
     for(const k in AMB)j.push(()=>{LOOP[k]=AMB[k]()});
     j.push(()=>{for(const v of[[730,1090,2440],[530,1840,2480],[300,2250,2900],[570,840,2410],[320,900,2240]])VOW.push(vowel(...v))});
@@ -143,7 +121,7 @@ const Snd=(()=>{
     gone=dull=seenAt=0;born=performance.now();made++;rate=ac.sampleRate;
     const G=(v,to)=>{const g=ac.createGain();g.gain.value=v;g.connect(to);return g};
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;comp.knee.value=10;comp.connect(ac.destination);
-    out=G(.95,comp);duckG=G(1,out);dipG=G(1,duckG);lowG=G(1,out);mus=G(vol.music,dipG);sfx=G(vol.sfx,lowG);vox=G(vol.vox,out);amb=G(vol.sfx,dipG);
+    out=G(.95,comp);duckG=G(1,out);dipG=G(1,duckG);lowG=G(.74,out);mus=G(vol.music,dipG);sfx=G(vol.sfx,lowG);vox=G(vol.vox,out);amb=G(vol.sfx,dipG);
     const c=ac.createConvolver(),n=Math.round(ac.sampleRate*2.1),ir=ac.createBuffer(2,n,ac.sampleRate);
     for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let p=0;for(let i=0;i<n;i++){const s=i/ac.sampleRate,k=.55*Math.exp(-s*1.1)+.03;p+=(hiss()-p)*k;d[i]=p*Math.exp(-s*3.1)*(s<.012?s/.012:1)}}
     c.buffer=ir;const back=G(.9,out);c.connect(back);rev=G(1,c);
@@ -155,51 +133,39 @@ const Snd=(()=>{
   const now=()=>ac.currentTime;
 
   function play(name,m,when,dur,v,dest){
-    const I=INST[name],a=S[name];if(!a||!ac)return;
-    const f=hz(m);let s=a[0];for(const x of a)if(Math.abs(Math.log2(f/x.f))<Math.abs(Math.log2(f/s.f)))s=x;
-    const src=ac.createBufferSource(),g=ac.createGain();src.buffer=s.b;src.playbackRate.value=f/s.f;src.connect(g);g.connect(dest);
-    if(I.loop){const at=Math.min(I.a,dur*.6);src.loop=true;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(v,when+at);g.gain.setTargetAtTime(0,when+Math.max(at,dur-I.a*.2),I.r/3);src.start(when,Math.random()*1.4);src.stop(when+dur+I.r*1.7)}
-    else{g.gain.setValueAtTime(v,when);src.start(when);if(I.damp&&dur){g.gain.setTargetAtTime(0,when+dur,I.damp/2);src.stop(when+dur+I.damp*4)}}
+    const n=AS[name]||name,a=KIT[n];if(!a||!kit||!ac)return;
+    let s=a[0];for(const x of a)if(Math.abs(m-x[0])<Math.abs(m-s[0]))s=x;const rate=2**((m-s[0])/12),src=ac.createBufferSource(),g=ac.createGain(),long=s[2]/rate-.15;src.buffer=kit;src.playbackRate.value=rate;src.connect(g);g.connect(dest);
+    if(HELD[n]){const up=Math.min(.05,dur*.4),end=Math.min(Math.max(up,dur),long);g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(v,when+up);g.gain.setTargetAtTime(0,when+end,.1);src.start(when,Math.max(0,s[1]+kitAt),s[2]);src.stop(when+end+.6)}
+    else{g.gain.setValueAtTime(v,when);src.start(when,Math.max(0,s[1]+kitAt),s[2])}
   }
   function hit(name,when,v,dest,rate=1){if(!D[name]||!ac)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=D[name];s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(dest);s.start(when)}
 
   /* ---------- music ---------- */
-  const TH=[0,.14,.34,.56,.8];                       // how grown the garden must be before each layer joins in
-  const swing=(b,s=.5)=>{const i=Math.floor(b+1e-6),f=b-i;return i+(f<.5?f*2*s:s+(f-.5)*2*(1-s))};
+  /* music/<name>.mp3 is always there, music/<name>2.mp3 has the tune. Both files start with the last quarter of a second and end
+     with the first, so that it doesn't matter exactly where in there the loop begins */
+  const LEAD=.25,RAW={},TAPES={},kept=[];
+  /* fetched pieces stay small and wait. Only the one that's playing and the last one are kept unpacked */
+  const raw=n=>RAW[n]??=Promise.all(['',2].map(k=>fetch('music/'+n+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}))).catch(()=>{delete RAW[n];return null});
+  const tape=n=>{if(kept.includes(n))kept.splice(kept.indexOf(n),1);kept.push(n);while(kept.length>2)delete TAPES[kept.shift()];
+    return TAPES[n]??=raw(n).then(b=>b&&Promise.all(b.map(x=>unpack(x.slice(0))))).catch(()=>null).then(b=>{if(!b)delete TAPES[n];return b})};
+  const tuneAt=k=>{k=cl((k-.12)/.26,0,1);return k*k*(3-2*k)};
   function track(name,k=.2,fade=1.2){
-    if(!ac){want=name?{n:name,k}:null;return}
+    if(!ac){want=name?{n:name,k}:null;if(name&&TRACKS[name])tape(name);return}
     if(cur&&cur.name==name){grow(k);return}
-    if(cur){const c=cur;c.bus.gain.setTargetAtTime(0,now(),Math.max(.02,fade/3));setTimeout(()=>c.bus.disconnect(),fade*1600+600)}
+    if(cur){const c=cur;c.bus.gain.cancelScheduledValues(now());c.bus.gain.setTargetAtTime(0,now(),Math.max(.02,fade/3));setTimeout(()=>{for(const s of c.src)try{s.stop()}catch{}c.bus.disconnect()},fade*1600+600)}
     cur=null;const tr=TRACKS[name];if(!tr)return;
-    const bus=ac.createGain();bus.gain.value=(tr.v||1)*.46;bus.connect(mus);
-    cur={name,tr,bus,k:-1,t0:now()+(late?.35:.15),parts:tr.parts.map(p=>{
-      const g=ac.createGain();g.gain.value=0;let o=g;
-      if(p.p&&ac.createStereoPanner){const pan=ac.createStereoPanner();pan.pan.value=p.p;g.connect(pan);o=pan}
-      o.connect(bus);if(p.r){const s=ac.createGain();s.gain.value=p.r;o.connect(s);s.connect(rev)}
-      return{p,g,i:0,loop:0,v:0}})};
-    grow(k,1);
+    const bus=ac.createGain();bus.gain.value=0;bus.connect(mus);const me=cur={name,tr,bus,k,t0:null,src:[],g:[0,1].map(i=>{const g=ac.createGain();g.gain.value=i?tuneAt(k):1;g.connect(bus);return g})},wait=late?.35:.08,my=ac;
+    tape(name).then(b=>{if(!b||cur!=me||my!=ac)return;const at=now()+wait;
+      b.forEach((x,i)=>{const s=ac.createBufferSource();s.buffer=x;s.loop=true;s.loopStart=LEAD;s.loopEnd=LEAD+tr.len*60/tr.bpm;s.connect(me.g[i]);s.start(at,LEAD);me.src.push(s)});me.t0=at;bus.gain.setValueAtTime(0,at);bus.gain.linearRampToValueAtTime(tr.v||.86,at+1.4)});
   }
-  function grow(k,fast){
+  function grow(k){
     if(!cur){if(want)want.k=k;return}
-    if(Math.abs(k-cur.k)<.02&&!fast)return;cur.k=k;
-    for(const q of cur.parts){const on=k>=TH[q.p.l||0]&&!(q.p.until!=null&&k>=q.p.until),v=on?q.p.v:0;if(v!=q.v){q.v=v;q.g.gain.setTargetAtTime(v,now(),fast?.02:v?1.1:.5)}}
+    if(Math.abs(k-cur.k)<.02)return;cur.k=k;cur.g[1].gain.setTargetAtTime(tuneAt(k),now(),1.3);
   }
-  function tick(){
-    health();if(!cur||!on())return;
-    const n=now(),spb=60/cur.tr.bpm;
-    for(const q of cur.parts){const P=q.p;
-      for(let guard=0;guard<400;guard++){
-        const e=P.ev[q.i],when=cur.t0+swing(q.loop*P.len+e.b,cur.tr.swing)*spb;
-        if(when>n+.3)break;
-        if(when>n-.04&&q.v){const v=e.v*(.92+Math.random()*.14),w=Math.max(n,when+(P.d?0:Math.random()*.007));if(P.d)hit(P.d,w,v,q.g,P.rate||1);else for(const m of e.n)play(P.i,m,w,e.d*spb,v/Math.sqrt(e.n.length),q.g)}
-        if(++q.i>=P.ev.length){q.i=0;q.loop++}
-      }}
-  }
+  const tick=()=>health();
   /* which chord is sounding, so that hearts can sing along with it */
   function chord(){
-    if(!cur||!ac)return[0,4,7];
-    const c=cur.tr.ch,total=c.reduce((a,x)=>a+x.d,0);let b=((now()-cur.t0)*cur.tr.bpm/60)%total;
-    for(const x of c){if(b<x.d)return x.pc;b-=x.d}return c[0].pc;
+    if(!cur||cur.t0==null||!ac)return[0,4,7];const L=cur.tr.len,b=(((now()-cur.t0)*cur.tr.bpm/60)%L+L)%L;let c=cur.tr.ch[0];for(const x of cur.tr.ch)if(x[0]<=b+.05)c=x;return c[1];
   }
   function chordNote(i,low=72){const pc=chord().map(x=>((x%12)+12)%12),a=[];for(let m=low;a.length<=i;m++)if(pc.includes(m%12))a.push(m);return a[i]}
 
@@ -220,11 +186,11 @@ const Snd=(()=>{
     /* four beats, a bass line, and a little tune that belongs to the color */
     dance(h){
       if(!on())return;const o=wet(.4),b=.325,i=Math.max(0,HUES.indexOf(h)),T=[[0,2,4,5],[4,5,4,6],[0,4,2,6],[0,0,3,0],[6,4,2,1],[2,4,6,8],[0,2,4,7]][i],I=['mar','cla','trp','pno','vox','mar','flu'][i];
-      for(let k=0;k<4;k++){drum('kick',.5,1,k*b);drum('clap',.26,1,k*b+b/2);drum('shk',.12,1,k*b+b*.25);drum('shk',.12,1,k*b+b*.75);play('bas',chordNote(0,36)+(k==3?7:0),now()+k*b,b*.8,.55,o);play(I,chordNote(T[k],67),now()+k*b,b*.6,.34,o);play(I,chordNote(T[k]+1,67),now()+k*b+b*.5,b*.4,.2,o)}drum('tam',.2,1,b*3.4)},
+      for(let k=0;k<4;k++){drum('kick',.28,1,k*b);drum('brush',.14,1.1,k*b+b/2);play('bas',chordNote(0,36)+(k==3?7:0),now()+k*b,b*.8,.55,o);play(I,chordNote(T[k],67),now()+k*b,b*.6,.34,o);play(I,chordNote(T[k]+1,67),now()+k*b+b*.5,b*.4,.2,o)}},
     /* two and a half bars that somebody left in a drawer in 1967 */
     groove(){
-      if(!on())return;const o=wet(.3),b=60/118,n=now()+.02;for(let k=0;k<7;k++){drum('kick',.55,1,k*b);if(k%2)drum('snare',.34,1.15,k*b);drum('tam',.2,1,k*b+b/2);for(let j=0;j<4;j++)drum('hat',j%2?.12:.2,1,k*b+j*b/4);if(k%4==2)drum('kick',.4,1,k*b+b*.75)}
-      const B=[0,0,12,10,7,0,3,5,0,0,12,10,7,5,3,0];B.forEach((m,i)=>i*b*.5<3.4&&play('bas',40+m,n+i*b/2,b*.42,.62,o));[[0,[64,67,70]],[1.5,[64,67,70]],[2,[69,72,76]],[3.5,[69,72,76]],[4,[64,67,70]],[5.5,[62,66,69]],[6,[64,68,71]]].forEach(([t0,c])=>c.forEach(m=>{play('har',m,n+t0*b,b*.4,.15,o);play('gtr',m+12,n+t0*b,b*.3,.2,o)}));[76,79,81,83,86,88].forEach((m,i)=>play('trp',m,n+(4+i*.33)*b,b*.3,.16,o));play('vox',64,n+.1,2.6,.12,o)},
+      if(!on())return;const o=wet(.3),b=60/118,n=now()+.02;for(let k=0;k<7;k++){drum('kick',.3,1,k*b);if(k%2)drum('brush',.2,1.1,k*b);if(k%4==2)drum('kick',.2,1,k*b+b*.75)}
+      const B=[0,0,12,10,7,0,3,5,0,0,12,10,7,5,3,0];B.forEach((m,i)=>i*b*.5<3.4&&play('bas',40+m,n+i*b/2,b*.42,.5,o));[[0,[64,67,70]],[1.5,[64,67,70]],[2,[69,72,76]],[3.5,[69,72,76]],[4,[64,67,70]],[5.5,[62,66,69]],[6,[64,68,71]]].forEach(([t0,c])=>c.forEach(m=>{play('har',m,n+t0*b,b*.4,.15,o);play('gtr',m+12,n+t0*b,b*.3,.2,o)}));[76,79,81,83,86,88].forEach((m,i)=>play('trp',m,n+(4+i*.33)*b,b*.3,.16,o));play('vox',64,n+.1,2.6,.12,o)},
     whack(){drum('wood',.4,.8);drum('paper',.3,1.3);if(on())play('mar',chordNote(Math.random()*4|0,55),now(),0,.14,wet(.1))},
     drum(n=0){drum('tom',.6,.8+n*.09);drum('kick',.4,1.3);if(on())play('mar',chordNote(n,55),now(),0,.4,wet(.4))},
     record(n=0){drum('scratch',.4,1.4);if(!on())return;const o=wet(.35);[0,2,4,2,5,4].forEach((m,i)=>play('cla',chordNote(m+n,60),now()+.1+i*.13,.1,.2,o));for(let i=0;i<6;i++)drum(i%2?'hat':'shk',.14,1,.1+i*.13)},
@@ -312,9 +278,11 @@ const Snd=(()=>{
   }
   let wave=0;const readAhead=fs=>{const w=++wave,q=[...fs];for(const f in clips)if(!fs.includes(f))delete clips[f];/* the last scene's */const next=()=>w==wave&&q.length?bring(q.shift()).then(next):0;for(let k=0;k<3;k++)next()};
   function volume(k,v){vol[k]=v;if(!ac)return;const g={music:mus,sfx,vox}[k];g?.gain.setTargetAtTime(v,now(),.04);if(k=='sfx')amb.gain.setTargetAtTime(v,now(),.04)}
-  return{jobs,start,track,grow,tick,place,ambient,mumble,talk,readAhead,volume,fx:F,play,hit,
+  return{jobs,start,track,grow,tick,
+    /* fetch these pieces before they're needed */
+    music(...n){for(const x of n)if(TRACKS[x])raw(x)},place,ambient,mumble,talk,readAhead,volume,fx:F,play,hit,
     /* while he talks, the music goes down to a whisper and everything else steps back */
-    duck(d){if(!ac)return;duckG.gain.setTargetAtTime(d?.13:1,now(),d?.09:.7);lowG.gain.setTargetAtTime(d?.42:1,now(),d?.09:.4)},
+    duck(d){if(!ac)return;duckG.gain.setTargetAtTime(d?.28:1,now(),d?.1:.8);lowG.gain.setTargetAtTime(d?.34:.74,now(),d?.1:.4)},
     /* leaving (1) and coming back (0). A computer simply carries on where it was */
     sleep(z){if(ac?.startRendering)return;if(z)tries=0;if(PHONE){if(z)drop();return}if(ac)try{(z?ac.suspend():ac.resume())?.catch?.(()=>{gone=1})}catch{gone=1}},
     /* 2: nothing until somebody touches the screen, 1: only just switched on */

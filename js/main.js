@@ -5,12 +5,12 @@
 function go(i,cur){
   if(!['play','win','results','pause'].includes(mode))L=null;UI.close();UI.reset();Dir.hush();Snd.track(null,0,.7);Snd.place({});acts=[];mode='card';if(!cur&&save.cur?.i==i)save.cur=null;
   const jobs=[()=>{for(let k=0;k<PLACE.length;k++)if(k!=i)dropScene(k)},...(cache.get('bg'+i+'front0')?[]:sceneJobs(i)),()=>loadScene(i,cur)];
-  Dir.ready(i);card={i,age:0,done:0,n:0,jobs,take:cur?.takes||(lvs(i).done||lvs(i).takes?lvs(i).takes+2:1)};if(!cur)card.fresh=card.take;
+  Dir.ready(i);Snd.music(i==4?'morning':SCENES[i].track);card={i,age:0,done:0,n:0,jobs,take:cur?.takes||(lvs(i).done||lvs(i).takes?lvs(i).takes+2:1)};if(!cur)card.fresh=card.take;
 }
 function stepCard(dt){
   const c=card;if(c.out!=null){if(t-c.out>.5)card=null;return}
   c.age+=dt;if(c.age<.4)return;const till=performance.now()+12;while(c.n<c.jobs.length&&performance.now()<till)c.jobs[c.n++]();c.done+=(c.n/c.jobs.length-c.done)*.3;
-  if(c.n>=c.jobs.length&&c.age>1.9){Snd.fx.slate();c.out=t;c.done=1;mode='play';if(c.fresh)Run.takes=1;letGo();React.saidIdle=0;if(!Snd.name)Snd.track(SCENES[c.i].track,.12,.1);Snd.place(SCENES[c.i].amb);if(!save.cur)saveMark(1)}
+  if(c.n>=c.jobs.length&&c.age>1.9){Snd.fx.slate();c.out=t;c.done=1;mode='play';Snd.music(...L.zones.map(z=>ELSE[z.k].track),...({4:['studio','boss'],5:['chase'],6:['bloom']}[c.i]||[]));if(c.fresh)Run.takes=1;letGo();React.saidIdle=0;if(!Snd.name)Snd.track(SCENES[c.i].track,.12,.1);Snd.place(SCENES[c.i].amb);if(!save.cur)saveMark(1)}
 }
 
 /* ================= listening ================= */

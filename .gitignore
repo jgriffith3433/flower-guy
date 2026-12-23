@@ -1,1 +1,4 @@
 ELEVENLABS_API_KEY*
+tools/music/inst.pkl
+tools/music/__pycache__/
+samples/
