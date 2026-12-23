@@ -22,6 +22,8 @@ const near=(a,b,r)=>Math.abs(a-b)<r;
 const rnd=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s)};
 const smooth=k=>{k=cl(k,0,1);return k*k*(3-2*k)};
 const outBack=k=>{k=cl(k,0,1)-1;return 1+2.7*k*k*k+1.7*k*k};
+/* the number on the end of every file of the game: which version this is. 0: a copy that somebody runs by themselves */
+const VERSION=+(document.querySelector('script[src*="?v="]')?.src.match(/v=(\d+)/)||[])[1]||0;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const touchy=()=>document.body.classList.contains('touch');
 

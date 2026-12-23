@@ -40,7 +40,7 @@ const toys=(b,L,plat,X,Y)=>({
 /* it was only pretending to be asleep */
 function wakeStar(m){
   const s=L.gary,x=m.x+m.w/2,y=m.y+38;Snd.fx.star?.(m.star);navigator.vibrate?.(12);if(m.lit!=null){puff(x,m.y,'#fff3b0',5,120);return}
-  m.lit=t;s.on[m.star]=1;s.n++;save.stats.stars=(save.stats.stars||0)+1;spill(x,m.y-20,2);say(x,m.y-64,['Hm?','Oh!','Is it time?','Five more minutes.','I\u2019m up, I\u2019m up.','Who\u2019s there?','Ooh.','Good evening.'][m.star%8],'#fff3b0',1.3);
+  m.lit=t;s.on[m.star]=1;s.n++;save.stats.stars=(save.stats.stars||0)+1;spill(x,m.y-20,2);say(x,m.y-64,['Hm?','Oh!','Is it time?','Five more minutes.','I\u2019m up, I\u2019m up.','Who\u2019s there?','Ooh.','Good evening.'][m.star%8],'#fff3b0',2);
   for(let i=0;i<14;i++){const a=i/14*TAU,v=R(90,190);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:R(.6,1.1),c:pick(['#fff3b0','#ffffff','#ffd56a']),r:R(6,11),a:0,k:5,g:60})}
 }
 

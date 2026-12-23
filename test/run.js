@@ -46,7 +46,11 @@ const attempt=p=>{const tape=tapes[p.id];if(!tape)return false;p.start();js('(a,
 const record=p=>{for(let n=0;n<4;n++){p.start();if(n)js('n=>{for(let k=0;k<n*17;k++)PLAY.idle()}',n);const lead=n?Array(n*17).fill(0):[];const tape=js('o=>Bot.play(o)',js(p.opt));if(p.done()){tapes[p.id]=js('a=>Bot.pack(a)',[...lead,...tape]);p.start();return attempt(p)}}return false};
 if(process.env.PART){const p=parts.find(p=>p.id==process.env.PART),ok=record(p);process.send({id:p.id,ok,tape:tapes[p.id],errors:[...new Set(errors)].slice(0,3),where:js('P?[+(P.x/T).toFixed(1),+(ROWS-P.y/T).toFixed(1)]:null')},()=>process.exit(0));return}
 
-/* ---------- 1. play everything back ---------- */
+/* ---------- 1. play everything back ----------
+   And while it plays: nobody may be left in a pose once he can walk again, and every speech bubble stays up long enough to be read */
+js(`()=>{const T0=Bot.tick;globalThis.WATCH={stuck:{},short:{},seen:0};let free=0,up=new Map();Bot.tick=function(b){const r=T0.call(this,b);if(SIM||!P||!L)return r;
+  free=mode=='play'&&!cine&&!lock&&!clapper&&!P.fell&&!P.cut?free+1/60:0;if(free>.6){const o=[P.force&&!P.force.drop&&!P.force.shut&&'pose',P.puppet&&'puppet',L.encore&&'encore',L.tilt&&'tilt',L.plane&&'plane'].filter(Boolean);if(o.length)WATCH.stuck[(Run.i+1)+': '+o]=1}
+  for(const n of[...L.npcs,...L.props,L.boss||{}]){const u=up.get(n);if(u&&u.s!=n.say){const d=t-u.t;WATCH.seen++;if(!u.tap&&d>0&&d<1.5+u.s.length*.05)WATCH.short[(Run.i+1)+': "'+u.s+'" '+d.toFixed(1)+' s']=1;up.delete(n)}if(n.say&&!up.has(n))up.set(n,{s:n.say,t,tap:0});if(b&32&&up.has(n))up.get(n).tap=1}return r}}`);
 const again=[];
 for(const p of parts){let ok=false;try{ok=!renew&&attempt(p)}catch(e){errors.push(p.id+': '+e.stack)}ok?good.push(p.id):again.push(p)}
 
@@ -59,6 +63,14 @@ for(const i of scenes){const n=js('i=>{PLAY.begin(i);return L.flags.length}',i);
 for(const i of scenes)try{const r=js(`i=>{PLAY.begin(i,{i,mark:1,st:i==3?{maybe:1}:i==4?{out:1,temp:1}:{},hearts:9,h:'1'.repeat(400),d:'1'.repeat(400),q:[[3000,7],[-4,2],[12,30]],takes:2});for(let k=0;k<60;k++)PLAY.idle();return L.hearts.filter(h=>h.got).length<9&&Run.hearts>=9&&!!P.ground}`,i);check(r,'scene '+(i+1)+' carries on from an old save')}catch(e){check(0,'scene '+(i+1)+' opens an old save',e.message)}
 
 lap(2);
+{const w=js('WATCH'),a=Object.keys(w.stuck),b=Object.keys(w.short);check(!a.length,'he is never left in a pose',a.join(' | '));check(!b.length,'every speech bubble can be read ('+w.seen+' seen)',b.slice(0,5).join(' | '))}
+/* a conversation, with nobody touching anything, with one tap for every line, with two quick ones, and with a thumb that won't stop */
+{const talk=(how)=>js(`how=>{PLAY.begin(1);L.cues=[];acts=[];Dir.hush();const n=npc('frank'),ls=['Yes.','Would you give her this letter, please?','And tell her that I waited.'],out=[];t=50;filmT=-9;act(function*(){film(1);yield*speak(n,ls);film(0);out.done=t});let was=null,at=t,done=0,k=0;
+   while(out.done==null&&k++<4000){PLAY.idle();if(n.say!=was){if(was)out.push(+(t-at).toFixed(2));was=n.say;at=t;done=0}
+    if(n.say){const s=n.say,up=t-at;if(how==1&&!done&&up>TYPED(s)+.7&&t-filmT>1.1){done=1;press('jump',1);press('jump',0)}if(how==2&&!done&&up>.3){done=1;for(let j=0;j<2;j++){press('jump',1);press('jump',0)}}if(how==3&&k%6==0){press('jump',1);press('jump',0)}}}return[...out]}`,how),
+  need=[4,39,27].map(n=>1.8+n*.075-.15),r=[0,1,2,3].map(talk);
+ check(r[0].length==3&&r[0].every((d,i)=>d>=need[i]),'bubbles wait until they have been read',JSON.stringify(r[0]));check(r[1].length==3&&r[1].every((d,i)=>d<need[i]),'a tap turns to the next line',JSON.stringify(r[1]));
+ check(r[2].length==3&&r[2].every((d,i)=>d>=need[i]),'a double tap only writes the line out, and skips nothing',JSON.stringify(r[2]));check(r[3].length==3&&r[3].every(d=>d>.5),'even a thumb that will not stop sees every line',JSON.stringify(r[3]))}
 /* the audition ends with a signature, and then with the title */
 if(aud&&tapes['audition, second half']){try{attempt(parts.find(p=>p.id=='audition, second half'));const r=js('()=>{Aud.sign();for(let k=0;k<1500&&mode!="title";k++)PLAY.idle();return{mode,aud:save.aud,sig:!!save.sig,can:Object.keys(save.can).length,cur:save.cur}}');check(r.mode=='title'&&r.aud==2&&r.sig&&!r.cur,'the audition ends with the part',JSON.stringify(r))}catch(e){check(0,'the end of the audition',e.stack.split('\n').slice(0,3).join(' '))}}
 /* every scene ends with a new move, and every move has a film that shows it */
@@ -66,7 +78,7 @@ for(const i of scenes)if(i<6&&tapes[(i==4?'5 to the end':(i+1)+' start to finish
 try{js('()=>{const c=document.createElement("canvas");for(const k in DEMO)for(let s=0;s<6;s+=.13)drawDemo(c,k,s);for(const k of MOVES)badgeOf(c.getContext("2d"),k,0,0)}');good.push('films')}catch(e){check(0,'the films of his moves',e.stack.split('\n').slice(0,3).join(' '))}
 /* ---------- 3. knocks, falls and retakes leave him in one piece ---------- */
 for(const i of scenes)for(const how of['hurt','fall','lastfall','cut','again']){
-  const r=js(`(i,how)=>{PLAY.begin(i,{i,mark:1,st:i==3?{maybe:1}:i==4?{out:1,temp:1}:i==5?{cold:1}:{}});for(let k=0;k<20;k++)PLAY.idle();if(how=='hurt')hurt('wasp',P.x+9);if(how=='fall')P.y=ROWS*T+400;if(how=='lastfall'){P.pet=1;P.y=ROWS*T+400}if(how=='cut'){P.pet=1;hurt('wasp',P.x)}if(how=='again'){P.pet=0;Run.takes--;Run.cuts--;cut('again')}for(let k=0;k<200;k++)PLAY.idle();return{ghost:P.fell||P.cut||0,pet:P.pet,max:maxPet(),ground:P.ground,lock}}`,i,how);
+  const r=js(`(i,how)=>{PLAY.begin(i,{i,mark:1,st:i==1?{letter:1}:i==3?{maybe:1}:i==4?{out:1,temp:1}:i==5?{cold:1}:{}});for(let k=0;k<20;k++)PLAY.idle();if(how=='hurt')hurt('wasp',P.x+9);if(how=='fall')P.y=ROWS*T+400;if(how=='lastfall'){P.pet=1;P.y=ROWS*T+400}if(how=='cut'){P.pet=1;hurt('wasp',P.x)}if(how=='again'){P.pet=0;Run.takes--;Run.cuts--;cut('again')}for(let k=0;k<200;k++)PLAY.idle();return{ghost:P.fell||P.cut||0,pet:P.pet,max:maxPet(),ground:P.ground,lock}}`,i,how);
   check(!r.ghost&&r.ground&&!r.lock&&r.pet==r.max-(how=='hurt'||how=='fall'?1:0),'scene '+(i+1)+' recovers from '+how,JSON.stringify(r))}
 
 /* three falls into the same hole, and somebody draws a bridge */

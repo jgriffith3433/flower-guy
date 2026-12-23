@@ -13,7 +13,7 @@ function airhop(){
   L.hop=t-(L.hopT??-9)<1.5?(L.hop||0)+1:0;L.hopT=t;Snd.fx.hop?.(L.hop);const c=TINT[HUES[L.hop%7]][1];L.hoops.push({x:P.x,y:P.y+4,c,r:58,t:.1});for(let i=0;i<5;i++)bits.push({x:P.x+R(-22,22),y:P.y+R(-4,10),vx:R(-60,60),vy:R(10,90),l:R(.5,1.1),c:pick(['#fff',c]),r:R(4,8),a:0,k:5,g:30});other();
 }
 /* Maybe tries on another flower */
-function other(){const m=npc('maybe');if(!m||t-(m.newAt??-9)<.5)return;m.newAt=t;m.as=((m.as??-1)+1)%WILD.length;const n=L.tried=(L.tried||0)+1,k=WILD[m.as];puff(m.x,m.y-70,'#fff',6,140);if(n<4||n==9){m.say=n==9?BUBBLES.dreamall[0]:'I\u2019m '+(/^[aeiou]/.test(k)?'an ':'a ')+k+'!';m.sayT=t;const s=m.say;act(function*(){yield 1.9;if(m.say==s)m.say=null})}}
+function other(){const m=npc('maybe');if(!m||t-(m.newAt??-9)<.5)return;m.newAt=t;m.as=((m.as??-1)+1)%WILD.length;const n=L.tried=(L.tried||0)+1,k=WILD[m.as],w=L.named||0;puff(m.x,m.y-70,'#fff',6,140);if(!m.say&&(w<3||w==3&&n>8)){L.named=w+1;m.say=w==3?BUBBLES.dreamall[0]:'I\u2019m '+(/^[aeiou]/.test(k)?'an ':'a ')+k+'!';m.sayT=t;const s=m.say;act(function*(){yield 2.6;if(m.say==s)m.say=null})}}
 /* the edges of it, and somewhere soft at the bottom */
 function dreamWalls(z,D){
   const x0=z.a*T+30,x1=L.drop[1]-34,top=(ROWS-z.base-27)*T;P.x=cl(P.x,P.x>L.drop[0]&&P.y>L.drop[2]?L.drop[0]+34:x0,x1);if(P.y<top){P.y=top;P.vy=Math.max(0,P.vy)}if(P.ground)P.hops=HOPS;

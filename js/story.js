@@ -3,11 +3,21 @@
 
 const npc=id=>L.npcs.find(n=>n.id==id),prop=id=>L.props.find(p=>p.id==id);
 const hush=()=>Dir.quiet();                                            // wait until the Director has finished
-/* somebody says their lines in a speech bubble, one after another */
-function*speak(n,lines){for(const s of lines){n.say=s;n.sayT=t;n.talk=1;for(let w=.8+s.length*.055;w>0;w-=.1){yield .1;if(n.hurry)break}n.talk=0;yield .15}n.say=null;n.hurry=0}
-const film=on=>{cine=on?1:0;lock=on?1:0;if(on){P.vx=0;axis=0}};                        // widescreen bars, hands off
-/* jump during a scene hurries it along */
-function hurry(){if(typeof UI!='undefined'&&UI.giftOpen){UI.giftDone();return}Dir.skip();for(const n of L.npcs)n.hurry=1;if(L.boss)L.boss.hurry=1;for(const a of acts)if(typeof a.w=='number')a.w=Math.min(a.w,.05)}
+/* Somebody says their lines in a speech bubble, one after another. They wait until the storyteller has finished, and every line stays
+   up long enough to be read without rushing. The first tap writes out the rest of a line, and the next one turns to the next line */
+const TYPED=s=>s.length/34,READ=s=>1.8+s.length*.075;let nudge=0;
+function*speak(n,lines){
+  for(let k=0;k<150&&!hush();k++)yield .1;
+  for(const[i,s]of lines.entries()){
+    n.say=s;n.sayT=t;n.talk=1;n.more=cine;const end=t+READ(s);let full=t+TYPED(s),k=nudge;
+    while(t<end){yield .05;if(t>full)n.talk=0;if(nudge!=k){k=nudge;if(t<full){n.sayT=t-TYPED(s);full=t}else if(cine&&t>full+.45)break}}
+    n.talk=0;if(i<lines.length-1)yield .05}
+  n.say=null;n.more=0}
+/* is one of them speaking at the moment? */
+const chatting=()=>!!L&&(L.npcs.some(n=>n.say&&n.more)||L.props.some(n=>n.say&&n.more)||!!(L.boss?.say&&L.boss.more));
+let filmT=-9;const film=on=>{if(on&&!cine)filmT=t;cine=on?1:0;lock=on?1:0;if(on){P.vx=0;axis=0}};      // widescreen bars, hands off
+/* a tap during a scene hurries it along. Not in the first second: that's a thumb that was still busy jumping */
+function hurry(){if(typeof UI!='undefined'&&UI.giftOpen){UI.giftDone();return}if(t-filmT<1&&t>=filmT)return;nudge++;Dir.skip();for(const a of acts)if(typeof a.w=='number')a.w=Math.min(a.w,.05)}
 /* somebody gives him something: it drifts over, he lights up, and a card says what it does */
 function*gift(k,x,y){
   film(1);P.vx=0;L.zoom=1.35;const g=L.gift={k,x0:x,y0:y,u:0};Snd.fx.power();yield .35;
@@ -57,7 +67,7 @@ const STORY=[
  wipe(x,y){const l=L.lens;if(!l)return;const n=l.drops.length;l.drops=l.drops.filter(d=>Math.hypot(d.x*innerWidth-x,d.y*innerHeight-y)>d.r+26);if(l.drops.length<n){l.wiped+=n-l.drops.length;Snd.fx.squeak()}},
  meet(){
   if(St.letter)return;St.letter=1;const n=npc('frank');friend('franklin');n.had=1;
-  act(function*(){Dir.line('frank');yield*speak(n,BUBBLES.frank.slice(0,3));n.say=BUBBLES.frank[3];n.sayT=t;Snd.fx.paper();say(P.x,P.y-150,'A letter for somebody green',LEM,2);yield 2.4;n.say=null;Dir.line('letter')});
+  act(function*(){Dir.line('frank');film(1);yield*speak(n,BUBBLES.frank);Snd.fx.paper();say(P.x,P.y-150,'A letter for somebody green',LEM,2.8);yield .7;film(0);Dir.line('letter')});
  },
  deliver(){
   if(St.met)return;const n=npc('jo');n.done=1;
@@ -85,8 +95,8 @@ const STORY=[
   act(function*(){
    film(1);Snd.grow(.05);yield 1.1;L.cam={x:h.x-sceneV.w*.52,y:Math.min(cam.y,h.y-h.tall-250-sceneV.top)};yield 1.2;
    for(let k=0;k<1;k+=1/70){h.turn=lerp(-1,1,smooth(k));if(near(h.turn,0,.03))Snd.fx.bloom();yield 1/30}h.turn=1;friend('harold');
-   Snd.fx.gold();puff(h.x,h.y-h.tall,GOLD,40,420);Dir.line('turn');yield hush;yield .3;yield*speak({get say(){return h.say},set say(v){h.say=v},set sayT(v){h.sayT=v},set talk(v){}},BUBBLES.harold);
-   Dir.line('turn2');yield hush;yield .3;h.say=BUBBLES.harold2[0];h.sayT=t;Dir.line('gift');yield hush;h.say=null;L.cam=null;Snd.grow(1);yield .3;yield*gift('sun',h.x,h.y-h.tall);yield ()=>P.sun>.5||P.x>h.x+T*22;if(P.sun>.4)Dir.line('gift2')});
+   Snd.fx.gold();puff(h.x,h.y-h.tall,GOLD,40,420);Dir.line('turn');yield hush;yield .3;yield*speak(h,BUBBLES.harold);
+   Dir.line('turn2');yield hush;yield .3;yield*speak(h,BUBBLES.harold2);Dir.line('gift');yield hush;L.cam=null;Snd.grow(1);yield .3;yield*gift('sun',h.x,h.y-h.tall);yield ()=>P.sun>.5||P.x>h.x+T*22;if(P.sun>.4)Dir.line('gift2')});
  }
 },
 /* ================= 4. a seed called Maybe ================= */
@@ -142,7 +152,7 @@ const STORY=[
   if(L.spuds)L.spuds.forEach((b,i)=>{const tx=P.x-P.face*(46+i*30)+Math.sin(t*2+i*2)*14,ty=P.y-P.h-10-i*16+Math.sin(t*(2.4+i*.5))*22;b.x+=(tx-b.x)*dt*(2.6-i*.4);b.y+=(ty-b.y)*dt*(2.6-i*.4);b.f=P.face;b.rot=Math.sin(t*3+i)*.25});
   const B=L.boss;if(B.on)this.fight(B,dt);
  },
- temp(){if(St.temp)return;St.temp=1;const n=npc('temp');act(function*(){Dir.line('temp');n.f=-1;yield*speak(n,BUBBLES.temp);n.follow=34;friend('temp');puff(n.x,n.y-30,PINK,8,180,1);Dir.line('temp2')})},
+ temp(){if(St.temp)return;St.temp=1;const n=npc('temp');act(function*(){Dir.line('temp');film(1);n.f=-1;yield*speak(n,BUBBLES.temp);n.follow=34;friend('temp');puff(n.x,n.y-30,PINK,8,180,1);film(0);Dir.line('temp2')})},
  potato(){if(St.spuds)return;St.spuds=1;act(function*(){Dir.line('potato');yield 1.4;friend('potatoes');STORY[4].spuds();for(let i=0;i<3;i++){const b=L.spuds[i];say(b.x,b.y-24,BUBBLES.potato[i],'#fff');yield .5}})},
  spuds(){const p=prop('spuds');p.gone=1;L.spuds=[0,1,2].map(i=>({x:St.temp&&Math.abs(P.x-p.x)>600?P.x-60:p.x-40+i*40,y:p.y-40,on:1,pot:i+1,s:1.35}))},
 
@@ -152,9 +162,8 @@ const STORY=[
   Object.assign(B,{on:1,hp:3,st:'intro',tm:0,x0:B.x+B.w*.56,hx:B.x+B.w*.56,hy:-420,nose:0,hurt:0,say:null,hands:[{s:-1,x:B.x+B.w*.3,y:-300},{s:1,x:B.x+B.w*.8,y:-300}],turn:0,bags:[]});
   B.plat={k:'hand',x:0,y:0,x0:0,y0:0,w:150,dx:0,dy:0,off:1};L.plats=L.plats.filter(m=>m.k!='hand');L.plats.push(B.plat);
   B.high=B.floor-8*T;B.low=B.floor-6.5*T;L.camAt=11.1;L.hard=0;
-  const who={get say(){return B.say},set say(v){B.say=v;B.sayT=t},set sayT(v){},set talk(v){B.talk=v},get hurry(){return B.hurry},set hurry(v){B.hurry=v}};B.who=who;
   act(function*(){
-   if(!St.metBoss){St.metBoss=1;film(1);Snd.track(null,0,.6);yield .6;Snd.fx.boom();shake=.3;Dir.line('boss',{must:1});B.st='enter';yield hush;Snd.track('boss',.1,.1);yield*speak(who,BUBBLES.weed);film(0);B.st='idle';B.tm=0;Dir.line('bosshint')}
+   if(!St.metBoss){St.metBoss=1;film(1);Snd.track(null,0,.6);yield .6;Snd.fx.boom();shake=.3;Dir.line('boss',{must:1});B.st='enter';yield hush;Snd.track('boss',.1,.1);yield*speak(B,BUBBLES.weed);film(0);B.st='idle';B.tm=0;Dir.line('bosshint')}
    else{Snd.track('boss',.1,.3);B.st='enter';yield 1.2;B.st='idle';B.tm=.6}});
  },
  clear(){const B=L.boss;B.on=0;B.say=null;L.plats=L.plats.filter(m=>m.k!='hand');L.camAt=null;Snd.track('studio',.6,.4)},
@@ -180,12 +189,12 @@ const STORY=[
  bonked(B){
   B.hp--;B.hurt=1.3;B.st='ow';B.tm=0;B.plat.off=1;P.vy=260;P.n*=.4;Snd.fx.comb();Snd.fx.stomp(3);jolt(.35,.12);flash=.5;puff(B.hx,B.hy+20,RED,16,320,1);puff(B.hx,B.hy,'#6cb552',14,340);snapSoon('win','boss');
   const S=this;act(function*(){
-   if(B.hp>0){Snd.grow(3-B.hp>1?.5:.3);yield*speak(B.who,BUBBLES[B.hp==2?'weed1':'weed2']);if(B.hp==1)Dir.line('boss2');B.st='idle';B.tm=0;return}
-   P.inv=99;film(1);L.hard=0;Snd.track(null,0,.5);B.st='down';yield 1.6;Snd.fx.slam();jolt(.3);yield .6;yield*speak(B.who,BUBBLES.weed3);Dir.line('yes',{must:1});yield hush;film(0);L.yes=0;let w=0;
+   if(B.hp>0){Snd.grow(3-B.hp>1?.5:.3);yield*speak(B,BUBBLES[B.hp==2?'weed1':'weed2']);if(B.hp==1)Dir.line('boss2');B.st='idle';B.tm=0;return}
+   P.inv=99;film(1);L.hard=0;Snd.track(null,0,.5);B.st='down';yield 1.6;Snd.fx.slam();jolt(.3);yield .6;yield*speak(B,BUBBLES.weed3);Dir.line('yes',{must:1});yield hush;film(0);L.yes=0;let w=0;
    while(!L.yes){yield .1;w+=.1;if(w>7){w=-8;Dir.line('waiting',{again:1})}}
-   B.st='down';B.joy=1;friend('weed');yield .3;Snd.fx.award();for(let i=0;i<5;i++)puff(B.hx+R(-90,90),B.hy-R(20,120),pick([RED,PINK,GOLD]),8,300,1);yield*speak(B.who,BUBBLES.weed4);Dir.line('yes2');St.boss=1;P.inv=0;S.beaten();gain(20,B.hx,B.hy-60);Snd.track('studio',1,.8);yield hush;film(1);yield*speak(B.who,BUBBLES.weed5);Dir.line('gift');yield hush;yield*gift('grip',B.hx,B.hy);saveMark();Dir.line('door')});
+   B.st='down';B.joy=1;friend('weed');yield .3;Snd.fx.award();for(let i=0;i<5;i++)puff(B.hx+R(-90,90),B.hy-R(20,120),pick([RED,PINK,GOLD]),8,300,1);yield*speak(B,BUBBLES.weed4);Dir.line('yes2');St.boss=1;P.inv=0;S.beaten();gain(20,B.hx,B.hy-60);Snd.track('studio',1,.8);yield hush;film(1);yield*speak(B,BUBBLES.weed5);Dir.line('gift');yield hush;yield*gift('grip',B.hx,B.hy);saveMark();Dir.line('door')});
  },
- beaten(){const B=L.boss;Object.assign(B,{on:2,st:'down',joy:1,hp:0,hx:B.x+B.w*.5,hy:B.floor-92,tilt:.18,hurt:0,hands:[{s:-1,x:B.x+B.w*.22,y:B.floor-28},{s:1,x:B.x+B.w*.78,y:B.floor-28}],bags:[],plat:{},who:B.who});L.camAt=null;L.plats=L.plats.filter(m=>m.k!='hand')},
+ beaten(){const B=L.boss;Object.assign(B,{on:2,st:'down',joy:1,hp:0,hx:B.x+B.w*.5,hy:B.floor-92,tilt:.18,hurt:0,hands:[{s:-1,x:B.x+B.w*.22,y:B.floor-28},{s:1,x:B.x+B.w*.78,y:B.floor-28}],bags:[],plat:{}});L.camAt=null;L.plats=L.plats.filter(m=>m.k!='hand')},
  over(){if(St.over)return;St.over=1;Dir.line('gift2')}
 },
 /* ================= 6. the one I didn't finish ================= */
@@ -256,7 +265,7 @@ const STORY=[
   n.keep=0;n.t=1.4;Object.assign(P,{puppet:null,x:x1,y:y1,sx:x1,sy:y1,vx:0,vy:0,ground:1,happy:1.2});L.cam=null;L.camK=null;L.zoom=1;film(0);Snd.fx.gold();saveMark(1);
  },
  dawn(){if(St.warm)return;act(function*(){
-   L.dawn=.02;Dir.line('dawn');Snd.grow(.8);yield hush;yield .8;film(1);const b=Four.b;if(b){b.ride=0;b.rest=0;b.chill=1;b.post=[P.x+70,P.y-150]}Dir.line('fourup');yield 2.6;if(b){b.chill=0;puff(b.x,b.y,GOLD,16,260,1)}Snd.fx.power();yield hush;St.warm=1;if(b)b.post=null;Snd.grow(1);film(0)})}
+   L.dawn=.02;Dir.line('dawn');Snd.grow(.8);yield hush;yield .8;yield ()=>!lock&&!cine&&P.ground;film(1);const b=Four.b;if(b){b.ride=0;b.rest=0;b.chill=1;b.post=[P.x+70,P.y-150]}Dir.line('fourup');yield 2.6;if(b){b.chill=0;puff(b.x,b.y,GOLD,16,260,1)}Snd.fx.power();yield hush;St.warm=1;if(b)b.post=null;Snd.grow(1);film(0)})}
 },
 /* ================= 7. the mirror ================= */
 {
@@ -282,7 +291,7 @@ const STORY=[
  },
  frames(){const n=shotList().length;Dir.line(n?'frames':'noframes')},
  stopHere(){if(St.stopped)return;act(function*(){
-   St.stopped=1;Dir.line('stop',{must:1});yield .9;yield ()=>P.ground;film(1);yield .6;const e=L.echo[L.echo.length-1];L.away={...e,x:P.x,y:P.y,vx:170,face:1,ground:1,step:0,t:0};yield 1;Dir.line('didnt');yield hush;yield .2;
+   St.stopped=1;Dir.line('stop',{must:1});yield .9;yield ()=>P.ground&&!lock;film(1);yield .6;const e=L.echo[L.echo.length-1];L.away={...e,x:P.x,y:P.y,vx:170,face:1,ground:1,step:0,t:0};yield 1;Dir.line('didnt');yield hush;yield .2;
    const p=[],c=L.lead,at=x=>{for(let y=20;y>5;y--)if((L.col[x]||[])[y])return(ROWS-1-y)*T;return null};p.push([L.away.x,P.y]);p.push([(c[0]-.6)*T,P.y]);
    for(let x=c[0];x<c[1];x++){const y=at(x);if(y!=null){let q=x;while(q+1<c[1]&&at(q+1)==y)q++;p.push([(x+q+1)/2*T,y]);x=q}}const y2=at(c[1]);p.push([(c[1]+2)*T,y2]);
    Object.assign(L.away,{path:p,i:0,u:0,d:1.1,vx:0});film(0);Dir.line('follow')})},

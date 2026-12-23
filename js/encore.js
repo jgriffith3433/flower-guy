@@ -12,17 +12,17 @@ STORY[4].encore=function(){
    Snd.track(null,0,.8);yield ()=>Math.abs(m.x-P.x)<4;P.face=1;P.vx=0;Snd.fx.slam?.();const E=L.encore={on:0,up:0,n:0,s:[],b:-9,last:-1,got:0,lit:t,pose:-1,streak:0};L.cam={get x(){return m.x-sceneV.w/2},get y(){return P.y-sceneV.top-sceneV.h*(sceneV.h>sceneV.w?.5:.57)}};L.zoom=sceneV.h>sceneV.w?1.16:1.42;
    yield .7;Dir.line('encore',{must:1});for(let k=0;k<1;k+=1/40){E.up=smooth(k);yield 1/40}yield hush;yield .2;
    cine=0;lock=1;L.hints.push(E.hint={x:m.x,y:P.y+58,k:'catch'});E.t0=t+BEAT*4;let was=keys.jump||keys.up;
-   P.puppet=dt=>{P.vx=0;P.ground=1;P.sq+=(0-P.sq)*Math.min(1,dt*9);const now_=keys.jump||keys.up,tap=now_&&!was;was=now_;E.b=(t-E.t0)/BEAT;
+   P.puppet=dt=>{lock=1;P.vx=0;P.ground=1;P.sq+=(0-P.sq)*Math.min(1,dt*9);const now_=keys.jump||keys.up,tap=now_&&!was;was=now_;E.b=(t-E.t0)/BEAT;
     const f=Math.floor(E.b);if(f>E.last&&f<17){E.last=f;Snd.fx.beat(f);E.hop=t}
     if(tap){let k=-1,d=GRAB;ROSES.forEach((r,i)=>{const e=Math.abs(E.b-r[0])*BEAT;if(!E.s[i]&&e<d){d=e;k=i}});if(k>=0)grabRose(E,k);else if(E.b>-1){E.pose=(E.pose+1)%8;P.sq=.12}}
     ROSES.forEach((r,i)=>{if(!E.s[i]&&(E.b-r[0])*BEAT>GRAB){E.s[i]=-1;E.at=t;E.streak=0;Snd.fx.bonk?.(.5);P.ouch=.25;puff(P.x+roseHand(i)*44,P.y-96,'#ff6a86',4,110)}});
     const j=Math.max(0,1-(t-(E.hit??-9))*4.6);P.force={pose:E.pose<0?null:{...STRIKE[E.pose],y:-34*j*(2-j)*(j>0?1:0)*.8},lx:0,ly:.1,happy:E.streak>1?1:0,face:E.pose%2?-1:1}};
    yield ()=>E.b>16.2;
-   /* a bow */
-   film(1);E.hint.x=-1e6;P.force={pose:{arms:[.9,.9],legs:[[-14,0],[14,0]],n:-6,rot:.42},happy:1,lx:0,ly:.9};Snd.fx.applause();const all=E.got==ROSES.length;say(P.x,P.y-190,all?'Every single one!':E.got+' of '+ROSES.length,GOLD,2);if(all)Snd.fx.award();
+   /* a bow. From here on nothing but the script decides how he stands */
+   film(1);P.puppet=()=>{P.vx=0;P.ground=1;P.sq*=.9};E.hint.x=-1e6;P.force={pose:{arms:[.9,.9],legs:[[-14,0],[14,0]],n:-6,rot:.42},happy:1,lx:0,ly:.9};Snd.fx.applause();const all=E.got==ROSES.length;say(P.x,P.y-190,all?'Every single one!':E.got+' of '+ROSES.length,GOLD,2);if(all)Snd.fx.award();
    for(let i=0;i<(all?26:14);i++){E.rain??=[];E.rain.push({x:P.x+R(-300,300),y:P.y-R(420,760),v:R(260,420),a:R(0,6),k:i})}yield 1.3;P.force={pose:{arms:[-2.2,-2.2],legs:[[-14,0],[14,0]],n:0,rot:0},happy:1};confetti(P.x,P.y-170,all?50:20);yield .7;Dir.line(all?'encoreall':'encoresome',{must:1});yield hush;yield .4;
-   P.force=null;St.encore=1;spill(P.x,P.y-120,6+E.got);if(all){const h=growPetal();if(h)say(P.x,P.y-150,'Petal back!',TINT[h][1],1.4)}
-   for(let k=1;k>0;k-=1/30){E.up=smooth(k);yield 1/40}L.zoom=1;L.cam=null;P.puppet=null;L.encore=null;film(0);Snd.track('studio',1,.5)});
+   St.encore=1;spill(P.x,P.y-120,6+E.got);if(all){const h=growPetal();if(h)say(P.x,P.y-150,'Petal back!',TINT[h][1],1.4)}
+   for(let k=1;k>0;k-=1/30){E.up=smooth(k);yield 1/40}L.zoom=1;L.cam=null;P.puppet=P.force=null;P.face=1;L.encore=null;film(0);Snd.track('studio',1,.5)});
 };
 STORY[4].respawn=(f=>function(full){if(L.encore){L.encore=null;L.cam=null;L.zoom=1;P.puppet=P.force=null;lock=0;for(const c of L.cues)if(c.enc)c.done=0}f.call(this,full)})(STORY[4].respawn);
 const roseHand=i=>i%2?1:-1;

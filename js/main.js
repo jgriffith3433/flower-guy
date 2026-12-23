@@ -128,10 +128,13 @@ function readPad(){
 /* going away and coming back */
 let awayT=0,hidAt=0;
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hidAt=Date.now();if(mode=='play'){save.stats.away++;UI.pause()}persist(1);Snd.sleep(true)}
-  else{Snd.sleep(false);if(!touchy())setTimeout(()=>Snd.fine(),700);if(mode=='pause'&&hidAt)awayT=(Date.now()-hidAt)/1e3;hidAt=0;last=0}
+  if(document.hidden){hidAt=Date.now();if(mode=='play'){save.stats.away++;UI.pause()}else if(Snd.phone&&['prologue','book','win'].includes(mode))cover();persist(1);Snd.sleep(true)}
+  else{Snd.sleep(false);if(mode=='pause'&&hidAt)awayT=(Date.now()-hidAt)/1e3;hidAt=0;last=0;UI.returned()}
 });
 addEventListener('pageshow',e=>{if(e.persisted)Snd.sleep(false)});
+/* On a phone, a story that's being told waits for a touch after somebody comes back. That touch is also what lets the phone make sound again */
+let veil=null;
+function cover(){if(veil)return;Dir.hold();veil=document.createElement('button');veil.id='veil';veil.innerHTML='<span>Tap to carry on</span>';veil.onclick=()=>{veil?.remove();veil=null;last=0;Dir.carry()};document.body.append(veil)}
 addEventListener('pagehide',()=>{if(Run&&mode=='play')UI.saveNow();persist(1)});
 addEventListener('blur',()=>{letGo()});
 let tall=innerHeight>innerWidth;addEventListener('resize',()=>{const n=innerHeight>innerWidth;if(n!=tall&&mode=='play'&&touchy())setTimeout(()=>React.from('rotate',0,{gap:0,p:2}),700);tall=n});
@@ -139,7 +142,7 @@ $('pz').onclick=()=>UI.pause();
 /* a browser only lets a page make sound after somebody touches it */
 let awake=0,spoke=0;
 const FIRM=e=>e?.type=='touchend'||e?.type=='click'||e?.type=='keydown'||e?.type=='pointerdown'&&e.pointerType=='mouse';      // what a phone counts as a real touch
-function wakeUp(e){Snd.start(null,FIRM(e));if(!awake){awake=1;for(const k of['music','sfx','vox'])Snd.volume(k,save.set[k])}if(!spoke&&e?.type!='pointerdown'){spoke=1;Dir.wake()}}
+function wakeUp(e){if(e&&!FIRM(e))return;Snd.start(null,1);if(!awake){awake=1;for(const k of['music','sfx','vox'])Snd.volume(k,save.set[k])}if(!spoke){spoke=1;Dir.wake()}}
 /* phones only count a finished tap, so listen for those too (this also brings the sound back after a phone call) */
 for(const x of['touchend','click'])addEventListener(x,wakeUp,{capture:true,passive:true});
 /* a thumb that lands on the very edge of the screen should steer, not turn the page back */
@@ -155,7 +158,7 @@ function frame(n){
   /* on a slow phone, trade a little sharpness for smoothness */
   if(mode=='play'&&ms<200){slowT=slowT*.97+ms*.03;if(slowT>23&&sharp>1){sharp-=.25;slowT=14}}
   Wheel.tick();
-  if(!window.manual){
+  if(veil){Snd.tick();draw()}else if(!window.manual){
     readPad();
     if((mode=='play'||mode=='win')&&!card?.jobs||clapper||(card&&card.out!=null&&mode=='play')){acc=Math.min(.1,acc+dt*slowmo);while(acc>=1/120){step(1/120);acc-=1/120}}
     else{t+=dt;if(mode!='pause'&&mode!='card')stepActs(dt)}
@@ -179,6 +182,7 @@ const lastSeen=save.stats.last||0;
   catch(e){console.error(e);LOAD.fail();return}
   await fonts;LOAD.set(1,'');requestAnimationFrame(frame);
   const l=$('load');LOAD.ok=1;l.classList.add('ready');$('lp').textContent=touchy()?'Tap to begin':'Click to begin';$('lt').textContent=save.intro?'He kept your place.':'Turn the sound on, if you can.';l.setAttribute('aria-label','Begin');l.focus({preventScroll:true});
-  const begin=()=>{if(l.gone)return;l.gone=1;wakeUp();Snd.fx.power();l.classList.add('gone');setTimeout(()=>l.remove(),600);save.intro?UI.title():prologue()};l.onclick=begin;l.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();begin()}};
+  const begin=()=>{if(l.gone)return;l.gone=1;wakeUp();Snd.fx.power();l.classList.add('gone');setTimeout(()=>l.remove(),600);let re=0;try{re=+sessionStorage.getItem('again');sessionStorage.removeItem('again')}catch{}
+    if(re>0&&re<8)go(re-1,save.cur?.i==re-1?save.cur:undefined);else if(save.intro){UI.title();setTimeout(UI.returned,1200)}else prologue()};l.onclick=begin;l.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();begin()}};
   if('serviceWorker'in navigator&&/github\.io|localhost|127\.0\.0\.1/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

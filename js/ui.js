@@ -166,6 +166,7 @@ const UI=(()=>{
     const top=pop.querySelector('.set')?.parentNode.scrollTop;
     open('',card('Settings',goBack,el('div.scroll',{},el('div.set',{},
       slide('music','Music'),slide('sfx','Sounds'),Dir.real&&S.talk&&S.voice=='speak'?slide('vox','His voice'):null,
+      Snd.phone&&VERSION?el('div.line',{},el('span',{},'No sound?',el('small',{},'Phones sometimes go quiet after you\u2019ve been in another app')),btn('Fix it',()=>silent(()=>settings(goBack)))):null,
       navigator.audioSession?el('div.line',{},el('span',{},'Play on silent',el('small',{},'Lets you hear him when your phone is switched to silent')),seg('loud',[[0,'Off'],[1,'On']],()=>Snd.loud())):null,
       el('div.line',{},el('span',{},'Commentary',el('small',{},['Nobody talks. Story scenes keep their subtitles','He tells the story, and leaves you to play','He has opinions about everything you do'+(Dir.real?', and he mumbles those':'')][S.talk]||'')),seg('talk',[[0,'Off'],[1,'Story only'],[2,'Everything']],v=>{Dir.hush();if(v)Dir.say(v>1?'Oh, good. Now, where was I?':PROLOGUE.a,{p:2})})),
       S.talk?el('div.line',{},el('span',{},'His voice',el('small',{},Dir.can?'How he tells it':'This browser has no voice, so he mumbles')),seg('voice',[...(Dir.can?[['speak','Out loud']]:[]),['mumble','Mumbled'],['off','Subtitles']],v=>{Dir.hush();Dir.say(v=='speak'?Dir.real?PROLOGUE.a:'Can you hear me? Good. That goes for both of us.':v=='mumble'?'I\u2019ll keep my voice down.':'I\u2019ll just write it down for you.',{p:2})})):null,
@@ -175,7 +176,8 @@ const UI=(()=>{
       el('div.line',{},el('span',{},'Your last self',el('small',{},'Plays your best take next to you when you repeat a scene')),seg('echo',[[1,'On'],[0,'Off']])),
       el('div.line',{},el('span',{},'Screen shake'),seg('shake',[[1,'On'],[0,'Off']])),
       bigScreen()?el('div.line',{},el('span',{},'Full screen'),bigScreen()):null,
-      el('div.line',{},el('span',{},'Start all over',el('small',{},'Forgets everything saved on this device')),btn('Erase',()=>ask('Erase everything?','Scenes, golden hearts, friends and outtakes will all be gone.',['Keep it',()=>settings(goBack)],['Erase it all',()=>{try{localStorage.removeItem(SKEY);for(let i=0;i<7;i++)localStorage.removeItem(Echo.key(i))}catch{}save=freshSave();location.reload()}])))
+      el('div.line',{},el('span',{},'Start all over',el('small',{},'Forgets everything saved on this device')),btn('Erase',()=>ask('Erase everything?','Scenes, golden hearts, friends and outtakes will all be gone.',['Keep it',()=>settings(goBack)],['Erase it all',()=>{try{localStorage.removeItem(SKEY);for(let i=0;i<7;i++)localStorage.removeItem(Echo.key(i))}catch{}save=freshSave();location.reload()}]))),
+      VERSION?el('p.ver',{},'Version '+VERSION):null
     ))));if(top)pop.querySelector('.set').parentNode.scrollTop=top;
   }
   function ask(title,text,a,b){open('',el('div.card',{style:'width:min(100%,460px)',role:'alertdialog','aria-label':title},el('div',{style:'padding:24px 24px 26px;text-align:center'},el('h2',{style:'font-size:30px;margin-bottom:8px'},title),el('p',{style:'color:var(--dim);margin-bottom:18px'},text),el('div.row',{},btn(a[0],a[1],'b.go'),btn(b[0],b[1])))))}
@@ -184,10 +186,21 @@ const UI=(()=>{
   let pausedAt=0;
   function pause(again){
     if(giftBox||Aud.box?.isConnected){saveNow();return}                            // a card is waiting to be read: that is already a pause
-    if(mode=='play'){mode='pause';pausedAt=Date.now();save.stats.pauses++;Dir.chop();letGo();saveNow()}else if(mode!='pause'&&!again)return;from='pause';
-    open('',el('div.menu',{},el('h1',{},'Paused'),Run?.i==AUD?null:noteOf(),btn('Keep going',resume,'b.go'),el('div.row',{},btn('Scrapbook',()=>book()),btn('Settings',()=>settings(()=>pause(1)))),el('div.row',{},Run?.i==AUD?null:btn('Last mark',()=>{close();mode='play';P.pet=0;Run.takes--;Run.cuts--;cut('again')}),btn('Leave the set',()=>{saveNow();from='title';leave()}))));
+    if(mode=='play'){mode='pause';pausedAt=Date.now();save.stats.pauses++;if(cine||save.set.talk<2)Dir.hold();else Dir.chop();letGo();saveNow()}else if(mode!='pause'&&!again)return;from='pause';
+    open('',el('div.menu',{},el('h1',{},'Paused'),Run?.i==AUD?null:noteOf(),btn('Keep going',resume,'b.go'),el('div.row',{},btn('Scrapbook',()=>book()),btn('Settings',()=>settings(()=>pause(1)))),el('div.row',{},Run?.i==AUD?null:btn('Last mark',()=>{close();Dir.hush();mode='play';P.pet=0;Run.takes--;Run.cuts--;cut('again')}),btn('Leave the set',()=>{saveNow();from='title';leave()})),spare(awayT)));
   }
-  function resume(){close();from='title';mode='play';letGo();const s=(Date.now()-pausedAt)/1e3;Snd.sleep(false);if(awayT){const a=awayT;awayT=0;React.from('away',a,{gap:0,p:2});return}if(s>4&&s<900)React.from('paused',s,{gap:0,p:2,chance:.75})}
+  function resume(){close();from='title';mode='play';letGo();Dir.carry();const s=(Date.now()-pausedAt)/1e3;if(awayT){const a=awayT;awayT=0;React.from('away',a,{gap:0,p:2});return}if(s>4&&s<900)React.from('paused',s,{gap:0,p:2,chance:.75})}
+  /* The page itself, started again: to get a newer version, or because a phone stays silent. He comes straight back to where he was */
+  let newer=0;
+  function again(){saveNow();try{sessionStorage.setItem('again',from=='pause'&&Run&&Run.i<7?Run.i+1:0)}catch{}location.reload()}
+  const silent=back=>ask('No sound?','Is the phone switched to silent? If it isn\u2019t, it may have stopped listening to this page while you were in another app. Starting the game again fixes that, and you\u2019ll come back to your last mark.',['Start again',again],['Not now',back]);
+  /* one small button, only when there's a reason for it */
+  const spare=away=>newer?btn('Get the new version',again,'tiny'):away&&Snd.phone&&VERSION?btn('No sound?',()=>silent(()=>pause(1)),'tiny'):null;
+  /* somebody is back. Is there a newer version by now? */
+  async function returned(){
+    const put=()=>{const m=pop.querySelector('.menu');if(m&&!pop.hidden&&(mode=='pause'||mode=='title')&&!m.querySelector('.tiny')){const b=spare(mode=='pause'&&awayT);if(b)m.append(b)}};put();
+    if(VERSION)try{const s=await(await fetch('index.html',{cache:'no-store'})).text(),v=+(s.match(/\?v=(\d+)/)||[])[1];if(v>VERSION){newer=v;pop.querySelector('.menu .tiny')?.remove();put()}}catch{}
+  }
   /* a mark is only saved at marks, so note what has been found since */
   const saveNow=()=>{if(save.cur&&Run&&save.cur.i==Run.i){save.cur.time=Math.round(Run.time);save.cur.gold=Run.gold;save.cur.reel=Run.reel;save.cur.spot=Run.spot}persist(1)};
   function leave(){slate(()=>{L=null;P=null;title()},1)}
@@ -249,5 +262,5 @@ const UI=(()=>{
   /* their own name on it, the way they signed it */
   function signed(){const c=el('canvas.sig',{width:640,height:170,'aria-label':'Your signature'}),q=c.getContext('2d');signature(q,save.sig,0,0,640,170,7,'#dde288');return el('div.signed',{},el('p',{},'Starring'),c)}
   let creep=0;
-  return Object.assign(api,{postcard,postOf,open,heartSvg:HEARTSVG,gift,giftDone,gone,films,filmOf,title,scenes,book,settings,pause,resume,finish,results,credits,hud,saved,toast,close,open,ready,leave,ask,saveNow,el,btn,reset(){seenHud='';from='title';creep=0;gone()}});
+  return Object.assign(api,{postcard,postOf,open,heartSvg:HEARTSVG,gift,giftDone,gone,films,filmOf,title,scenes,book,settings,pause,resume,finish,results,credits,hud,saved,toast,close,open,ready,leave,ask,saveNow,returned,el,btn,reset(){seenHud='';from='title';creep=0;gone()}});
 })();

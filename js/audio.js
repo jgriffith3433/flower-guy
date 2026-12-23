@@ -104,20 +104,39 @@ const Snd=(()=>{
   }
 
   /* an iPhone keeps web pages quiet while it's switched to silent, unless somebody asks for them */
-  function loud(){try{if(navigator.audioSession)navigator.audioSession.type=save.set.loud?'playback':'ambient'}catch{}}
+  function loud(again){try{const s=navigator.audioSession;if(s){if(again)s.type='auto';s.type=save.set.loud?'playback':'ambient'}}catch{}}
   /* ---------- switching on (a browser only allows this after a tap or a key press) ---------- */
-  /* When somebody comes back from another app, a phone often hands over a sound system that says it's running and plays nothing.
-     Asking it nicely doesn't help. So on the first touch after that, everything is built again: tap is true for the touches that a phone accepts. */
-  let stale=0,seenAt=0,seenT=0;
-  function renew(){
-    const old=ac;want=cur?{n:cur.name,k:cur.k}:want;cur=null;ac=null;for(const k in lastAt)delete lastAt[k];for(const a in ambs)ambs[a]={v:ambs[a].v};
-    start();if(!ac){ac=old;return}stale=0;try{old.close?.()?.catch?.(()=>{})}catch{}
+  /* iPhones have a fault. After a visit to another app, the sound system that a page had says it's running and plays nothing, and waking it
+     outside a touch can jam it for good (bugs.webkit.org 276016, 276687, 283419). So a phone never has to wake anything. When somebody leaves,
+     the whole thing is switched off and thrown away. At the first real touch afterwards (tap) it's built again from nothing, half a second
+     of silence opens the speaker, and it's stopped and started once more before the first note. If its clock still stands still,
+     the next touch tries again. gone: there's nothing left that works. */
+  const AC=window.AudioContext||window.webkitAudioContext,PHONE=/iP(hone|ad|od)|Android/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+  let gone=0,born=-1e9,tries=0,late=0,seenAt=0,seenT=0,okAt=0,nothing=null;
+  function drop(){
+    const old=ac;gone=1;seenAt=0;if(!old)return;want=cur?{n:cur.name,k:cur.k}:want;cur=null;ac=null;for(const k in lastAt)delete lastAt[k];for(const a in ambs)ambs[a]={v:ambs[a].v};
+    try{old.close()?.catch?.(()=>{})}catch{}
   }
+  function breathe(){
+    try{if(!nothing){const n=4000,b=new Uint8Array(44+n).fill(128,44),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');w(8,'WAVEfmt ');w(36,'data');for(const[o,x]of[[4,36+n],[16,16],[24,8000],[28,8000],[40,n]])v.setUint32(o,x,true);for(const[o,x]of[[20,1],[22,1],[32,1],[34,8]])v.setUint16(o,x,true);nothing=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));nothing.playsInline=true}
+      nothing.currentTime=0;nothing.play()?.catch?.(()=>{})}catch{}
+  }
+  /* watch a new one until its clock moves, and then (kick) stop it and start it again */
+  function settle(c,n,kick){setTimeout(()=>{if(c!=ac||document.hidden)return;
+    if(c.state!='running'||!(c.currentTime>0)){if(n<25)settle(c,n+1,kick);return}
+    if(!kick)return;const again=()=>{if(c==ac&&c.state!='running')c.resume()?.catch?.(()=>{})};try{c.suspend().then(again,again)}catch{}setTimeout(again,260);setTimeout(again,900)},n?80:100)}
   /* is time still passing in there? */
-  function health(){const p=performance.now();if(!ac||document.hidden||ac.startRendering){seenAt=0;return}if(ac.state=='closed'){stale=1;return}if(!seenAt||ac.currentTime!=seenT){seenAt=p;seenT=ac.currentTime}else if(p-seenAt>900)stale=1}
+  function health(){
+    const p=performance.now();if(!ac||document.hidden||ac.startRendering){seenAt=0;return}
+    if(ac.state!='closed'&&(!seenAt||ac.currentTime!=seenT)){gone=0;if(!seenAt)okAt=p;else if(p-okAt>2500)tries=0;seenAt=p;seenT=ac.currentTime;return}
+    if(ac.state=='closed'||p-seenAt>(seenT?1000:2600)){okAt=p;if(PHONE)drop();else gone=1}
+  }
   function start(ctx,tap){
-    if(ac){if(tap&&stale)return renew();if(ac.state!='running')ac.resume?.()?.catch?.(()=>{});return}
-    loud();try{ac=ctx||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return}
+    if(gone&&(!tap||performance.now()-born<Math.min(8,tries*tries*.5)*1000))return;
+    if(gone)drop();
+    if(ac){if(ac.state!='running'&&(tap||!PHONE))ac.resume?.()?.catch?.(()=>{});return}
+    const again=late=gone;loud(again);if(again)breathe();try{ac=ctx||new AC({latencyHint:'interactive'})}catch{return}
+    gone=0;seenAt=0;born=performance.now();
     const G=(v,to)=>{const g=ac.createGain();g.gain.value=v;g.connect(to);return g};
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;comp.knee.value=10;comp.connect(ac.destination);
     out=G(.95,comp);duckG=G(1,out);mus=G(vol.music,duckG);sfx=G(vol.sfx,out);vox=G(vol.vox,out);amb=G(vol.sfx,duckG);
@@ -126,7 +145,7 @@ const Snd=(()=>{
     c.buffer=ir;const back=G(.9,out);c.connect(back);rev=G(1,c);
     if(want){const w=want;want=null;track(w.n,w.k,0)}
     for(const a in ambs)if(ambs[a].v){const v=ambs[a].v;ambs[a]={v:0};ambient(a,v)}
-    if(!ac.startRendering)ac.resume();
+    late=0;if(ac.startRendering)return;ac.resume()?.catch?.(()=>{});if(again)settle(ac,0,tries++%2==0);
   }
   const on=()=>ac&&ac.state=='running'||ac&&ac.startRendering;
   const now=()=>ac.currentTime;
@@ -149,7 +168,7 @@ const Snd=(()=>{
     if(cur){const c=cur;c.bus.gain.setTargetAtTime(0,now(),Math.max(.02,fade/3));setTimeout(()=>c.bus.disconnect(),fade*1600+600)}
     cur=null;const tr=TRACKS[name];if(!tr)return;
     const bus=ac.createGain();bus.gain.value=tr.v||1;bus.connect(mus);
-    cur={name,tr,bus,k:-1,t0:now()+.15,parts:tr.parts.map(p=>{
+    cur={name,tr,bus,k:-1,t0:now()+(late?.35:.15),parts:tr.parts.map(p=>{
       const g=ac.createGain();g.gain.value=0;let o=g;
       if(p.p&&ac.createStereoPanner){const pan=ac.createStereoPanner();pan.pan.value=p.p;g.connect(pan);o=pan}
       o.connect(bus);if(p.r){const s=ac.createGain();s.gain.value=p.r;o.connect(s);s.connect(rev)}
@@ -280,15 +299,16 @@ const Snd=(()=>{
   const bring=f=>clips[f]??=fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete clips[f];return null});
   const fetchClip=f=>bring(f).then(b=>b&&new Promise((ok,no)=>ac.decodeAudioData(b.slice(0),ok,no))).catch(()=>null);
   function talk(f){
-    if(!on())return null;const my=ac,o={t0:null,over:0,bad:0,at:()=>my!=ac?(o.over=1,999):o.t0==null?-1:ac.currentTime-o.t0,stop(fade=.05){if(o.dead)return;o.dead=o.over=1;if(o.g){o.g.gain.setTargetAtTime(0,now(),fade/3);const s=o.s;setTimeout(()=>{try{s.stop();o.g.disconnect()}catch{}},fade*1000+80)}}};
-    fetchClip(f).then(b=>{if(o.dead)return;if(!b){o.bad=1;return}const s=o.s=ac.createBufferSource(),g=o.g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g);g.connect(vox);const e=ac.createGain();e.gain.value=.07;g.connect(e);e.connect(rev);s.onended=()=>{o.over=1};o.t0=ac.currentTime+.02;s.start(o.t0)});return o;
+    if(!on())return null;const my=ac,o={t0:null,over:0,bad:0,at:()=>my!=ac?(o.over=1,999):o.t0==null?-1:ac.currentTime-o.t0,stop(fade=.05){if(o.dead)return;o.dead=o.over=1;if(o.g&&my==ac){o.g.gain.setTargetAtTime(0,now(),fade/3);const s=o.s;setTimeout(()=>{try{s.stop();o.g.disconnect()}catch{}},fade*1000+80)}}};
+    fetchClip(f).then(b=>{if(o.dead)return;if(my!=ac){o.over=1;return}if(!b){o.bad=1;return}const s=o.s=ac.createBufferSource(),g=o.g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g);g.connect(vox);const e=ac.createGain();e.gain.value=.07;g.connect(e);e.connect(rev);s.onended=()=>{o.over=1};o.t0=ac.currentTime+.02;s.start(o.t0)});return o;
   }
   let wave=0;const readAhead=fs=>{const w=++wave,q=[...fs];for(const f in clips)if(!fs.includes(f))delete clips[f];/* the last scene's */const next=()=>w==wave&&q.length?bring(q.shift()).then(next):0;for(let k=0;k<3;k++)next()};
   function volume(k,v){vol[k]=v;if(!ac)return;const g={music:mus,sfx,vox}[k];g?.gain.setTargetAtTime(v,now(),.04);if(k=='sfx')amb.gain.setTargetAtTime(v,now(),.04)}
   return{jobs,start,track,grow,tick,place,ambient,mumble,talk,readAhead,volume,fx:F,play,hit,
     duck(d){if(ac)duckG.gain.setTargetAtTime(d?.34:1,now(),d?.12:.5)},
-    sleep(z){if(!ac||ac.startRendering)return;if(z)stale=1;try{(z?ac.suspend():ac.resume())?.catch?.(()=>{})}catch{}},
-    /* came back to a computer, where it simply carries on */
-    fine(){if(ac?.state=='running')stale=0},get stale(){return stale},
+    /* leaving (1) and coming back (0). A computer simply carries on where it was */
+    sleep(z){if(ac?.startRendering)return;if(PHONE){if(z){drop();tries=0}return}if(ac)try{(z?ac.suspend():ac.resume())?.catch?.(()=>{})}catch{}},
+    /* 2: nothing until somebody touches the screen, 1: only just switched on */
+    get waiting(){return gone&&!ac?2:ac&&!on()&&performance.now()-born<1500?1:0},phone:PHONE,
     get ctx(){return ac},get name(){return cur?.name},get level(){return cur?.k||0},get ready(){return !!ac}};
 })();

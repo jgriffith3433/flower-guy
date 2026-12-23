@@ -4,7 +4,7 @@
 
 const Dir=(()=>{
   const box=$('cap'),txt=$('capT'),synth=window.speechSynthesis;
-  let q=[],cur=null,quiet=9,voice=null,voices=[],failed=0,ducked=false;
+  let q=[],cur=null,quiet=9,voice=null,voices=[],failed=0,ducked=false,held=0;
   const NOVELTY=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|deranged|hysterical|princess|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|espeak/i;
   const WISH=[/daniel.*(enhanced|premium)/i,/arthur/i,/(ryan|thomas|christopher|andrew|brian|guy|davis|steffan|roger).*natural/i,/natural/i,/google uk english male/i,/daniel/i,/(enhanced|premium)/i,/oliver|aaron|alex|tom\b|evan|nathan/i,/google us english/i,/google/i,/\bmale\b/i,/george|david|mark|james/i];
   function cast(){
@@ -28,7 +28,7 @@ const Dir=(()=>{
     const u=new SpeechSynthesisUtterance(c.s.replace(/\u2019/g,"'").replace(/[\u201C\u201D]/g,'').replace(/Four\?/,'four?'));u.voice=voice;u.lang=voice.lang;u.rate=1.02;u.pitch=.94;u.volume=1;
     u.onstart=()=>{c.on=1};u.onend=()=>{c.over=1};u.onerror=()=>{if(!c.on)failed++;c.over=1;c.bad=!c.on};u.onboundary=e=>{c.at=Math.max(c.at||0,e.charIndex+(e.charLength||5))};c.u=u;c.spoken=1;synth.speak(u);
   }
-  function begin(o){cur=o;o.i=0;o.t=-.05;box.hidden=false;box.classList.toggle('tale',save.set.talk<2&&Run?.i!=AUD);box.classList.toggle('low',o.p<2);txt.textContent='';save.stats.lines=(save.stats.lines||0)+1;if(save.stats.lines==120)award('listener')}
+  function begin(o){cur=o;o.i=0;o.t=-.05;box.classList.toggle('tale',save.set.talk<2&&Run?.i!=AUD);box.classList.toggle('low',o.p<2);txt.textContent='';save.stats.lines=(save.stats.lines||0)+1;if(save.stats.lines==120)award('listener')}
   function finish(){cur=null;quiet=0;if(ducked){ducked=false;Snd.duck(false)}}
   function say(s,o={}){
     if(!s||!save.set.talk&&(!o.must||o.extra))return;         // with the commentary off, only story scenes keep their words, and only as subtitles
@@ -49,9 +49,14 @@ const Dir=(()=>{
       if(!save.set.talk||!main||save.heard[k]&&save.lv[i]?.done)return;save.heard[k]=1}
     if(typeof s=='function')s=s(o.n);say(s,{p:2,...o})}
   function step(dt){
+    if(held)return;
     if(!cur){quiet+=dt;while(q.length){const n=q.shift();if(n.must||t-n.at<7&&!(n.x!=null&&P&&Math.abs(P.x-n.x)>15*T)&&!(n.on&&!n.on())){begin(n);break}}if(!cur&&quiet>.5&&!box.hidden)box.hidden=true;return}
-    const c=cur.c[cur.i];cur.t+=dt;if(cur.t<0)return;
-    if(!c.go){c.go=1;c.at=0;c.n=0;const r=speaks()&&real[c.part];if(r&&(c.first||cur.clip)){if(c.first)cur.clip=Snd.talk(r.f);c.r=cur.clip?r:null;c.mute=c.r?0:1;c.wait=0}else if(aloud())utter(c);else c.mute=1;if(!ducked&&save.set.talk&&save.set.voice!='off'){ducked=true;Snd.duck(true)}}
+    const c=cur.c[cur.i];
+    /* while somebody else is speaking he waits. And a phone may not have got its sound back yet: better a moment late than without a voice */
+    if(!c.go&&chatting())return;
+    if(!c.go&&speaks()&&Snd.waiting&&(cur.w=(cur.w||0)+dt)<(Snd.waiting>1?6:1.5))return;
+    cur.t+=dt;if(cur.t<0)return;
+    if(!c.go){c.go=1;box.hidden=false;if(c.first||!cur.clip)cur.from=t;c.at=0;c.n=0;const r=speaks()&&real[c.part];if(r&&(c.first||cur.clip)){if(c.first)cur.clip=Snd.talk(r.f);c.r=cur.clip?r:null;c.mute=c.r?0:1;c.wait=0}else if(aloud())utter(c);else c.mute=1;if(!ducked&&save.set.talk&&save.set.voice!='off'){ducked=true;Snd.duck(true)}}
     /* the recording leads, and the subtitles follow it */
     if(c.r){const k=cur.clip,at=k.at();if(at<0){c.wait+=dt;if(k.bad||c.wait>3){k.stop();cur.clip=null;c.r=null;c.mute=1;cur.t=0}else return}
       if(c.r){c.n=cl(Math.ceil(reach(c.r,c.part,at))-c.off,c.cutoff?0:c.n,c.s.length);if(k.over)c.n=c.s.length;let show=c.s.slice(0,c.n);if(txt.textContent!=show)txt.textContent=show;const nx=c.last?null:cur.c[cur.i+1];
@@ -70,11 +75,16 @@ const Dir=(()=>{
   const filesOf=ss=>{const fs=[];for(let s of ss){if(typeof s=='function')try{s=s()}catch{continue}for(const p of(s||'').split('|')){const r=real?.[p.trim()];if(r)fs.push(r.f)}}return[...new Set(fs)]};
   const api={say,line,step,
     quiet:()=>!cur&&!q.length,free:s=>!cur&&!q.length&&quiet>s,
-    skip(){if(!cur)return;const c=cur.c[cur.i];if(c?.spoken)try{synth.cancel()}catch{}if(cur.clip){cur.clip.stop();cur.clip=null;while(cur.i<cur.c.length-1&&cur.c[cur.i+1].part==c.part)cur.i++}cur.i++;cur.t=-.08;if(cur.i>=cur.c.length)finish()},
-    hush(){silence();q=[];finish();box.hidden=true},
+    /* a tap: on to the next sentence, but never over one that has only just begun */
+    skip(){if(!cur||held)return;const c=cur.c[cur.i];if(!c?.go||t>=cur.from&&t-cur.from<.9)return;if(c?.spoken)try{synth.cancel()}catch{}if(cur.clip){cur.clip.stop();cur.clip=null;while(cur.i<cur.c.length-1&&cur.c[cur.i+1].part==c.part)cur.i++}cur.i++;cur.t=-.08;if(cur.i>=cur.c.length)finish()},
+    hush(){silence();q=[];finish();box.hidden=true;held=0},
+    /* put down in the middle of a sentence, and picked up again later at the start of it */
+    hold(){if(held||!cur&&!q.length)return;held=1;if(!cur)return;let i=cur.i;const p=cur.c[i]?.part;if(cur.c[i]?.spoken)try{synth.cancel()}catch{}cur.clip?.stop(.09);cur.clip=null;while(i>0&&!cur.c[i].first&&cur.c[i-1].part==p)i--;
+      for(let k=i;k<cur.c.length;k++){const c=cur.c[k];c.go=c.on=c.over=c.bad=c.spoken=c.mute=c.at=c.n=0;c.r=c.st=c.cutoff=null}cur.i=i;cur.t=-.3;cur.w=0;txt.textContent='';box.hidden=true;if(ducked){ducked=false;Snd.duck(false)}},
+    carry(){held=0},
     /* stopped in the middle of a word */
     chop(){q=[];if(!cur)return;const c=cur.c[cur.i];if(c?.spoken)try{synth.cancel()}catch{}if(!c||!c.go){finish();return}if(cur.clip){cur.clip.stop(.09);cur.clip=null;c.r=null}c.cutoff=cur.t+.5;c.spoken=0;c.mute=1},
-    wake(){/* phones only let a page speak after it has spoken once during a tap */if(!synth)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch{}cast()},
+    wake(){/* phones only let a page speak after it has spoken once during a tap. With recordings, nobody needs that voice */if(!synth||real)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch{}cast()},
     recast(){if(!voices.length)return null;const i=(voices.indexOf(voice)+1)%voices.length;voice=voices[i];save.set.voiceName=voice.name;failed=0;persist();return voice.name.replace(/\s*\(.*|Microsoft |Google | Online.*/g,'').trim()},
     /* get the recordings for this scene ready before they're needed */
     ready(i,...more){if(speaks())Snd.readAhead(filesOf([...more.flat(),...said(i)]))},

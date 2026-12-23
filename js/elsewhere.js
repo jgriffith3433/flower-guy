@@ -149,5 +149,5 @@ ELSE.small={i:1,li:'1s',track:'small',
    line(q,'#2f6f3a',1.7,-36,10,0,22,36,10);q.fillStyle='#3f8f5470';for(const[a,b]of[[-40,4],[33,-2],[8,-12],[-8,0]])el(q,a,b,4.6,3);q.restore();q.globalAlpha=1}}
   pan(q,cache.get('bg1smid'),.3,640-1240,.3);pan(q,cache.get('bg1snear'),.56,250);under(q,250+458-cam.y*.56,'#2f7a48')},
  front(q,v){const c=cache.get('bg1sblade');if(!c)return;const p=1.7,gap=900,off=cam.x*p;for(let n=Math.floor((off-300)/gap);n*gap-off<v.w+100;n++){const x=n*gap+rnd(n)*300-off,far=Math.abs(x+110-(P.x-cam.x));q.globalAlpha=.8*cl((far-70)/170,.12,1);q.drawImage(c,x,v.top+v.h-(v.h>v.w?760:520),240,940*(v.h>v.w?.86:.6))}q.globalAlpha=1},
- air(q,v){const z=zoneAt(P.x);if(z?.hello&&z.frank){const a=t-z.hello,s=a<3?BUBBLES.bigfrank[0]:a<6.4?BUBBLES.bigfrank[1]:null;if(s)bubble(q,cl(z.frank[0],150,v.w-150),z.frank[1]-245,s,a<3?a:a-3,1.25)}}
+ air(q,v){const z=zoneAt(P.x);if(z?.hello&&z.frank){const a=t-z.hello,s=a<4.2?BUBBLES.bigfrank[0]:a<8.4?BUBBLES.bigfrank[1]:null;if(s)bubble(q,cl(z.frank[0],150,v.w-150),z.frank[1]-245,s,a<4.2?a:a-4.2,1.25)}}
 };

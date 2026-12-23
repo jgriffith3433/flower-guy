@@ -42,7 +42,7 @@ const SHEET={
  *fly(z){
   const F=L.plane,top=(ROWS-10.4)*T,low=(ROWS-1.6)*T,end=(z.b-1.5)*T;F.tr=[];F.s=240;F.v=0;lock=1;
   L.cam={get x(){return P.x-sceneV.w*(sceneV.h>sceneV.w?.21:.3)},y:0};
-  P.puppet=dt=>{const up=keys.jump,d=cl(axis||keys.right-keys.left||0,-1,1);
+  P.puppet=dt=>{lock=1;const up=keys.jump,d=cl(axis||keys.right-keys.left||0,-1,1);
    F.v+=((up?-350:285)-F.v)*Math.min(1,dt*3.8);F.s+=(258+d*78-F.s)*Math.min(1,dt*2.8);P.x+=F.s*dt;P.y+=F.v*dt;
    if(P.y<top){P.y=top;F.v=Math.max(0,F.v)}if(P.y>low){P.y=low;F.v=Math.min(0,F.v)}
    P.vx=F.s;P.vy=F.v;P.ground=0;P.air=0;P.face=1;F.up=up;F.a+=(Math.atan2(F.v,540)-F.a)*Math.min(1,dt*7);F.k+=(F.n/F.of-F.k)*Math.min(1,dt*1.6);SHEET.trail(F);

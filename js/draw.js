@@ -85,7 +85,7 @@ function drawScene(v){
   if(!Zn)STORYART[i]?.air?.(q,v);
   q.save();q.translate(sx,sy);
   for(const h of L.hints)if(seen(h.x,60)&&Math.abs(h.x-P.x)<620)drawHint(q,h);
-  for(const n of[...L.npcs,...L.props])if(n.say&&seen(n.x,300))bubble(q,n.x,n.y-(n.tall?n.tall+130:n.top||{franklin:136,josephine:96,maybe:66,temp:66}[n.k]||78),n.say,t-n.sayT,n.k=='maybe'?1.1:1);
+  for(const n of[...L.npcs,...L.props])if(n.say&&seen(n.x,300))bubble(q,n.x,n.y-(n.tall?n.tall+130:n.top||{franklin:136,josephine:96,maybe:66,temp:66}[n.k]||78),n.say,t-n.sayT,n.k=='maybe'?1.1:1,n.more);
   STORYART[i]?.words?.(q,v);
   for(const p of pops){q.globalAlpha=Math.min(1,p.l*3);const hw=Math.min(v.w/2,p.s.length*7+16);q.save();q.translate(cl(p.x,cam.x+hw,cam.x+v.w-hw),p.y);if(flipped())q.scale(-1,1);lettering(q,p.s,0,0,27,p.c);q.restore()}q.globalAlpha=1;
   q.restore();
@@ -321,14 +321,17 @@ function drawDemo(c,k,s){
 }
 
 /* ---------- speech bubbles and small signs ---------- */
-function bubble(q,x,y,s,age,k=1){
-  const size=17*k,max=230;q.font='800 '+size+'px '+BODY;q.textAlign='center';const words=s.split(' '),lines=[''];for(const w of words){const n=lines[lines.length-1]+(lines[lines.length-1]?' ':'')+w;if(q.measureText(n).width>max&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=n}
-  const w=Math.max(...lines.map(l=>q.measureText(l).width))+28,h=lines.length*size*1.22+18,o=outBack(cl(age*5,0,1)),v=sceneV;x=cl(x,cam.x+w/2+8,cam.x+v.w-w/2-8);y=Math.max(y,cam.y+v.top+h+(v.h>v.w?150:64));
-  q.save();q.translate(x,y);q.scale(flipped()?-o:o,o);q.fillStyle='#ffffff';q.strokeStyle=INK;q.lineWidth=3;rrect(q,-w/2,-h,w,h,14);q.fill();q.stroke();q.beginPath();q.moveTo(-9,-2);q.lineTo(0,14);q.lineTo(9,-2);q.fill();q.beginPath();q.moveTo(-10,0);q.lineTo(0,14);q.lineTo(10,0);q.stroke();q.fillStyle='#fff';q.fillRect(-8,-4,16,5);
-  q.fillStyle=INK;let n=Math.floor(age*34);lines.forEach((l,i)=>{if(n>0)q.fillText(l.slice(0,n),0,-h+size*1.05+9+i*size*1.22);n-=l.length});q.restore();
+const LEGIBLE=16;                                            // how small writing may get on a phone, in real pixels
+function bubble(q,x,y,s,age,k=1,more=0){
+  const big=Math.max(1,LEGIBLE/(17*Z)),size=17*Math.max(k,big*(1+(k-1)*.3)),max=230*size/17*(k>1.1?.9:1);q.font='800 '+size+'px '+BODY;q.textAlign='center';const words=s.split(' '),lines=[''];for(const w of words){const n=lines[lines.length-1]+(lines[lines.length-1]?' ':'')+w;if(q.measureText(n).width>max&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=n}
+  const w=Math.max(...lines.map(l=>q.measureText(l).width))+(28+(more?20:0))*size/17,h=lines.length*size*1.22+18*size/17,o=outBack(cl(age*5,0,1)),v=sceneV,from=x;/* never over his own face */if(more&&P&&y>P.y-128&&Math.abs(x-P.x)<w/2+50){const d=x<P.x?-1:1;x=d>0?Math.max(x-24,P.x+52)+w/2:Math.min(x+24,P.x-52)-w/2}
+  x=cl(x,cam.x+w/2+8,cam.x+v.w-w/2-8);const tip=cl(from-x,18-w/2,w/2-18);y=Math.max(y,cam.y+v.top+h+(v.h>v.w?150:64));
+  q.save();q.translate(x,y);q.scale(flipped()?-o:o,o);q.fillStyle='#ffffff';q.strokeStyle=INK;q.lineWidth=3;rrect(q,-w/2,-h,w,h,14);q.fill();q.stroke();q.beginPath();q.moveTo(tip-9,-2);q.lineTo(tip,14);q.lineTo(tip+9,-2);q.fill();q.beginPath();q.moveTo(tip-10,0);q.lineTo(tip,14);q.lineTo(tip+10,0);q.stroke();q.fillStyle='#fff';q.fillRect(tip-8,-4,16,5);
+  q.fillStyle=INK;let n=Math.floor(age*34);lines.forEach((l,i)=>{if(n>0)q.fillText(l.slice(0,n),more?-8*size/17:0,-h+size*1.05+9*size/17+i*size*1.22);n-=l.length});
+  if(more&&n>8){const u=size/17,b=calm?0:Math.abs(Math.sin(t*5))*4*u;q.fillStyle=INK;poly(q,w/2-22*u,-15*u-b,w/2-9*u,-15*u-b,w/2-15.5*u,-6*u-b);q.fill()}q.restore();
 }
 const HINT={catch:['Tap when a rose reaches him','Press Space when a rose reaches him'],plane:['Hold Jump to climb','Hold Space to climb'],dive:['Let go to dive','Let go to dive'],walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell'],boost:['Jump, then tap jump again','Jump, then Space again'],plant:['Jump, then pull the stick down','Jump, then \u2193'],sun:['Run, and don\u2019t stop','Run, and don\u2019t stop'],fluff:['Hold jump all the way across','Hold Space all the way across'],rain:['Bounce on the raindrops','Bounce on the raindrops'],hop:['Tap jump, again and again','Space, again and again'],dance:['Hold Dance, slide to a petal, let go','Hold E, press \u2191, let go'],grip:['Lean on the wall, tap jump to climb','Lean on the wall, Space to climb']};
-function drawHint(q,h){if(save.aud==2&&BASICS[h.k])return;const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 19px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24,w,34,17);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.translate(x,0);if(flipped())q.scale(-1,1);q.fillText(s,0,y);q.restore()}
+function drawHint(q,h){if(save.aud==2&&BASICS[h.k])return;const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x),u=Math.max(1,(LEGIBLE-1)/(19*Z));q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 '+19*u+'px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26*u,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24*u,w,34*u,17*u);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.translate(x,0);if(flipped())q.scale(-1,1);q.fillText(s,0,y);q.restore()}
 
 /* ---------- the Director, in the background, where he thinks nobody can see ---------- */
 let spotAt=null;
@@ -441,7 +444,7 @@ const STORYART=[
   const B=L.boss;if(cam.x+v.w>B.x-200){q.fillStyle='#5a1424';for(const x of[B.x-10,B.x+B.w-60])for(let i=0;i<4;i++){q.fillStyle=i%2?'#7a1c30':'#94243c';q.fillRect(x+i*18,-400,19,B.floor+400)}q.fillStyle='#b8323f';for(let i=0;i<14;i++){const x=B.x-10+i*B.w/13.6;q.beginPath();q.ellipse(x,-14+Math.min(0,cam.y),B.w/26,64,0,0,Math.PI);q.fill()}
    }},
  mid(q){{/* a door that was only ever painted */const x=L.boss.door*T,y=L.boss.floor;q.fillStyle='#c9a87a';q.fillRect(x-2,y-T*9,16,T*9);q.fillStyle='#7a3a30';q.fillRect(x+20,y-122,74,122);q.fillStyle='#94483c';for(const[a,b]of[[28,-112],[60,-112],[28,-58],[60,-58]])q.fillRect(x+a,y+b,26,44);q.fillStyle=GOLD;el(q,x+85,y-60,4.5,4.5);q.fillStyle='#fffef4';q.save();q.translate(x+57,y-142);q.rotate(-.04);q.fillRect(-44,-11,88,22);q.fillStyle='#1e1f21';q.font='800 13px '+TYPE;q.textAlign='center';if(flipped())q.scale(-1,1);q.fillText('DOOR (SORRY)',0,4);q.restore()}if(L.spuds)for(const b of L.spuds)bee(q,b);const B=L.boss;if(B.on)drawBoss(q,B)},
- words(q){const B=L.boss;if(B.say)bubble(q,B.hx+(B.hp?0:120),B.hy-(B.hp?-150:96),B.say,t-B.sayT,B.hp>0?1.25:1.05)}
+ words(q){const B=L.boss;if(B.say)bubble(q,B.hx+(B.hp?0:120),B.hy-(B.hp?-150:96),B.say,t-B.sayT,B.hp>0?1.25:1.05,B.more)}
 },
 {
  mid(q,v){if(L.duck&&(L.duck.drawn||0)>0)duck(q,{...L.duck,tint:L.duck.go||L.dawn});const e=L.er;

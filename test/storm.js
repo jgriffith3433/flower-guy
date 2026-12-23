@@ -36,7 +36,7 @@ try{r=vm.runInThisContext(`((i,sd)=>{
     shut(){if(!lock)Dir.hush()}
   };
   const names=Object.keys(things).filter(k=>i<7||!['again','close','last'].includes(k));
-  while(mode=='play'&&t-t0<420){
+  while(mode=='play'&&t-t0<700){
     if(!isFinite(P.x+P.y+P.vx+P.vy))return{stuck:'he is nowhere: '+[P.x,P.y,P.vx,P.vy],did};
     if(P.pet<0||P.pet>maxPet())return{stuck:P.pet+' petals of '+maxPet(),did};
     held=lock||cine||P.fell||P.cut||UI.giftOpen?held+1/60:0;if(held>75)return{stuck:'held for '+Math.round(held)+' s at '+Math.round(P.x/T)+' '+JSON.stringify({lock,cine,fell:P.fell,cut:P.cut,puppet:!!P.puppet,acts:acts.length,dir:Dir.busy}),did};
