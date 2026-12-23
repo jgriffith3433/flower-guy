@@ -119,8 +119,8 @@ input[type=range]{width:min(44vw,220px);height:44px;accent-color:var(--lemon);ba
 .seg{display:flex;background:#22272c;border-radius:13px;padding:4px;flex:none;flex-wrap:wrap}.seg button{min-height:42px;padding:0 13px;border-radius:10px;font-size:15px;color:var(--dim)}.seg button[aria-pressed=true]{background:var(--lemon);color:var(--ink)}
 
 /* the greenhouse */
-#pop.shed{background:none;padding:0;place-items:end stretch;pointer-events:auto}
-.sheet{background:var(--slate);border-top:4px solid #fff;border-radius:28px 24px 0 0;height:60vh;display:flex;flex-direction:column;padding:0 calc(0px + var(--r)) var(--b) calc(0px + var(--l));box-shadow:0 -10px 0 #0000002e}
+#pop.shed{background:none;padding:0;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--slate);border-top:4px solid #fff;border-radius:28px 24px 0 0;height:60vh;display:flex;flex-direction:column;padding:0 calc(0px + var(--r)) var(--b) calc(0px + var(--l));box-shadow:0 -10px 0 #0000002e}
 .sheet header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 18px 8px}.sheet h2{font-size:clamp(22px,5.4vmin,32px)}.purse{display:inline-flex;align-items:center;gap:6px;font:400 22px "Lilita One","Arial Black",sans-serif;color:#fff}.finds .purse{font-size:16px;margin-left:8px}.finds .finds{gap:7px}
 .pots{flex:1;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 12px 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,268px),1fr));gap:8px;align-content:start}
 .potb{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:#22272c;border:3px solid #0000;border-radius:17px;padding:4px 14px 6px 6px;min-height:76px}.potb canvas{width:54px;height:64px}.potb b{display:block;font:400 18px "Lilita One","Arial Black",sans-serif}.potb small{display:block;color:var(--dim);font-size:14px;line-height:1.28}.potb em{font:400 19px "Lilita One","Arial Black",sans-serif;display:flex;align-items:center;gap:5px;color:var(--dim)}
@@ -130,7 +130,7 @@ input[type=range]{width:min(44vw,220px);height:44px;accent-color:var(--lemon);ba
 .sheet footer{flex:none;padding:8px 14px 12px;display:grid}.sheet footer .b{width:100%}
 sup{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin:-10px -12px 0 7px;border-radius:11px;background:var(--rose);color:var(--ink);font:800 13px Nunito,system-ui,sans-serif;vertical-align:top}
 body[data-pop=shed] #cap{top:calc(12px + var(--t))!important;bottom:auto!important}
-@media(orientation:landscape){#pop.shed{place-items:stretch end}.sheet{height:100%;width:min(55vw,820px);border:0;border-left:4px solid #fff;border-radius:28px 0 0 24px}body[data-pop=shed] #cap{left:22.5vw;max-width:42vw}}
+@media(orientation:landscape){.sheet{top:0;left:auto;height:auto;width:min(55vw,820px);border:0;border-left:4px solid #fff;border-radius:28px 0 0 24px}body[data-pop=shed] #cap{left:22.5vw;max-width:42vw}}
 @media(max-height:500px) and (orientation:landscape){.sheet header{padding:7px 18px 4px}.potb{min-height:64px}.potb canvas{width:46px;height:54px}.sheet footer{padding:5px 14px 8px}}
 
 /* a postcard */
@@ -205,4 +205,7 @@ body.book #cap{background:#1e1f21e8}@media(orientation:portrait){body.book #cap{
  .done{padding:14px 20px;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:20px}.done h2{font-size:30px}.done .say{margin:3px 0 7px;font-size:16px}.done .row{margin-top:9px}.stats{margin-bottom:7px}.stats b{font-size:22px}
  .card header{padding:8px 12px 6px 18px}#hud canvas{height:30px}#hud{font-size:20px;padding-top:calc(6px + var(--t))}
 }
+/* the very smallest phones */
+@media(max-height:345px) and (orientation:landscape){.done{padding:8px 16px}.done h2{font-size:24px}.done .say{margin:0 0 3px;font-size:14px}.stats{margin-bottom:3px}.done .row{margin-top:5px}.done .tip{margin-top:3px;font-size:13px}.b.go{min-height:46px}.deed{padding:6px 18px 8px;font-size:13px}.sigbox canvas{height:78px}}
+@media(max-width:340px){.deed{padding:12px 16px 14px;font-size:14px}.deed h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#saved{animation-duration:1.9s!important}#toast div{animation-duration:3.4s!important}}
