@@ -13,7 +13,7 @@ const freshSave=()=>({
   set:{music:.75,sfx:.8,loud:0,talk:1,voice:'speak',voiceName:'',perennial:0,swap:0,shake:1,mirror:0,echo:1},
   intro:0,done:0,trueEnd:0,
   pages:{},                      // which pages of the sketchbook have been turned
-  newsV:3,news:9,                        // below 4: there is something new they haven't been told about
+  newsV:4,news:9,                        // below 4: there is something new they haven't been told about
   day:'',streak:0,note:null,     // when he last gave them their hearts for coming back, and today's note
   aud:0,sig:null                 // the audition: 1 skipped, 2 got the part. And how the contract was signed
 });
@@ -23,7 +23,7 @@ try{
   if(s&&s.v==2){const f=freshSave();save={...f,...s,stats:{...f.stats,...s.stats},set:{...f.set,...s.set}};
     /* the commentary used to be switched off with his voice */
     if(s.set?.voice=='none'){save.set.voice='speak';save.set.talk=0}
-    if((s.newsV||0)<3){if(s.open>1||s.cur||s.done)save.news=0;save.newsV=3}
+    if((s.newsV||0)<4){if(s.open>1||s.cur||s.done)save.news=0;save.newsV=4}
     /* somebody who played before there were moves to learn: they have earned them */
     if(!s.can){['boost','plant','sun','fluff','grip','net'].forEach((k,i)=>{if(save.lv[i]?.done)save.can[k]=Date.now()});save.purse=Object.values(save.lv).reduce((n,v)=>n+(v.best||0),0)}}
 }catch{}

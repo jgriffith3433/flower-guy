@@ -90,7 +90,7 @@ function drawScene(v){
   for(const p of pops){q.globalAlpha=Math.min(1,p.l*3);const hw=Math.min(v.w/2,p.s.length*7+16);q.save();q.translate(cl(p.x,cam.x+hw,cam.x+v.w-hw),p.y);if(flipped())q.scale(-1,1);lettering(q,p.s,0,0,27,p.c);q.restore()}q.globalAlpha=1;
   q.restore();
   if(Zn){Zn.front?.(q,v);Zn.air?.(q,v)}else{drawFront(q,i,L.paper?.7:cine?.5:1);WEATHER[i]?.(q,v)}
-  if(L.flip>.001)turnOver(q,v);
+  if(L.flip>.001)turnOver(q,v);if(L.tilt)drawTilt(q,v);
   base();vignette(q,v,i);
   if(flash>0){q.globalAlpha=Math.min(1,flash);q.fillStyle=L.dark?'#fff3d0':'#fff';q.fillRect(0,v.top,v.w,v.h);q.globalAlpha=1}
   bars+=((cine?1:0)-bars)*.12;if(bars>.01){const b=v.h*(v.h>v.w?.05:.085)*bars;q.fillStyle='#0b0b0d';q.fillRect(0,v.top,v.w,b);q.fillRect(0,v.top+v.h-b,v.w,b+1)}
@@ -157,6 +157,7 @@ function drawPlat(q,m,i){
   else if(m.k=='leaf'){q.save();q.translate(m.x+m.w/2,m.y);const w=m.w;
     if(i==6){q.fillStyle=lin(q,-4,20,'#dfe8ff','#7f93d8');rrect(q,-w/2,0,w,17,8);q.fill();stamp(q,glow('#cfdcff',60),0,8)}
     else{q.fillStyle=lin(q,-6,24,i==2?'#ffcf6a':'#b6e07a',i==2?'#c4702a':'#4d8f45');q.beginPath();q.moveTo(-w/2-10,4);q.quadraticCurveTo(-20,-8,w/2-8,0);q.quadraticCurveTo(w/2+10,0,w/2+16,-6);q.quadraticCurveTo(w/2,28,-10,26);q.quadraticCurveTo(-w/2,22,-w/2-10,4);q.fill();line(q,'#ffffff70',2,-w/2,6,0,6,w/2+8,2);for(let k=-2;k<3;k++)line(q,'#ffffff48',1.4,k*20,5,k*20+10,14,k*20+7,20)}q.restore()}
+  else if(m.star!=null)bedStar(q,m);
   else if(m.k=='cloud'){const c=puffSpr(m.w),k=m.z;q.save();q.translate(m.x+m.w/2,m.y+26);q.scale(1+k*.16,1-k*.3);q.drawImage(c,-m.w/2-30,-50,m.w+60,96);q.restore()}
   else if(m.k=='pad'){const c=padSpr(m.w);q.globalAlpha=cl(1.5-m.z/40,.15,1);q.drawImage(c,m.x-8,m.y-9,c.w,c.h);q.globalAlpha=1}
   else if(m.k=='crumb'){if(m.off)return;const s=m.f&&m.f<.62?Math.sin(t*60)*2.4:0,k=m.back?cl((t-m.back)*2.5,0,1):1;q.save();q.globalAlpha=k;q.translate(m.x+m.w/2+s,m.y+(m.f>.62?0:s*.4));q.rotate(m.f>.62?(m.y-m.y0)*.0012:s*.012);

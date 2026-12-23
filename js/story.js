@@ -261,7 +261,7 @@ const STORY=[
 /* ================= 7. the mirror ================= */
 {
  begin(cur){
-  L.echo=[];L.stars=[];this.wayUp();if(!cur)act(function*(){yield 1.4;Dir.line('start')});
+  L.echo=[];L.stars=[];if(St.gary&&L.gary)L.gary.up=1;this.wayUp();if(!cur)act(function*(){yield 1.4;Dir.line('start')});
   L.nosafe=x=>false;if(cur&&P.x>L.w-52*T)P.x=L.w-50*T;
  },
  wayUp(){St.under=P.x>L.ring[1]&&P.x<L.ring2[0]?1:0;L.flip=L.flipTo=St.under},
@@ -277,6 +277,8 @@ const STORY=[
    }else a.x+=a.vx*dt,a.step+=Math.abs(a.vx)*dt/22;
   }
   if(L.hold)this.holding(dt);if(L.pals)this.gather(dt);
+  /* he jumped over the way back up, so the world turns round for him */
+  if(St.under&&P.x>L.ring2[1]+T*2.5&&!lock&&!P.fell&&!clapper){St.under=0;L.flipTo=0;L.away=null;L.echo=[];flash=.6;Snd.fx.power();Snd.grow(.9);Dir.line('over',{must:1})}
  },
  frames(){const n=shotList().length;Dir.line(n?'frames':'noframes')},
  stopHere(){if(St.stopped)return;act(function*(){
@@ -288,6 +290,15 @@ const STORY=[
  portal(){
   const r=[L.ring,L.ring2].find(r=>P.x>r[0]-30&&P.x<r[1]+30);if(!r)return false;if(SIM){P.x=(r[2]+2)*T;P.y=groundUnder(P.x,-20*T);P.vy=0;P.ground=1;return true}const down=r==L.ring;St.under=down?1:0;L.flipTo=down?1:0;L.away=null;L.echo=[];
   P.x=(r[0]+r[1])/2;P.y=L.water+18;P.vy=-1080;P.boost=1;P.vx=235;P.drift=.95;P.ouch=0;P.swim=0;P.n=0;P.sx=(r[2]+1.5)*T;P.sy=groundUnder(P.sx,-20*T)??P.sy;flash=.7;Snd.fx.power();Snd.grow(down?.5:.9);act(function*(){yield .8;Dir.line(down?'under':'over',{must:1})});return true},
+
+ /* everybody is up, and the ones he missed get up by themselves. Then somebody looks at the sky */
+ gary(){const s=L.gary;if(St.gary||!s)return;St.gary=1;const all=s.n>=s.of;act(function*(){
+   yield ()=>P.ground&&!lock;film(1);P.face=-1;P.happy=.8;yield .4;Snd.grow(.3);const p=L.tilt={k:0,at:[]};
+   for(let u=0;u<1;u+=1/62){p.k=smooth(u);yield 1/60}p.k=1;yield .2;
+   for(let i=0;i<8;i++){p.at[i]=t;Snd.fx.star(i);yield s.on[i]?.27:.42}yield .6;
+   p.moon=t;Snd.fx.power();yield 1;p.name=t;Snd.fx.gold();yield .5;Dir.line('gary',{must:1});yield hush;yield 1.4;
+   for(let u=1;u>0;u-=1/50){p.k=smooth(u);yield 1/60}L.tilt=null;s.up=1;P.face=1;film(0);Snd.grow(.8);
+   if(all){const h=growPetal();say(P.x,P.y-150,h?'Petal back!':'Everybody\u2019s up!',GOLD,1.6);confetti(P.x,P.y-220,30);for(const d of[-1,0,1])spill(P.x+d*110,P.y-300,6,.1)}else spill(P.x,P.y-260,5)})},
 
  /* ---------- let go ---------- */
  finale(){if(L.fin)return;L.fin=1;act(function*(){

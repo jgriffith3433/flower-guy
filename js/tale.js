@@ -139,6 +139,8 @@ const TALE=[
  ring:'There was only one way to catch him up.||In.',
  under:'And then he was the reflection.',
  over:'And then he wasn\u2019t.',
+ stars:'There were stars out over the water, and every one of them was asleep.|He tried to be quiet about it.',
+ gary:'Everybody thinks that\u2019s the moon.||It\u2019s Gary\u2019s.',
  s2:'He\u2019d opened flowers all the way here. Nobody had asked him to.',
  s4:'And every time he fell over, he got up again. Every single time.|That was you, by the way.',
  mark:'There was a light at the end of it. So he went and stood in it.',

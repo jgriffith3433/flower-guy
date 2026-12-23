@@ -701,6 +701,26 @@
    "text": "And then he wasn’t."
   },
   {
+   "id": "7.stars.1",
+   "text": "There were stars out over the water, and every one of them was asleep.",
+   "after": "He tried to be quiet about it."
+  },
+  {
+   "id": "7.stars.2",
+   "text": "He tried to be quiet about it.",
+   "before": "There were stars out over the water, and every one of them was asleep."
+  },
+  {
+   "id": "7.gary.1",
+   "text": "Everybody thinks that’s the moon.",
+   "after": "It’s Gary’s."
+  },
+  {
+   "id": "7.gary.2",
+   "text": "It’s Gary’s.",
+   "before": "Everybody thinks that’s the moon."
+  },
+  {
    "id": "7.s2",
    "text": "He’d opened flowers all the way here. Nobody had asked him to."
   },

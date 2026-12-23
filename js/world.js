@@ -456,6 +456,6 @@ function camera(dt){
   if(P.ground||P.hook||P.swim||P.fly>0)cam.base+=(P.y-cam.base)*Math.min(1,dt*(P.hook||P.fly>0?6:4));
   const see=v.h+v.top;/* how far below the base line we can see */
   if(P.y<cam.base-3.2*T-P.n*.4)cam.base+=(P.y+3.2*T+P.n*.4-cam.base)*Math.min(1,dt*7);if(P.y>cam.base+.9*T)cam.base+=(P.y-.9*T-cam.base)*Math.min(1,dt*12);
-  const want=Math.max(L.camMin??-1e9,Math.min(L.camMax??0,cam.base-(L.camAt??9.4)*T)),face=P.y-P.h-34-v.top;
+  const want=Math.max(L.camMin??-1e9,Math.min(L.camMax??0,cam.base-(L.camAt??9.4)*T)),face=P.y-P.h-34-v.top-(v.h>v.w?150:14);
   cam.y+=((L.cam?.y??Math.min(want,face-P.n))-cam.y)*Math.min(1,dt*(L.camK||8));if(!L.cam&&cam.y>face)cam.y=face;          // never lose his face off the top
 }
