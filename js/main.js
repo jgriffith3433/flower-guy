@@ -88,7 +88,7 @@ function poke(x,y,free){
   if(mode=='prologue'){tapSeed();return}
   if(mode=='book'){Book.tap();return}
   if(mode=='shed'){const s=Shed.spot;if(s&&Math.hypot(x-s[0],y-s[1])<s[2]+14){Shed.tap=t;Snd.fx.shut();React.from('notforsale',0,{gap:.2,p:2})}return}
-  if(mode=='title'){if(Math.hypot(x-innerWidth/2,y-innerHeight*(innerHeight>innerWidth?.42:.4))<Math.min(innerWidth,innerHeight)*.24){faceLook.poke=t;Snd.fx.heart(Math.random()*8|0);React.on('poke')}return}
+  if(mode=='title'){const f=faceLook.at;if(f&&Math.hypot(x-innerWidth*f[0],y-innerHeight*f[1])<innerHeight*f[2]){faceLook.poke=t;Snd.fx.heart(Math.random()*8|0);React.on('poke')}return}
   if(mode!='play'||!P)return;
   if(spotAt&&Math.hypot(x-spotAt.x,y-spotAt.y)<spotAt.r&&L.found==null){L.found=t;Run.spot=1;bank();friend('director');Snd.fx.shut();const w=[(x/Z)+cam.x,(y/Z)+sceneV.top+cam.y];say(w[0],w[1]-60,Run.i==5?'!':'Found the Director!',LEM,1.8);ev('spot');return}
   const wx=x/Z+cam.x,wy=y/Z+sceneV.top+cam.y;if(Math.hypot(wx-P.x,wy-(P.y-80-P.n))<58){P.happy=1;P.sq=.25;puff(P.x,P.y-100,PINK,5,150,1);Snd.fx.heart(4);ev('poke');return}

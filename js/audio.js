@@ -103,10 +103,12 @@ const Snd=(()=>{
     return j;
   }
 
+  /* an iPhone keeps web pages quiet while it's switched to silent, unless somebody asks for them */
+  function loud(){try{if(navigator.audioSession)navigator.audioSession.type=save.set.loud?'playback':'ambient'}catch{}}
   /* ---------- switching on (a browser only allows this after a tap or a key press) ---------- */
   function start(ctx){
     if(ac){if(ac.state!='running')ac.resume?.();return}
-    try{ac=ctx||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return}
+    loud();try{ac=ctx||new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return}
     const G=(v,to)=>{const g=ac.createGain();g.gain.value=v;g.connect(to);return g};
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;comp.knee.value=10;comp.connect(ac.destination);
     out=G(.95,comp);duckG=G(1,out);mus=G(vol.music,duckG);sfx=G(vol.sfx,out);vox=G(vol.voice,out);amb=G(vol.sfx,duckG);

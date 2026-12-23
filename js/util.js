@@ -36,7 +36,7 @@ const ring=(q,n,off,f)=>{for(let i=0;i<n;i++){q.save();q.rotate(i/n*TAU+off);f(i
 const rrect=(q,x,y,w,h,r)=>{q.beginPath();q.moveTo(x+r,y);q.arcTo(x+w,y,x+w,y+h,r);q.arcTo(x+w,y+h,x,y+h,r);q.arcTo(x,y+h,x,y,r);q.arcTo(x,y,x+w,y,r);q.closePath()};
 /* mix two #rrggbb colours */
 const mix=(a,b,k)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(lerp(v,B[i],k)).toString(16).padStart(2,'0')).join('')};
-const BIG='"Lilita One","Arial Black",sans-serif',TYPE='"Courier Prime","Courier New",monospace',BODY='Nunito,system-ui,sans-serif';
+const BIG='"Lilita One","Arial Rounded MT Bold","Arial Black",sans-serif',TYPE='"Courier Prime","Courier New",monospace',BODY='Nunito,system-ui,sans-serif';
 /* outlined lettering on the canvas */
 const lettering=(q,s,x,y,size,c='#fff',edge=INK,font=BIG)=>{q.font=size+'px '+font;q.lineJoin='round';q.lineWidth=size*.27;q.strokeStyle=edge;q.strokeText(s,x,y);q.fillStyle=c;q.fillText(s,x,y)};
 

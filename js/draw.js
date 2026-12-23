@@ -505,14 +505,15 @@ function drawTitle(q,v){
   const gy=v.top+v.h*(v.h>v.w?.74:.79),n=Math.min(1,.22+save.stats.blooms/420),th=LOOK[li];
   q.fillStyle=lin(q,gy,gy+200,th.g[0],th.dirt,th.dirt2);q.fillRect(0,gy,v.w,v.top+v.h-gy+2);for(let x=-10;x<v.w+50;x+=T)q.drawImage(turf(li,(x/T+9|0)%5),x-6,gy-22,T+12,56);
   /* friends who have turned up so far */
-  const cx=v.w/2,w=Math.min(v.w,980),fr=save.friends,put=(k,dx,f)=>{if(!fr[k])return;f(cx+dx*w/2,gy)};
+  const cx=v.w/2,w=v.w>v.h?v.w*.98:Math.min(v.w,980),fr=save.friends,put=(k,dx,f)=>{if(!fr[k])return;f(cx+dx*w/2,gy)};
   put('harold',.78,(x,y)=>harold(q,x,y+30,1,190));
   if(fr.weed){q.save();q.translate(cx-w*.41,gy-70);q.scale(.5,.5);q.drawImage(weedHead(),-180,-170,360,330);for(const s of[-1,1]){q.fillStyle='#1d2126';el(q,s*40+6,-22,10,12)}q.fillStyle=RED;el(q,0,34,24,22);q.restore()}
   const count=Math.round(n*v.w/15);for(let i=0;i<count;i++){const x=((i*61.8)%100)/100*v.w,k=KINDS[li][i%KINDS[li].length];drawFlower(q,{x,y:gy+3,k,s:.8+rnd(i)*.55,b:1,push:0,tilt:(rnd(i*3)-.5)*.4},th,(pointer.x*v.w-x)/200)}
-  put('franklin',-.62,(x,y)=>frog(q,{x,y,tie:1,s:.95}));put('josephine',-.5,(x,y)=>frog(q,{x,y,pearls:1,s:.9,d:-1,c:['#dfe58a','#9fb044','#5f7422']}));put('temp',.5,(x,y)=>temp(q,{x,y,tree:save.done}));put('maybe',.62,(x,y)=>{line(q,'#5fae4a',5,x,y,x,y-50);q.drawImage(bloomSpr('dandelion'),x-50,y-104,100,100)});
+  const side=v.w>v.h;put('franklin',side?-.2:-.62,(x,y)=>frog(q,{x,y,tie:1,s:.95}));put('josephine',side?-.07:-.5,(x,y)=>frog(q,{x,y,pearls:1,s:.9,d:-1,c:['#dfe58a','#9fb044','#5f7422']}));put('temp',.5,(x,y)=>temp(q,{x,y,tree:save.done}));put('maybe',.62,(x,y)=>{line(q,'#5fae4a',5,x,y,x,y-50);q.drawImage(bloomSpr('dandelion'),x-50,y-104,100,100)});
   put('gary',-.36,(x,y)=>snail(q,{x:x+Math.sin(t*.05)*30,y,gary:1,d:1}));if(save.trueEnd){q.save();q.translate(cx+w*.36,gy+2);q.scale(1.25,1.25);director(q,{bloom:1,happy:1,lx:-1});q.restore()}
   if(mode!='credits'){
-    const s=Math.min(v.h/1240,v.w/720),X=cx,Y=v.top+v.h*(v.h>v.w*1.9?.38:.345),b=calm?0:Math.sin(t*1.8)*8;
+    /* upright he stands over his name. Sideways he stands next to it */
+    const wide=v.w>v.h,s=wide?Math.min(v.h/880,v.w/1240):Math.min(v.h/1240,v.w/720),X=wide?v.w*.215:cx,Y=v.top+v.h*(wide?.4:v.h>v.w*1.9?.38:.345),b=calm?0:Math.sin(t*1.8)*8;faceLook.at=[X/v.w,(Y-v.top)/v.h,s*300/v.h];
     q.save();q.translate(X,Y);q.scale(s,s);q.translate(-372,-505);
     q.beginPath();q.moveTo(298,570+b);q.lineTo(290,628+b);q.bezierCurveTo(335,700,362,765,362,830);q.bezierCurveTo(362,900,318,950,262,995);q.lineTo(150,1500);q.lineTo(700,1500);q.lineTo(575,995);q.lineTo(457,882);q.lineTo(510,768);q.lineTo(395,763);q.lineTo(395,622+b);q.lineTo(450,570+b);q.closePath();q.lineJoin='miter';q.strokeStyle='#fff';q.lineWidth=26;q.stroke();q.fillStyle=SAGE;q.fill();
     q.translate(0,b);const px=(pointer.x*v.w-X)/v.w*2.4,py=(v.top+pointer.y*v.h-Y)/v.h*2.4,look=t-pointer.at<6;faceLook.x+=((look?cl(px,-1,1):Math.sin(t*.5)*.4)-faceLook.x)*.12;faceLook.y+=((look?cl(py,-1,1):0)-faceLook.y)*.12;

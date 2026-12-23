@@ -186,3 +186,30 @@ const bramble=(li,v)=>spr('w'+li+'bramble'+v,T+14,56,q=>{q.translate(7,50);q.lin
   for(const[x0,cx,cy,x1]of[[0,10,-62,34],[14,26,-50,48],[48,34,-66,12]]){q.strokeStyle=c[0];q.lineWidth=5.5;q.beginPath();q.moveTo(x0,4);q.quadraticCurveTo(cx,cy,x1,4);q.stroke();q.strokeStyle=c[1];q.lineWidth=2;q.stroke();for(let i=1;i<7;i++){const u=i/7,x=(1-u)**2*x0+2*u*(1-u)*cx+u*u*x1,y=(1-u)**2*4+2*u*(1-u)*cy+u*u*4,s=i%2?1:-1;q.fillStyle=c[2];poly(q,x-3,y+2,x+s*7,y-9,x+3,y-1);q.fill()}}});
 /* roots and moss that hang from a ceiling */
 const drip=(li,v)=>spr('w'+li+'drip'+v,T,64,q=>{const k=LOOK[li];for(let i=0;i<7;i++){const x=3+i*7+rnd(i+v)*4,h=10+rnd(i*5+v*3)*(i%3==v%3?50:22);line(q,i%2?'#8a6a58':'#6d5148',i%3?1.6:3,x,-2,x+(rnd(i+v*2)-.5)*16,h*.6,x+(rnd(i*3+v)-.5)*14,h)}q.fillStyle=k.dirt;q.beginPath();q.moveTo(0,-1);for(let x=0;x<=T;x+=8)q.quadraticCurveTo(x+2,5+rnd(x+v)*8,x+8,2);q.lineTo(T,-1);q.fill()});
+
+/* ================= the name of the game =================
+   The lettering. Every letter is a stem, drawn as one thick line, so it can grow */
+const LOGOP=[
+ ['M10 98V18Q10 6 22 6H62M10 54H50',0,0,-5],
+ ['M8 0V80Q8 98 26 98',78,-3,3],
+ ['o',150,66],
+ ['M4 44L19 95L37 58L55 95L70 44',196,0,-3],
+ ['M10 75H64A28 28 0 1 0 55 91',282,0,3],
+ ['M8 98V46M8 70Q12 44 40 47',364,1,-3],
+ ['M70 24A42 46 0 1 0 77 76V58H50',432,-1,3],
+ ['M8 44V74Q8 98 31 98Q54 98 54 74V44M54 74V98',532,1,-3],
+ ['M6 44L31 94M58 44L29 113Q21 131 0 126',612,-1,3]];
+function logoSVG(grow=1){
+  const W=[[53,'#1e1f21'],[36,'#fff'],[22,'url(#lgy)']],turn=(r,x)=>`<g transform="rotate(${r*60})">${x}</g>`,six=x=>[0,1,2,3,4,5].map(i=>turn(i,x)).join('');
+  const stem=(p,i,w,c,x='')=>`<g transform="translate(${p[1]} ${p[2]}) rotate(${p[3]} 30 60)"><path class="gl" style="animation-delay:${(.1+i*.09).toFixed(2)}s" d="${p[0]}" pathLength="1" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${x}/></g>`;
+  const at=(x,y,d,s,t='')=>`<g transform="translate(${x} ${y})${t}"><g class="bl" style="animation-delay:${d}s">${s}</g></g>`,o=LOGOP[2];
+  const leaf=(x,y,r,z,d)=>at(x,y,d,'<path d="M0 0C6-26 34-34 56-26C48-4 26 10 0 0Z" fill="#7fb877" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M8-4Q26-10 42-20" fill="none" stroke="#4f8a4c" stroke-width="4" stroke-linecap="round"/>',` rotate(${r}) scale(${z})`);
+  let s='<defs><linearGradient id="lgy" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="118"><stop offset=".1" stop-color="#eff2a6"/><stop offset="1" stop-color="#c6d254"/></linearGradient><radialGradient id="lgp" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="50"><stop offset=".25" stop-color="#ff7fa3"/><stop offset="1" stop-color="#ffc3d4"/></radialGradient></defs>';
+  W.forEach(([w,c],k)=>{LOGOP.forEach((p,i)=>{if(p[0]!='o')s+=stem(p,i,w,c)});if(!k)s+=at(o[1],o[2],.5,six('<ellipse cy="-26" rx="17" ry="22" fill="#1e1f21" stroke="#1e1f21" stroke-width="31"/>'))});
+  LOGOP.forEach((p,i)=>{if(p[0]!='o')s+=stem(p,i,4,'#fff',' opacity=".55" transform="translate(-4 -4)"')});
+  s+=at(o[1],o[2],.55,six('<ellipse cy="-26" rx="17" ry="22" fill="#fff" stroke="#fff" stroke-width="14"/>')+six('<ellipse cy="-25" rx="16" ry="22" fill="url(#lgp)" stroke="#fff" stroke-width="2.5"/><path d="M0-21V-37" stroke="#f0638c" stroke-width="3" stroke-linecap="round"/>')+'<circle r="17" fill="#e6eb8f" stroke="#fff" stroke-width="3"/><circle cx="-6" cy="-3" r="2.7" fill="#1e1f21"/><circle cx="6.500" cy="-3.500" r="2.700" fill="#1e1f21"/><path d="M-4 6.500Q4 9 8 3" fill="none" stroke="#1e1f21" stroke-width="2.800" stroke-linecap="round"/>');
+  s+=leaf(98,52,-24,.8,.75)+leaf(610,125,172,.78,1.15);
+  return `<svg class="logo${grow?' grow':''}" viewBox="-30 -32 732 190" role="img" aria-label="Flower Guy">${s}</svg>`;
+}
+/* the same thing as a picture, for the photo somebody might send to a friend */
+const logoPic=typeof Image=='function'?new Image():null;if(logoPic)logoPic.src='data:image/svg+xml,'+encodeURIComponent(logoSVG(0).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1464" height="380" '));

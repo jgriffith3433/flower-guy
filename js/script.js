@@ -296,6 +296,7 @@ const POOL={
  bridge:['All right. I\u2019m drawing something over it.|We\u2019ll never speak of this.','There. It\u2019s called a bridge. Nobody saw me do that.','I\u2019ve got plenty of pencil. Don\u2019t worry about it.','Another one. I\u2019m starting to enjoy these.'],
  spare:['I\u2019ll stand underneath this time.','Go on. I\u2019m underneath. I\u2019ve got the pencil.','Still here. Still underneath.'],
  sewn:['I\u2019ve sewn on an extra petal. Don\u2019t tell anyone.','And one more. You\u2019re mostly petal now.'],
+ news:['You were gone, so I built a greenhouse. And I\u2019ve lost my sketchbook. If you find it, don\u2019t.','We did some work on the place while you were away. He helped. That\u2019s why it took so long.'],
  daily:['He saved those for you.|He wanted me to say that they were from me.','You came back. There\u2019s a small payment for that.','More hearts. I don\u2019t know where he gets them. I\u2019ve stopped asking.','You\u2019re becoming a habit. A good one, like stretching.'],
  every:['That\u2019s one hundred percent. That\u2019s everything there is.||Do you want to see the airing cupboard?'],
  take:[
