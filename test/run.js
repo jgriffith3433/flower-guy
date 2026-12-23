@@ -53,7 +53,10 @@ for(const p of parts){let ok=false;try{ok=!renew&&attempt(p)}catch(e){errors.pus
 lap(1);
 /* ---------- 2. saves: come back at every mark ---------- */
 for(const i of scenes){const n=js('i=>{PLAY.begin(i);return L.flags.length}',i);
-  for(let m=1;m<=n;m++){const r=js(`(i,m)=>{PLAY.begin(i,{i,mark:m,st:i==3?{maybe:1,up:m==L_FLAGS?1:0}:i==4?{out:1,temp:1,spuds:m>2?1:0}:i==5?{cold:1,duck:1}:{},hearts:9,gold:[0,1,0],h:'101',d:'01',q:[],takes:3});for(let k=0;k<90;k++)PLAY.idle();const f=L.flags[m-1];saveMark(1);const c=JSON.parse(JSON.stringify(save.cur));return{near:Math.abs(P.x-f.x)<30||i==6&&m==L.flags.length,alive:!P.fell&&!P.cut&&mode=='play'&&!!P.ground,kept:c.hearts>=9&&c.gold[1]==1&&L.hearts[0].got&&!L.hearts[1].got||L.hearts[1].got,takes:c.takes}}`.replace(/L_FLAGS/g,n),i,m);check(r.near&&r.alive&&r.kept&&r.takes==3,'scene '+(i+1)+' carries on from mark '+m,JSON.stringify(r))}}
+  for(let m=1;m<=n;m++){const r=js(`(i,m)=>{PLAY.begin(i);const w=L.x,n=L.hearts.length;PLAY.begin(i,{i,w,n,mark:m,st:i==3?{maybe:1,up:m==L_FLAGS?1:0}:i==4?{out:1,temp:1,spuds:m>2?1:0}:i==5?{cold:1,duck:1}:{},hearts:9,gold:[0,1,0],h:'101',d:'01',q:[],takes:3});for(let k=0;k<90;k++)PLAY.idle();const f=L.flags[m-1];saveMark(1);const c=JSON.parse(JSON.stringify(save.cur));return{near:Math.abs(P.x-f.x)<30||i==6&&m==L.flags.length,alive:!P.fell&&!P.cut&&mode=='play'&&!!P.ground,kept:c.hearts>=9&&c.gold[1]==1&&L.hearts[0].got&&!L.hearts[1].got||L.hearts[1].got,takes:c.takes}}`.replace(/L_FLAGS/g,n),i,m);check(r.near&&r.alive&&r.kept&&r.takes==3,'scene '+(i+1)+' carries on from mark '+m,JSON.stringify(r))}}
+
+/* a place saved by an older version of the game, when the scene was laid out differently */
+for(const i of scenes)try{const r=js(`i=>{PLAY.begin(i,{i,mark:1,st:i==3?{maybe:1}:i==4?{out:1,temp:1}:{},hearts:9,h:'1'.repeat(400),d:'1'.repeat(400),q:[[3000,7],[-4,2],[12,30]],takes:2});for(let k=0;k<60;k++)PLAY.idle();return L.hearts.filter(h=>h.got).length<9&&Run.hearts>=9&&!!P.ground}`,i);check(r,'scene '+(i+1)+' carries on from an old save')}catch(e){check(0,'scene '+(i+1)+' opens an old save',e.message)}
 
 lap(2);
 /* the audition ends with a signature, and then with the title */

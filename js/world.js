@@ -38,9 +38,11 @@ function loadScene(i,cur){
   Run={i,mark:0,hearts:0,since:0,gold:[0,0,0],reel:0,spot:0,blooms:0,time:0,takes:1,cuts:0,hits:0,bops:0,chain:0,chainT:0,chainMax:0,flips:0,far:0,holes:{},said:{}};
   St={};
   if(cur&&cur.i==i){for(const k of['mark','hearts','since','gold','reel','spot','blooms','time','takes','cuts','hits','flips'])if(cur[k]!=null)Run[k]=cur[k];Run.gold=[...Run.gold];St={...cur.st};Run.said={...cur.said};
+    /* a place that was saved before the scene was last changed: keep the mark, forget what was picked up on the way */
+    if(cur.w!=L.x||cur.n!=L.hearts.length)cur={...cur,h:'',d:'',q:[]};
     [...(cur.h||'')].forEach((c,k)=>{if(c=='1'&&L.hearts[k])L.hearts[k].got=1});[...(cur.d||'')].forEach((c,k)=>{if(c=='1'&&L.decor[k]){L.decor[k].on=1;L.decor[k].b=1}});
     L.golds.forEach((g,k)=>{if(Run.gold[k])g.got=1});if(L.reel&&Run.reel)L.reel.got=1;
-    (cur.q||[]).forEach(([x,y])=>{L.col[x][y]=2;(L.used[x]??={})[y]=1})}
+    (cur.q||[]).forEach(([x,y])=>{if(!L.col[x])return;L.col[x][y]=2;(L.used[x]??={})[y]=1})}
   Run.net=nets();L.nets=[];L.waves=[];Run.time=Run.time||0;Echo.load(i,!!cur);L.flags.forEach((f,k)=>{if(k<Run.mark)f.on=1});
   const m=markAt();P=newPlayer(m[0],m[1]);trail.length=0;acts=[];lock=cine=0;stop=0;bits=[];pops=[];shake=flash=0;axis=0;for(const k in keys)keys[k]=0;
   Four.reset();STORY[i]?.begin?.(!!cur);
@@ -52,7 +54,7 @@ const markAt=()=>{const f=L.flags[Run.mark-1];return f?[f.x,f.y]:L.start};
 function saveMark(quiet){
   if(Run.i==AUD)return;                                 // an audition is over quickly, and leaves everything else alone
   const q=[];for(const x in L.used)for(const y in L.used[x])q.push([+x,+y]);
-  save.cur={i:Run.i,mark:Run.mark,hearts:Run.hearts,since:Run.since,gold:Run.gold,reel:Run.reel,spot:Run.spot,blooms:Run.blooms,time:Math.round(Run.time),takes:Run.takes,cuts:Run.cuts,hits:Run.hits,flips:Run.flips,st:{...St},said:{...Run.said},h:L.hearts.map(h=>h.got?1:0).join(''),d:L.decor.map(f=>f.on?1:0).join(''),q};
+  save.cur={i:Run.i,w:L.x,n:L.hearts.length,mark:Run.mark,hearts:Run.hearts,since:Run.since,gold:Run.gold,reel:Run.reel,spot:Run.spot,blooms:Run.blooms,time:Math.round(Run.time),takes:Run.takes,cuts:Run.cuts,hits:Run.hits,flips:Run.flips,st:{...St},said:{...Run.said},h:L.hearts.map(h=>h.got?1:0).join(''),d:L.decor.map(f=>f.on?1:0).join(''),q};
   persist();if(!quiet&&typeof UI!='undefined')UI.saved();
 }
 
