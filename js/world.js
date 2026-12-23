@@ -32,7 +32,7 @@ const setCell=(tx,y,v)=>{(L.col[tx]??=[])[y]=v};
 const groundUnder=(x,y)=>{for(let ty=Math.floor(y/T);ty<ROWS+1;ty++)if(cell(Math.floor(x/T),ty))return ty*T;return null};
 
 /* ================= starting a scene ================= */
-function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,pet:maxPet(),inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,carry:null,fit:save.fit}}
+function newPlayer(x,y){return{x,y,w:34,h:88,vx:0,vy:0,face:1,ground:0,coy:0,n:0,pet:maxPet(),inv:0,sq:0,step:0,glide:0,spin:0,sx:x,sy:y,ouch:0,happy:0,plat:null,fly:0,boost:0,hook:null,hookT:0,swim:0,air:0,still:0,drift:0,lx:0,ly:0,flings:0,fell:0,cut:0,combo:0,boosted:0,plant:0,planted:0,downWas:0,sun:0,sunT:0,wall:0,wallT:0,wallS:0,force:null,carry:null,puppet:null,fit:save.fit}}
 function loadScene(i,cur){
   dropWorld();Aud.clear();L=build(i);
   Run={i,mark:0,hearts:0,since:0,gold:[0,0,0],reel:0,spot:0,blooms:0,time:0,takes:1,cuts:0,hits:0,bops:0,chain:0,chainT:0,chainMax:0,flips:0,far:0,holes:{},said:{}};
@@ -129,6 +129,7 @@ function landing(){
   return L.plats.some(m=>!m.off&&P.x>m.x-8&&P.x<m.x+m.w+8&&m.y>=P.y-6&&m.y<=P.y+far);
 }
 function stepPlayer(dt){
+  if(P.puppet){P.inv-=dt;P.ouch-=dt;P.happy-=dt;P.puppet(dt);return}                 // somebody else is moving him, for a scene
   P.inv-=dt;P.ouch-=dt;P.happy-=dt;P.coy-=dt;P.fly-=dt;P.hookT-=dt;P.wallT-=dt;P.planted-=dt;jbuf-=dt;
   const d=dirNow(),held=jumpHeld(),down=downHeld(),blank=L.leap&&!St.leapt&&P.x>L.leap[0]&&P.x<L.leap[1];      // past the end of the page nobody has drawn any air
   if(Math.abs(d)>.15&&!P.hook&&!(P.drift>0))P.face=sgn(d);
@@ -183,7 +184,9 @@ function stepPlayer(dt){
   if(Math.abs(P.vx)<12&&P.ground&&!held&&!upHeld()&&!lock)P.still+=dt;else P.still=0;
   P.sq+=(0-P.sq)*Math.min(1,dt*11);
   stretch(dt);water(dt,vy0);
-  if(P.y>ROWS*T+150||(P.y>P.sy+10*T&&P.vy>600&&groundUnder(P.x,P.y)==null&&!L.water))fell();
+  /* off the bottom of the world. If somebody is going to catch him, they do it while he can still be seen */
+  if(P.y>ROWS*T+150||(P.y>P.sy+10*T&&P.vy>600&&groundUnder(P.x,P.y)==null&&!L.water)
+    ||!SIM&&!lock&&Run.net>0&&(has('net')||Run.spare)&&!L.water&&P.vy>200&&P.y>P.sy+T*2.4&&P.y>cam.y+sceneV.top+sceneV.h-46&&groundUnder(P.x,P.y)==null)fell();
 }
 /* he has planted himself: everything near him opens, and anything that was in the way isn't */
 function planted(){
@@ -408,7 +411,7 @@ function step(dt){
   if(clapper){stepClapper(dt);if(clapper&&!clapper.done)return}
   if(mode=='play'||mode=='win'||mode=='scene'){
     if(mode=='play')Run.time+=dt;else winT+=dt;
-    if(L.nets.length){for(const n of L.nets)n.t+=dt;L.nets=L.nets.filter(n=>n.t<1.5)}if(L.waves.length){for(const w of L.waves)w.t+=dt;L.waves=L.waves.filter(w=>w.t<.7)}
+    if(L.nets.length){for(const n of L.nets)n.t+=dt;L.nets=L.nets.filter(n=>n.keep||n.t<(n.slow?2:1.5))}if(L.waves.length){for(const w of L.waves)w.t+=dt;L.waves=L.waves.filter(w=>w.t<.7)}
     if(L.rings){for(const r of L.rings)r.t+=dt;L.rings=L.rings.filter(r=>r.t<1.6)}
     if(L.carol){L.carol.t+=dt;if(L.carol.t>1.3)L.carol=null}
     stepPlats(dt);stepPlayer(dt);if(P.fell||P.cut){camera(dt);return}

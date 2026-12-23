@@ -12,8 +12,8 @@ function hurry(){if(typeof UI!='undefined'&&UI.giftOpen){UI.giftDone();return}Di
 function*gift(k,x,y){
   film(1);P.vx=0;L.zoom=1.35;const g=L.gift={k,x0:x,y0:y,u:0};Snd.fx.power();yield .35;
   for(let u=0;u<1;u+=1/52){g.u=smooth(u);yield 1/60}
-  g.u=1;Snd.fx.gold();flash=.6;P.happy=1.4;P.sq=.35;puff(P.x,P.y-70,GOLD,26,400);puff(P.x,P.y-70,PINK,16,300,1);save.can[k]??=Date.now();Run.net=nets();persist();yield .55;L.gift=null;
-  if(typeof UI!='undefined'){UI.gift(k);yield ()=>!UI.giftOpen}
+  g.u=1;Snd.fx.gold();flash=.6;P.happy=1.4;P.sq=.35;puff(P.x,P.y-70,GOLD,26,400);puff(P.x,P.y-70,PINK,16,300,1);const had=save.can[k];save.can[k]??=Date.now();Run.net=nets();persist();yield .55;L.gift=null;
+  if(!had){UI.gift(k);yield ()=>!UI.giftOpen}
   L.zoom=1;film(0);
 }
 /* a postcard. He waits until his feet are on the ground, and then they read it together */
@@ -186,7 +186,7 @@ const STORY=[
 /* ================= 6. the one I didn't finish ================= */
 {
  begin(cur){
-  const w=Math.ceil(L.x*4),c=L.mask=document.createElement('canvas');c.width=w;c.height=42*4;L.maskY=-22;/* one mask pixel is 12 world pixels; the top row is 22 tiles above the base view */
+  const w=Math.ceil(L.x*4),c=L.mask=document.createElement('canvas');c.width=w;c.height=58*4;L.maskY=-22;/* one mask pixel is 12 world pixels; the top row is 22 tiles above the base view */
   for(const k of L.inks)if((k.x+k.n)*T<P.x+T)this.finishInk(k);
   if(Run.mark){const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,P.x/12,c.height)}
   if(St.cold&&!St.warm&&Four.b)Four.b.ride=1;if(St.duck)this.makeDuck(1);if(St.warm)L.dawn=1;
@@ -194,6 +194,7 @@ const STORY=[
  },
  finishInk(k){k.i=k.n;k.done=1;if(k.oops)return;for(let j=0;j<k.n;j++)setCell(k.x+j,k.y,4)},
  step(dt){
+  if(L.leap&&!St.leapt&&!L.falling&&mode=='play'&&!P.ground&&P.x>L.leap[0]+4&&P.x<L.leap[1]-T&&P.y>L.leap[2]+T*2.1){L.falling=1;const S=this;act(()=>S.plunge())}
   /* colour spreads from wherever he has been */
   L.mt=(L.mt||0)-dt;if(L.mt<=0){L.mt=.045;const q=L.mask.getContext('2d'),x=P.x/12,y=(P.y-44-L.maskY*T)/12,s=L.brush??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d');k.fillStyle=rad(k,32,32,32,'#fff','#ffffffb0','#ffffff00');k.fillRect(0,0,64,64);return c})();
    q.globalAlpha=.5;q.drawImage(s,x-14,y-13,28,28);q.globalAlpha=.07;q.drawImage(s,x-30,y-26,60,56);q.globalAlpha=1}
@@ -235,7 +236,20 @@ const STORY=[
  },
  safe(){if(St.safe)return;St.safe=1;L.hard=0;if(L.er)L.er.on=2;Snd.track(null,0,.6);saveMark(1);act(function*(){Dir.chop();yield .3;Dir.line('off',{must:1});yield hush;yield 1.2;Snd.track('paper',.4,1);Dir.line('breathe')})},
  /* the end of the page: nothing to stand on, and somebody with a pencil */
- leap(){if(St.leapt)return;act(function*(){save.can.net??=Date.now();Run.net=Math.max(1,Run.net);yield hush;Dir.line('edge',{must:1});yield hush;yield .3;Dir.line('leap',{must:1});yield ()=>L.nets.length||P.x>L.leap[1]-T;St.leapt=1;Run.said.leapt=1;yield .75;Dir.line('caught',{must:1});yield ()=>P.ground&&P.x>L.leap[0]+T*4;yield .3;yield*gift('net',P.x-160,P.y-260);saveMark(1)})},
+ leap(){if(St.leapt)return;act(function*(){yield hush;if(L.falling)return;Dir.line('edge',{must:1});yield ()=>hush()||L.falling;if(L.falling)return;yield .3;Dir.line('leap',{must:1});for(let n=0;n<3&&!L.falling;n++){const at=t+11;yield ()=>L.falling||t>at;if(!L.falling)Dir.line('leap2',{must:1})}})},
+ /* he falls through nothing at all, for quite a long time, and then there is a line under him */
+ *plunge(){
+  const[x0,x1,y1]=L.leap,X=x0+T*6.5;let v=cl(P.vy,140,460);Dir.chop();Snd.track(null,0,.35);Snd.fx.dive();film(1);Object.assign(P,{glide:0,plant:0,boost:0,hook:null,n:0,carry:null,drift:0});
+  L.cam={get x(){return P.x-sceneV.w*.5},get y(){return P.y-70-sceneV.top-sceneV.h*.44}};L.camK=3.4;L.zoom=1.15;P.force={wow:1,lx:.2,ly:.9};
+  P.puppet=dt=>{v+=(150-v)*Math.min(1,dt*2.2);P.vy=v;P.y+=v*dt;P.x+=(X-P.x)*Math.min(1,dt*1.2);P.vx=0;P.ground=0;P.air+=dt;P.spin+=dt*2.4;P.sq+=(0-P.sq)*Math.min(1,dt*8)};
+  yield 1.2;Dir.line('wait',{must:1});yield .5;const n={x:X,y:P.y+T*4.2,t:0,slow:1.1,keep:1,sag:0};L.nets.push(n);for(let k=0;k<20;k++){Snd.fx.scratch();yield .05}yield ()=>P.y>=n.y-4;
+  P.y=n.y;P.sq=.45;P.force={lx:0,ly:-.7};Snd.fx.spring();Snd.fx.land();jolt(.12,.03);navigator.vibrate?.(40);puff(P.x,n.y,'#3b4149',10,180);const hit=t;
+  P.puppet=dt=>{const a=t-hit;n.sag=Math.sin(a*11)*26*Math.exp(-a*3.4)+(a<9?4:0);P.x+=(n.x-P.x)*Math.min(1,dt*12);P.y=n.y+n.sag;P.vx=P.vy=0;P.ground=1;P.air=0;P.sq+=(0-P.sq)*Math.min(1,dt*9)};
+  yield 1.1;Dir.line('caught',{must:1});yield hush;yield .5;St.leapt=1;Run.said.leapt=1;P.force=null;yield*gift('net',P.x+150,P.y-230);film(1);
+  /* and up again, on the same line */
+  Snd.track('paper',1,.2);Snd.fx.power();const sx=n.x,sy=n.y;for(let u=0;u<1;u+=1/165){const k=smooth(u);n.x=lerp(sx,x1-T*.4,k*k*(3-2*k));n.y=lerp(sy,y1-2,1-(1-k)**1.7);if(u*165%9<1)puff(n.x+R(-90,90),n.y+8,pick([PINK,GOLD,'#9fd4f2']),2,70);Snd.fx.rise(u);yield 1/60}
+  n.keep=0;n.t=1.4;Object.assign(P,{puppet:null,x:x1,y:y1,sx:x1,sy:y1,vx:0,vy:0,ground:1,happy:1.2});L.cam=null;L.camK=null;L.zoom=1;film(0);Snd.fx.gold();saveMark(1);
+ },
  dawn(){if(St.warm)return;act(function*(){
    L.dawn=.02;Dir.line('dawn');Snd.grow(.8);yield hush;yield .8;film(1);const b=Four.b;if(b){b.ride=0;b.rest=0;b.chill=1;b.post=[P.x+70,P.y-150]}Dir.line('fourup');yield 2.6;if(b){b.chill=0;puff(b.x,b.y,GOLD,16,260,1)}Snd.fx.power();yield hush;St.warm=1;if(b)b.post=null;Snd.grow(1);film(0)})}
 },

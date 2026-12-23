@@ -231,7 +231,7 @@ function drawHero(q){
   if(P.swim){q.save();q.beginPath();q.rect(P.x-200,P.y-400,400,L.water+8-P.y+400);q.clip();guy(q,p);q.restore();q.globalAlpha=.4;guy(q,p);q.globalAlpha=1}else guy(q,p);
   const f=Four.b;if(f){bee(q,{...f,on:f.on,s:1.05});if(L.mirror)stamp(q,glow('#ffe27a',40),f.x,f.y)}
   /* a line, drawn in a hurry */
-  for(const n of L.nets){const k=cl(n.t*8,0,1),w=170,x=n.x-w/2,y=n.y+5+Math.sin(Math.min(n.t,.5)*TAU*2)*9*Math.exp(-n.t*4);q.globalAlpha=1-smooth(cl((n.t-.8)/.7,0,1));line(q,'#fffdf4',12,x,y,x+w*k*.5,y+3,x+w*k,y-1);line(q,'#3b4149',4.4,x,y,x+w*k*.5,y+3,x+w*k,y-1);for(let i=0;i<w*k-8;i+=13)line(q,'#3b4149',1.8,x+i+3,y+3,x+i+10,y+13);if(n.t<.5)pencil(q,x+w*k,y,.5+Math.sin(t*40)*.05);q.globalAlpha=1}
+  for(const n of L.nets){const k=cl(n.slow?n.t/n.slow:n.t*8,0,1),w=n.slow?230:170,x=n.x-w/2,y=n.y+5+(n.slow?n.sag||0:Math.sin(Math.min(n.t,.5)*TAU*2)*9*Math.exp(-n.t*4));q.globalAlpha=n.keep?1:1-smooth(cl((n.t-(n.slow?1.4:.8))/.6,0,1));line(q,'#fffdf4',12,x,y,x+w*k*.5,y+3,x+w*k,y-1);line(q,'#3b4149',4.4,x,y,x+w*k*.5,y+3,x+w*k,y-1);for(let i=0;i<w*k-8;i+=13)line(q,'#3b4149',1.8,x+i+3,y+3,x+i+10,y+13);if(n.t<(n.slow?n.slow+.25:.5))pencil(q,x+w*k,y,.5+Math.sin(t*40)*.05);q.globalAlpha=1}
   const o=L.gift;if(o){const x=lerp(o.x0,P.x,o.u),y=lerp(o.y0,P.y-88,o.u)-Math.sin(o.u*Math.PI)*80;q.save();q.translate(x,y);if(!calm){q.rotate(t*.5);for(let i=0;i<9;i++){q.rotate(TAU/9);q.fillStyle='#fff3a83c';poly(q,0,0,150,-17,150,17);q.fill()}}q.restore();stamp(q,glow('#ffe27a',110),x,y,1+Math.sin(t*6)*.08);badgeOf(q,o.k,x,y,1.15)}
 }
 

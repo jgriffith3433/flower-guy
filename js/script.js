@@ -188,6 +188,8 @@ const LINES=[
  breathe:'You can breathe out now.|You were holding it. I could hear you not breathing.',
  edge:'And that\u2019s the end of the page. There\u2019s nothing past here. I never even drew any air.',
  leap:'Jump.||I\u2019ll catch you.',
+ leap2:'Go on. I\u2019ve got the pencil right here.',
+ wait:'Wait. Wait, wait, wait.',
  caught:'Got you.||I\u2019ve always got you. I should have said that earlier.',
  dawn:'It\u2019s getting light.',
  fourup:'She\u2019s moving.|Four?||There she is.',
