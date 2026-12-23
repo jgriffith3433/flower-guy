@@ -513,7 +513,7 @@ function drawTitle(q,v){
   put('gary',-.36,(x,y)=>snail(q,{x:x+Math.sin(t*.05)*30,y,gary:1,d:1}));if(save.trueEnd){q.save();q.translate(cx+w*.36,gy+2);q.scale(1.25,1.25);director(q,{bloom:1,happy:1,lx:-1});q.restore()}
   if(mode!='credits'){
     /* upright he stands over his name. Sideways he stands next to it */
-    const wide=v.w>v.h,s=wide?Math.min(v.h/880,v.w/1240):Math.min(v.h/1240,v.w/720),X=wide?v.w*.215:cx,Y=v.top+v.h*(wide?.4:v.h>v.w*1.9?.38:.345),b=calm?0:Math.sin(t*1.8)*8;faceLook.at=[X/v.w,(Y-v.top)/v.h,s*300/v.h];
+    const wide=v.w>v.h,s=wide?Math.min(v.h/880,v.w/1240):Math.min(v.h/1240,v.w/720)*(v.h>v.w*1.9?1:.9),X=wide?v.w*.215:cx,Y=v.top+v.h*(wide?.4:v.h>v.w*1.9?.38:.28),b=calm?0:Math.sin(t*1.8)*8;faceLook.at=[X/v.w,(Y-v.top)/v.h,s*300/v.h];
     q.save();q.translate(X,Y);q.scale(s,s);q.translate(-372,-505);
     q.beginPath();q.moveTo(298,570+b);q.lineTo(290,628+b);q.bezierCurveTo(335,700,362,765,362,830);q.bezierCurveTo(362,900,318,950,262,995);q.lineTo(150,1500);q.lineTo(700,1500);q.lineTo(575,995);q.lineTo(457,882);q.lineTo(510,768);q.lineTo(395,763);q.lineTo(395,622+b);q.lineTo(450,570+b);q.closePath();q.lineJoin='miter';q.strokeStyle='#fff';q.lineWidth=26;q.stroke();q.fillStyle=SAGE;q.fill();
     q.translate(0,b);const px=(pointer.x*v.w-X)/v.w*2.4,py=(v.top+pointer.y*v.h-Y)/v.h*2.4,look=t-pointer.at<6;faceLook.x+=((look?cl(px,-1,1):Math.sin(t*.5)*.4)-faceLook.x)*.12;faceLook.y+=((look?cl(py,-1,1):0)-faceLook.y)*.12;

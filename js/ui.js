@@ -75,12 +75,14 @@ const UI=(()=>{
   }
   function title(){
     mode='title';cine=lock=0;acts=[];Aud.clear();Dir.hush();ready(titleI=titlePlace());Snd.track('title',.35);Snd.place(SCENES[titleI].amb);const c=save.cur,pc=complete();if(pc>=100){award('every');React.from('every',0,{gap:0,p:2})}
-    open('title',el('div.menu',{},el('h1',{html:logoSVG(!greeted)}),el('div.sub.type',{},'The Director\u2019s Cut'+(save.open>1?' \u00b7 '+pc+'%':'')),el('div.row.gifts',{},daily(),save.news>0&&save.news<4?btn('What\u2019s new',news,'daily new'):null),
+    open('title',el('div.menu',{},el('h1',{html:logoSVG(!greeted)}),el('div.sub.type',{},'The Director\u2019s Cut'+(save.open>1?' \u00b7 '+pc+'%':'')),(gifts=>el('div.row.gifts',{},gifts.length?gifts:noteOf()))([daily(),save.news>0&&save.news<4?btn('What\u2019s new',news,'daily new'):null].filter(Boolean)),
       btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():!save.aud&&save.open<2?go(AUD):start(Math.min(7,save.open)-1),'b.go'),
       el('div.row',{},btn('Scenes',scenes),save.open>1||save.purse>24?shedBtn(null):null,btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)))));
     if(!greeted){greeted=1;setTimeout(()=>mode=='title'&&Snd.fx.bloom(),640);if(save.news<4){if(save.news)save.news++;else setTimeout(()=>mode=='title'&&pop.className=='title'&&news(),1900)}
       if(save.news&&save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(backLine(Date.now()-lastSeen),{p:2}),900)}
   }
+  /* a sticky note, from him */
+  function noteOf(){const n=noteNow();if(!n)return null;const[need,what]=NOTES[n.k];return el('p.note'+(n.done?'.ok':''),{},el('small',{},'Today\u2019s note'),el('b',{},what),need>1&&!n.done?el('i',{},noteGot()+' of '+need):n.done?el('i',{},'Done'):el('i',{},'+'+NOTEPAY+' hearts'))}
   /* what has been built since somebody last played */
   function news(){
     save.news=Math.max(1,save.news);persist();const pages=[0,1,2,3,4,5].filter(i=>Book.has(i)&&!save.pages?.[i]).length,read=(i=0)=>i>5?slate(title,1):Book.between(i,()=>read(i+1)),cards=[0,1,2,3,4,5,6].filter(cardNear).length;
@@ -161,7 +163,7 @@ const UI=(()=>{
   function pause(again){
     if(giftBox||Aud.box?.isConnected){saveNow();return}                            // a card is waiting to be read: that is already a pause
     if(mode=='play'){mode='pause';pausedAt=Date.now();save.stats.pauses++;Dir.chop();letGo();saveNow()}else if(mode!='pause'&&!again)return;from='pause';
-    open('',el('div.menu',{},el('h1',{},'Paused'),btn('Keep going',resume,'b.go'),el('div.row',{},btn('Scrapbook',()=>book()),btn('Settings',()=>settings(()=>pause(1)))),el('div.row',{},Run?.i==AUD?null:btn('Last mark',()=>{close();mode='play';P.pet=0;Run.takes--;Run.cuts--;cut('again')}),btn('Leave the set',()=>{saveNow();from='title';leave()}))));
+    open('',el('div.menu',{},el('h1',{},'Paused'),Run?.i==AUD?null:noteOf(),btn('Keep going',resume,'b.go'),el('div.row',{},btn('Scrapbook',()=>book()),btn('Settings',()=>settings(()=>pause(1)))),el('div.row',{},Run?.i==AUD?null:btn('Last mark',()=>{close();mode='play';P.pet=0;Run.takes--;Run.cuts--;cut('again')}),btn('Leave the set',()=>{saveNow();from='title';leave()}))));
   }
   function resume(){close();from='title';mode='play';letGo();const s=(Date.now()-pausedAt)/1e3;Snd.sleep(false);if(awayT){const a=awayT;awayT=0;React.from('away',a,{gap:0,p:2});return}if(s>4&&s<900)React.from('paused',s,{gap:0,p:2,chance:.75})}
   /* a mark is only saved at marks, so note what has been found since */
@@ -197,13 +199,14 @@ const UI=(()=>{
   /* numbers that count up to where they are going */
   function tally(node,from,to,ms,wait=0){if(calm||from==to)return;const t0=performance.now()+wait;let was=-1;node.textContent=from;(function go(){if(!node.isConnected)return;const k=cl((performance.now()-t0)/ms,0,1),n=Math.round(lerp(from,to,1-(1-k)**2));if(n!=was){node.textContent=n;if(was>=0&&k<1)Snd.fx.heart(Math.floor(k*12));was=n}if(k<1)requestAnimationFrame(go);else node.textContent=to})()}
   function results(){
+    save.stats.wraps=(save.stats.wraps||0)+1;if(!Run.hits&&!Run.cuts)save.stats.whole=(save.stats.whole||0)+1;
     quote=verdict(L.decor.length?Run.blooms/L.decor.length:1);const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';
     open('',el('div.card',{style:'width:min(100%,780px)'},el('div.done',{},el('div.pola',{},sh?el('img',{src:sh.u,alt:'The moment the scene ended'}):null,'Scene '+(i+1)+', take '+Run.takes),
       el('div',{},el('h2',{},'Cut. Print it.'),el('p.say',{},verdict(b)),el('div.stats',{},stat(Run.hearts,Run.newBest?'hearts, a best':'hearts'),stat(Math.round(b*100)+'%','in bloom'),stat(clock(Run.time),'on film'),stat(Run.takes,Run.takes==1?'take':'takes')),el('div.finds',{},finds(v,i),el('span.purse',{html:HEARTSVG(RED,18)+'<i>'+save.purse+'</i> to spend'})),
         (()=>{const n=CARDFOR.map((m,i)=>i).filter(cardNear);return n.length?el('p.tip',{html:ENVELOPE(1,20)+'A postcard is within reach in scene '+(n[0]+1)}):null})(),
         el('div.row',{},i<6?btn('Next',()=>onward(i),'b.go'):btn('Title',leave,'b.go'),shedBtn(after(i)),btn('Photo',sharePhoto),btn('Again',()=>go(i)),btn('Menu',leave))))));
     {const h=pop.querySelector('.stats b'),p=pop.querySelector('.purse i');if(h)tally(h,0,Run.hearts,900,350);if(p)tally(p,Math.max(0,save.purse-Run.hearts),save.purse,1100,900)}
-    if(b>=.995)React.from('allbloom',0,{gap:0,p:2});else if(!Run.hits)React.from('clean',0,{gap:3});
+    noteTick();if(b>=.995)React.from('allbloom',0,{gap:0,p:2});else if(!Run.hits)React.from('clean',0,{gap:3});
   }
 
   /* ---------- credits, made out of how the player actually played ---------- */

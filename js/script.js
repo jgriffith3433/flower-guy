@@ -297,6 +297,7 @@ const POOL={
  spare:['I\u2019ll stand underneath this time.','Go on. I\u2019m underneath. I\u2019ve got the pencil.','Still here. Still underneath.'],
  sewn:['I\u2019ve sewn on an extra petal. Don\u2019t tell anyone.','And one more. You\u2019re mostly petal now.'],
  news:['You were gone, so I built a greenhouse. And I\u2019ve lost my sketchbook. If you find it, don\u2019t.','We did some work on the place while you were away. He helped. That\u2019s why it took so long.'],
+ note:['You did the note. Nobody does the notes.','That was my note. I wrote it on a napkin, and you did it.','Note done. I\u2019ve put a tick next to it. I enjoyed that very much.','You read the note, and then you did the note. I may have to sit down.'],
  daily:['He saved those for you.|He wanted me to say that they were from me.','You came back. There\u2019s a small payment for that.','More hearts. I don\u2019t know where he gets them. I\u2019ve stopped asking.','You\u2019re becoming a habit. A good one, like stretching.'],
  every:['That\u2019s one hundred percent. That\u2019s everything there is.||Do you want to see the airing cupboard?'],
  take:[
@@ -432,6 +433,19 @@ function backLine(ms){
  if(m<1440)return'You came back. He pretended not to notice.';
  return plural(d,'day')+'. He counted. I told him you were busy.';
 }
+
+/* ---------- one small note a day, out of things the game counts anyway: how many, and what to do ---------- */
+const NOTES={
+ blooms:[40,'Open 40 flowers'],
+ hearts:[90,'Pick up 90 hearts'],
+ bites:[8,'Bite 8 bells'],
+ bops:[6,'Bounce on 6 heads'],
+ float:[30,'Float for 30 seconds'],
+ jumps:[90,'Jump 90 times'],
+ still:[20,'Stand still for 20 seconds'],
+ wraps:[2,'Finish 2 scenes'],
+ whole:[1,'Finish a scene without losing a petal']
+},NOTEPAY=30;
 
 /* ---------- the scrapbook ---------- */
 const FLOWERS={

@@ -14,7 +14,7 @@ const freshSave=()=>({
   intro:0,done:0,trueEnd:0,
   pages:{},                      // which pages of the sketchbook have been turned
   news:9,                        // below 4: there is something new they haven't been told about
-  day:'',streak:0,               // when he last gave them their hearts for coming back
+  day:'',streak:0,note:null,     // when he last gave them their hearts for coming back, and today's note
   aud:0,sig:null                 // the audition: 1 skipped, 2 got the part. And how the contract was signed
 });
 let save=freshSave();
@@ -48,4 +48,12 @@ function complete(){
 const today=(d=0)=>{const x=new Date(Date.now()-d*864e5);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
 const dailyDue=()=>save.open>1&&save.day!=today()?Math.min(40,15+5*(save.day==today(1)?save.streak||0:0)):0;
 function takeDaily(){const n=dailyDue();if(!n)return 0;save.streak=save.day==today(1)?(save.streak||0)+1:1;save.day=today();save.purse+=n;persist(1);return n}
+/* today's note counts from where the numbers stood when he wrote it */
+function noteNow(){
+  if(save.open<2)return null;const d=today();
+  if(save.note?.d!=d||!NOTES[save.note.k]){const ks=Object.keys(NOTES);let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))%9973;save.note={d,k:ks[h%ks.length],from:0,done:0};save.note.from=save.stats[save.note.k]||0;persist()}
+  return save.note;
+}
+const noteGot=()=>{const n=noteNow();return n?cl(Math.floor((save.stats[n.k]||0)-n.from+1e-6),0,NOTES[n.k][0]):0};
+function noteTick(){const n=noteNow();if(!n||n.done||noteGot()<NOTES[n.k][0])return 0;n.done=1;save.purse+=NOTEPAY;persist(1);UI.toast('+'+NOTEPAY+' hearts','Today\u2019s note: done');Snd.fx.gold();React.from('note',0,{gap:.5,p:2});return 1}
 const reelTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.reel?1:0),0);
