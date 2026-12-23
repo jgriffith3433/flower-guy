@@ -61,7 +61,7 @@ function saveMark(quiet){
 }
 
 /* ================= small effects ================= */
-function puff(x,y,c,n,sp=220,kind=0){if(SIM)return;if(L?.quietBits)n=Math.ceil(n/2);for(let i=0;i<n;i++){const a=R(0,TAU),s=R(.3,1)*sp;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,l:R(.35,.8),c,r:R(5,10),a,k:kind,g:520})}if(bits.length>240)bits.splice(0,bits.length-240)}
+function puff(x,y,c,n,sp=220,kind=0){if(SIM)return;n=Math.ceil(n*(L?.quietBits?.35:.55));for(let i=0;i<n;i++){const a=R(0,TAU),s=R(.3,1)*sp;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,l:R(.35,.8),c,r:R(5,10),a,k:kind,g:520})}if(bits.length>240)bits.splice(0,bits.length-240)}
 const say=(x,y,s,c='#fff',l=1)=>{if(!SIM)pops.push({x,y,s,c,l})};
 function gain(n,x,y){
   if(SIM)return;

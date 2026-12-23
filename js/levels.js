@@ -66,8 +66,10 @@ function build(i){
   const busy=[...L.pots.flatMap(p=>[p.x-T,p.x,p.x+T]),...L.props.filter(p=>p.k=='finish'||p.k=='sunbeam').flatMap(p=>[p.x-T*1.4,p.x-T*.7,p.x,p.x+T*.7,p.x+T*1.4]),...L.thorns.map(h=>h.x+T/2),...L.springs.map(q=>q.x),...L.flags.map(q=>q.x)],no=(x,y)=>busy.some(q=>Math.abs(q-x)<T*.8);
   for(let x=1;x<L.x-1;x++){const c=L.col[x];if(!c)continue;
     for(let y=0;y<c.length;y++){if(L.rooms.some(r=>x>=r.x&&x<r.x+r.n&&y+1>=r.y&&y+1<r.y+r.m))continue;if(c[y]!=1||c[y+1]||c[y+2]||(c[y+1]==null&&L.bare?.(x,y+1)))continue;
-      for(let j=0;j<2;j++){const r=rnd(x*2+j+i*77+y),px=(x+.2+j*.5+r*.2)*T,thin=L.thin?.(x)??.3;if(r<thin||no(px))continue;
-        const set=L.flora?.(x,y+1)||KINDS[i];L.decor.push({x:px,y:(ROWS-1-y)*T,k:set[Math.floor(rnd(x*5+j*3+i)*set.length)],s:.72+rnd(x+j*9)*.5,b:0,push:0,tilt:(rnd(x*3+j)-.5)*.5})}}}
+      /* in beds, mostly of one kind, with bare grass in between: something for the eyes to rest on */
+      const bed=Math.floor((x+rnd(i*9+y)*6)/6),lush=rnd(bed*7.3+i*31+y),own=rnd(bed*3.1+i*17+y);
+      for(let j=0;j<2;j++){const r=rnd(x*2+j+i*77+y),px=(x+.2+j*.5+r*.2)*T,thin=Math.max(L.thin?.(x)??0,L.zones.some(z=>z.k=='small'&&x>z.a&&x<z.b)?(lush<.4?.97:.74):lush<.3?.93:.46);if(r<thin||no(px))continue;
+        const set=L.flora?.(x,y+1)||KINDS[i],kin=rnd(x*5+j*3+i);L.decor.push({x:px,y:(ROWS-1-y)*T,k:set[Math.floor((kin<.22?kin/.22:own)*set.length)],s:.72+rnd(x+j*9)*.5,b:0,push:0,tilt:(rnd(x*3+j)-.5)*.5})}}}
   if(L.water&&!L.mirror)for(let x=2;x<L.x;x++){if(!L.col[x]?.length&&rnd(x*3)>.62&&!L.plats.some(m=>m.k=='pad'&&x*T>m.x-60&&x*T<m.x+m.w+20))L.decor.push({x:(x+.5)*T,y:L.water+8,k:'waterlily',s:.8+rnd(x)*.4,b:0,push:0,tilt:0})}
   for(const f of L.decor)if(L.zones.some(z=>z.k=='small'&&f.x>z.a*T&&f.x<z.b*T)){f.s*=f.k=='waterlily'?2.6:1.9+rnd(f.x)*1.7;f.big=1}else if(L.zones.some(z=>z.k=='dream'&&f.x>z.a*T&&f.x<z.b*T)){f.k=WILD[Math.floor(rnd(f.x)*WILD.length)];f.s*=1.5}
   L.total=L.hearts.length;

@@ -33,14 +33,15 @@ function grabRose(E,i){
 }
 
 /* ================= what it looks like ================= */
+const RIM='#6b6478';                                         // the light from the stage, on the backs of their heads
 const roseSpr=()=>spr('throwrose',90,150,q=>{q.translate(45,45);line(q,'#fff',13,0,20,-5,60,2,94);line(q,'#3f9a50',6,0,20,-5,60,2,94);for(const[x,y,a]of[[-3,52,-.7],[2,66,.7]]){q.save();q.translate(x,y);q.rotate(a);snip(q,new Path2D('M0 0C6 -14 24 -14 30 0C24 10 6 10 0 0Z'),'#5fb25a',5);q.restore()}q.drawImage(bloomSpr('paperrose'),-44,-46,88,88)});
 /* somebody's head, from behind. Everybody came */
 const headSpr=k=>spr('bg4head'+k,150,170,q=>{
   q.translate(75,80);const c=['#26324a','#3a2a44','#243c38','#40302a','#2c2c48'][k%5],p=new Path2D('M-46 90C-52 20 -44 -22 0 -24C44 -22 52 20 46 90Z');
-  if(k==0){for(const s of[-1,1])snip(q,new Path2D(`M${s*24-17} -24a17 17 0 1 0 34 0a17 17 0 1 0 -34 0`),c,7)}else if(k==1){for(const s of[-1,1]){line(q,'#ffffff',9,s*12,-20,s*18,-46,s*28,-54);line(q,c,4.5,s*12,-20,s*18,-46,s*28,-54);q.fillStyle='#fff';el(q,s*28,-54,8,8);q.fillStyle=c;el(q,s*28,-54,5,5)}}
-  else if(k==2){for(let i=0;i<9;i++){const a=i/9*TAU;snip(q,new Path2D(`M${Math.cos(a)*32} ${Math.sin(a)*32-4}m-17 0a17 17 0 1 0 34 0a17 17 0 1 0 -34 0`),c,7)}q.fillStyle=c;for(let i=0;i<9;i++){const a=i/9*TAU;el(q,Math.cos(a)*32,Math.sin(a)*32-4,17,17)}}
-  else if(k==3){snip(q,new Path2D('M-38 -14C-36 -52 36 -52 38 -14Z'),'#8a6a1e',7)}else{for(const s of[-1,1])snip(q,new Path2D(`M${s*14} -20L${s*22} -60L${s*34} -58L${s*30} -14Z`),c,7)}
-  snip(q,p,c,8);if(k==3){q.fillStyle='#b98e2a';q.fill(new Path2D('M-38 -14C-36 -52 36 -52 38 -14Z'))}q.fillStyle='#ffffff14';el(q,-16,14,14,30,.2)},1.4);
+  if(k==0){for(const s of[-1,1])snip(q,new Path2D(`M${s*24-17} -24a17 17 0 1 0 34 0a17 17 0 1 0 -34 0`),c,4,RIM)}else if(k==1){for(const s of[-1,1]){line(q,RIM,7,s*12,-20,s*18,-46,s*28,-54);line(q,c,4.5,s*12,-20,s*18,-46,s*28,-54);q.fillStyle=RIM;el(q,s*28,-54,6.6,6.6);q.fillStyle=c;el(q,s*28,-54,5,5)}}
+  else if(k==2){for(let i=0;i<9;i++){const a=i/9*TAU;snip(q,new Path2D(`M${Math.cos(a)*32} ${Math.sin(a)*32-4}m-17 0a17 17 0 1 0 34 0a17 17 0 1 0 -34 0`),c,4,RIM)}q.fillStyle=c;for(let i=0;i<9;i++){const a=i/9*TAU;el(q,Math.cos(a)*32,Math.sin(a)*32-4,17,17)}}
+  else if(k==3){snip(q,new Path2D('M-38 -14C-36 -52 36 -52 38 -14Z'),'#8a6a1e',4,RIM)}else{for(const s of[-1,1])snip(q,new Path2D(`M${s*14} -20L${s*22} -60L${s*34} -58L${s*30} -14Z`),c,4,RIM)}
+  snip(q,p,c,4.5,RIM);if(k==3){q.fillStyle='#b98e2a';q.fill(new Path2D('M-38 -14C-36 -52 36 -52 38 -14Z'))}q.fillStyle='#ffffff14';el(q,-16,14,14,30,.2)},1.4);
 PROP.mark=(q,p)=>{q.save();q.translate(p.x,p.y+3);q.scale(1.3,.5);q.rotate(.78);q.fillStyle='#ffe27a';q.fillRect(-24,-5,48,10);q.rotate(-1.56);q.fillRect(-24,-5,48,10);q.restore()};
 STORYART[4].mid=(f=>function(q,v,seen){f.call(this,q,v,seen);
   const E=L.encore;if(!E)return;const k=E.up,x=P.x,y=P.y,X=cam.x-60,Y=cam.y+v.top-60,h=E.b>0&&E.b<16?Math.max(0,1-(t-(E.hop||0))*3):0;

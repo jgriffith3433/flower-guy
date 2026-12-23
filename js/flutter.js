@@ -4,7 +4,7 @@
    It doesn't change back. Some of it is still there in the next scene. */
 
 const ODD=['sheep','whale','moon','house','teapot','fish','clock','jelly','boat'];
-const snip=(q,p,c,w=9)=>{q.lineJoin='round';q.strokeStyle='#fff';q.lineWidth=w;q.stroke(p);q.fillStyle=c;q.fill(p)};
+const snip=(q,p,c,w=9,e='#fff')=>{q.lineJoin='round';q.strokeStyle=e;q.lineWidth=w;q.stroke(p);q.fillStyle=c;q.fill(p)};
 const smile=(q,x,y,s=1,c='#1e1f21')=>{q.fillStyle=c;el(q,x-6*s,y,2.4*s,2.8*s);el(q,x+6*s,y,2.4*s,2.8*s);q.strokeStyle=c;q.lineWidth=2*s;q.lineCap='round';q.beginPath();q.arc(x,y+3*s,4.4*s,.3,2.84);q.stroke()};
 /* small paper wings for things that have no business flying */
 const wee=(q,x,y,s,c='#ffe3f2')=>{for(const d of[-1,1]){q.save();q.translate(x,y);q.scale(d*s,s);q.rotate(-.3);snip(q,new Path2D('M0 0C6 -26 34 -30 36 -12C36 0 14 6 0 0Z'),c,5);q.restore()}};

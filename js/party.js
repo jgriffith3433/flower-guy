@@ -37,7 +37,7 @@ function stepPins(dt){
     const d=sgn(P.vx||x-P.x||1);p.va+=d*(3.4+Math.abs(P.vx)/95);p.cool=.32;p.z=1;p.hp--;if(P.vy<-80)P.vy*=.55;Snd.fx.whack?.();jolt(.08,.03);confetti(x,y,p.hp>0?9:34);
     if(p.hp>0)spill(x,y,3);else{p.got=t;spill(x,y,12);Snd.fx.pop();Snd.fx.gold();L.hoops.push({x,y,c:GOLD,r:120,t:.1});save.stats.pins=(save.stats.pins||0)+1;ev('pinata')}}
 }
-function confetti(x,y,n){if(SIM)return;for(let i=0;i<n;i++){const a=R(0,TAU),v=R(90,360);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,l:R(.7,1.5),c:MOD[i%6],r:R(5,9),a:R(0,6),k:4,g:520})}}
+function confetti(x,y,n){if(SIM)return;n=Math.ceil(n*.6);for(let i=0;i<n;i++){const a=R(0,TAU),v=R(90,360);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,l:R(.7,1.5),c:MOD[i%6],r:R(5,9),a:R(0,6),k:4,g:520})}}
 /* papier mache: a star, a fish or a moon, covered in little paper fringes */
 const PINP=[(()=>{const p=new Path2D();for(let i=0;i<10;i++){const a=-Math.PI/2+i/10*TAU,r=i%2?21:44;p[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}p.closePath();return p})(),new Path2D('M40 0C26 -30 -16 -32 -28 -5L-46 -23C-41 -8 -41 8 -46 23L-28 5C-16 32 26 30 40 0Z'),new Path2D('M14 -42C-26 -40 -42 -14 -36 12C-30 36 -4 48 22 38C-2 30 -14 14 -12 -8C-10 -24 0 -36 14 -42Z')];
 const pinSpr=k=>spr('pin'+k,120,120,q=>{q.translate(60,60);const p=PINP[k%3];q.lineJoin='round';q.strokeStyle='#fff';q.lineWidth=11;q.stroke(p);q.save();q.clip(p);for(let r=0;r<12;r++){const y=50-r*9;q.fillStyle=MOD[(r+k*2)%6];q.fillRect(-56,y-9,112,10);q.beginPath();for(let x=-56;x<56;x+=7){q.moveTo(x,y);q.lineTo(x+3.5,y+7);q.lineTo(x+7,y)}q.fill()}q.fillStyle='#ffffff2c';el(q,-16,-20,20,14,-.6);q.restore();

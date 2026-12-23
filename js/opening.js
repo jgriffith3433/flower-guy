@@ -26,10 +26,10 @@ function prologue(){
 /* a paper hand. The tip of its finger is at 0, 0 */
 const HANDP=new Path2D('M-12 12C-12 -4 12 -4 12 12L12 50C18 44 30 46 32 54C38 50 48 52 50 60C58 56 68 62 67 72L64 104C62 124 50 134 32 134L14 134C0 134 -8 128 -16 116L-38 84C-44 74 -32 64 -24 72L-12 84Z');
 const grain=()=>spr('papergrain',256,256,q=>{const im=q.getImageData(0,0,256,256),d=im.data;for(let i=0;i<d.length;i+=4){const n=rnd(i*.37)*255;d[i]=d[i+1]=d[i+2]=n>127?255:0;d[i+3]=Math.abs(n-127)*.17}q.putImageData(im,0,0)},1);
-/* a hill, torn out of paper: a white edge, and a row of stitches */
+/* a hill, cut out of paper */
 function paperHill(q,v,y,f,c1,c2,seed_){
-  const p=new Path2D();p.moveTo(-30,v.top+v.h+40);for(let x=-30;x<=v.w+30;x+=14)p.lineTo(x,y+f(x)+(rnd(x*.13+seed_)-.5)*2.4);p.lineTo(v.w+30,v.top+v.h+40);p.closePath();
-  q.save();q.translate(0,-7);q.fillStyle='#00000026';q.fill(p);q.restore();snip(q,p,lin(q,y-40,y+260,c1,c2),11);q.save();q.setLineDash([13,10]);q.lineWidth=3;q.lineCap='round';q.strokeStyle='#ffffff8c';q.beginPath();for(let x=-30;x<=v.w+30;x+=14)q.lineTo(x,y+f(x)+17);q.stroke();q.restore();
+  const p=new Path2D();p.moveTo(-30,v.top+v.h+40);for(let x=-30;x<=v.w+30;x+=14)p.lineTo(x,y+f(x)+(rnd(x*.13+seed_)-.5)*1.2);p.lineTo(v.w+30,v.top+v.h+40);p.closePath();
+  q.save();q.translate(0,-5);q.fillStyle='#00000012';q.fill(p);q.restore();snip(q,p,lin(q,y-40,y+260,c1,c2),6,mix(c1,'#ffffff',.16));
 }
 const paperCloud=i=>spr('papercloud'+i,230,120,q=>{q.translate(115,64);const p=new Path2D();for(const[x,y,r]of[[-62,8,25],[-30,-12,35],[14,-18,39],[56,2,29],[0,14,32]])p.addPath(new Path2D(disc(x,y,r)));snip(q,p,i%2?'#f4f8ff':'#ffffff',12);q.fillStyle=lin(q,-50,46,'#ffffff','#d9e6f6');q.fill(p)});
 function drawPrologue(q,v){
@@ -39,15 +39,15 @@ function drawPrologue(q,v){
   if(day<1)for(let i=0;i<40;i++){const x=rnd(i*3)*v.w,y=v.top+rnd(i*7)*v.h*.6;q.globalAlpha=(1-day)*(.5+.5*Math.sin(t*2+i));if(i%7==0){line(q,'#ffffff50',1.4,x,v.top-9,x,y-9);spark(q,x,y,11,'#fff3b0')}else spark(q,x,y,2+rnd(i)*3,'#fff')}q.globalAlpha=1;
   /* the sun is on a stick, like everybody's */
   {const x=v.w*(wide?.8:.78),y=lerp(gy+80,v.top+v.h*(wide?.24:.2),smooth(cl(k/3.2,0,1)));line(q,'#fff',13,x,y,x+10,gy+60);line(q,'#c9985a',7,x,y,x+10,gy+60);q.save();q.translate(x,y);stamp(q,glow('#ffe9a0',190),0,0,1.1);q.rotate(calm?0:t*.12);const p=new Path2D();for(let i=0;i<=28;i++){const a=i/28*TAU,r=i%2?66:50;p[i?'lineTo':'moveTo'](Math.cos(a)*r*u,Math.sin(a)*r*u)}p.closePath();snip(q,p,lin(q,-60,60,'#ffe27a','#ffb02e'),10);q.restore();q.save();q.translate(x,y);q.fillStyle='#ffd34a';el(q,0,0,41*u,41*u);const e=seed.open>=1||k<.5?0:0;q.strokeStyle='#8a5a10';q.lineWidth=3.6;q.lineCap='round';for(const s of[-1,1]){q.beginPath();if(W>.3){q.moveTo(s*14-7,-9);q.lineTo(s*14+6,-3);q.lineTo(s*14-7,3)}else q.arc(s*14,-3,6,.2,2.9);q.stroke()}q.beginPath();if(W>.3)q.arc(0,17,7,0,TAU);else q.arc(0,6,12,.4,2.74);q.stroke();q.restore()}
-  for(let i=0;i<4;i++){const S=v.w+360,X=((i*S/4+rnd(i)*70+t*(7+W*230))%S+S)%S-180,Y=v.top+v.h*(.1+(i*.37%1)*.26)+Math.sin(t*.8+i)*5,s=(.62+rnd(i*5)*.4)*u;q.globalAlpha=.35+.65*day;line(q,'#ffffff90',1.8,X,v.top-9,X,Y-30*s);q.save();q.translate(X,Y);q.rotate(Math.sin(t*(.8+W*6)+i)*(.03+W*.08));q.drawImage(paperCloud(i%2),-115*s,-64*s,230*s,120*s);q.restore()}q.globalAlpha=1;
+  for(let i=0;i<4;i++){const S=v.w+360,X=((i*S/4+rnd(i)*70+t*(7+W*230))%S+S)%S-180,Y=v.top+v.h*(.1+(i*.37%1)*.26)+Math.sin(t*.8+i)*5,s=(.62+rnd(i*5)*.4)*u;q.globalAlpha=.35+.65*day;line(q,'#ffffff48',1.6,X,v.top-9,X,Y-30*s);q.save();q.translate(X,Y);q.rotate(Math.sin(t*(.8+W*6)+i)*(.03+W*.08));q.drawImage(paperCloud(i%2),-115*s,-64*s,230*s,120*s);q.restore()}q.globalAlpha=1;
   const dusk=(a,b)=>mix(a,b,.25+.75*day);
   paperHill(q,v,gy-118*u,x=>Math.sin(x*.011+1)*26+Math.sin(x*.027)*8,dusk('#26305e','#a6dcae'),dusk('#26305e','#7cc49a'),3);
-  for(const[fx,s]of[[.1,.9],[.24,.62],[.9,.8]]){const x=v.w*fx,y=gy-70*u;line(q,'#fff',17*s,x,y+20,x+3,y-80*s);line(q,dusk('#2e2440','#a5764a'),10*s,x,y+20,x+3,y-80*s);const p=new Path2D();for(const[a,b,r]of[[0,-128,44],[-34,-100,33],[34,-100,34],[0,-84,34]])p.addPath(new Path2D(disc(x+a*s+sway(fx*9,40),y+b*s,r*s)));snip(q,p,dusk('#2f4468','#5fb45c'),11);q.fillStyle='#ffffff20';el(q,x-12*s+sway(fx*9,40),y-132*s,20*s,14*s)}
+  for(const[fx,s]of[[.1,.9],[.24,.62],[.9,.8]]){const x=v.w*fx,y=gy-70*u;line(q,dusk('#2e2440','#a5764a'),10*s,x,y+20,x+3,y-80*s);const p=new Path2D();for(const[a,b,r]of[[0,-128,44],[-34,-100,33],[34,-100,34],[0,-84,34]])p.addPath(new Path2D(disc(x+a*s+sway(fx*9,40),y+b*s,r*s)));snip(q,p,dusk('#2f4468','#6fbb6a'),5,dusk('#3a5074','#86cb7e'));q.fillStyle='#ffffff20';el(q,x-12*s+sway(fx*9,40),y-132*s,20*s,14*s)}
   paperHill(q,v,gy-52*u,x=>Math.sin(x*.009+3)*22+Math.sin(x*.03+1)*6,dusk('#2d3a62','#7ecb74'),dusk('#22305a','#4fa55a'),7);
   /* the others. They stay where they are */
   const them=[['tulip',-.4,1.5],['daisy',-.27,1.9],['cornflower',.27,1.7],['sunflower',.41,1.55]];them.forEach(([kind,fx,s],i)=>{const x=x0+fx*Math.min(v.w,620)*(wide?1.1:1),b=cl(day*1.6-.5,0,1)*(1-.0*W);q.save();q.translate(x,gy+6);q.rotate(sway(i*2,.7));q.scale(u*s*.92,u*s*.92);drawFlower(q,{x:0,y:0,k:kind,s:1.05,b,push:0,tilt:0},{...LOOK[0],stem:dusk('#20394e','#4f9140'),leaf:dusk('#28465a','#62ab4a')},0);q.restore()});
   paperHill(q,v,gy,x=>Math.sin(x*.012)*5,dusk('#3a2c44','#9a6a44'),dusk('#1d1526','#5f3d2a'),11);
-  for(let i=0;i<46;i++){q.fillStyle=i%3?'#ffffff24':'#00000026';el(q,rnd(i)*v.w,gy+34+rnd(i*3)*v.h*.24,2+rnd(i*5)*6,2+rnd(i*7)*4)}
+  for(let i=0;i<16;i++){q.fillStyle=i%3?'#ffffff12':'#00000014';el(q,rnd(i)*v.w,gy+34+rnd(i*3)*v.h*.24,2+rnd(i*5)*6,2+rnd(i*7)*4)}
   q.save();q.translate(x0+seed.x,gy);q.scale(u,u);const hit=Math.max(0,1-(t-seed.tap)*3);
   if(!seed.feet){q.save();q.rotate(sway(5,.5));
    if(k>.4){q.lineCap='round';for(let i=0;i<5;i++){const L_=cl(k-.4,0,1)*(60+i*14),a=(i-2)*.5;line(q,'#e8cfa8',3.4-i%2,0,44,Math.sin(a)*L_*.4,50+L_*.5,Math.sin(a)*L_,50+Math.cos(a)*L_)}}
@@ -72,8 +72,8 @@ function drawPrologue(q,v){
   for(const l of seed.loose){const a=t-l.t,th=placeOf(l.i,8);if(a>2.6)continue;const X=Math.sin(th)*58+a*a*300+a*150,Y=-174-Math.cos(th)*58-a*a*40-Math.sin(a*4+l.i)*30;q.save();q.translate(X,Y);q.rotate(th+a*(2+l.i%3)+Math.sin(a*5)*.6);q.scale(.46,.46*(.6+.4*Math.abs(Math.cos(a*4+l.i))));q.drawImage(petalSpr('rose','#fff',l.h),-130,-150,260,270);q.restore()}
   q.restore();
   /* the wind, which is only paper too */
-  if(W>.05&&!calm){q.lineCap='round';for(let i=0;i<13;i++){const s=(t*(1.1+rnd(i)*.8)+rnd(i*7))%1,x=lerp(-260,v.w+100,s),y=v.top+v.h*(.12+rnd(i*3)*.62)+Math.sin(s*8+i)*16;q.globalAlpha=W*.85*Math.sin(s*Math.PI);for(const[c,w]of[['#ffffff',9],['#cfe6f6',4]]){q.strokeStyle=c;q.lineWidth=w;q.beginPath();q.moveTo(x,y);q.bezierCurveTo(x+60,y-14,x+120,y+14,x+180,y);if(i%3==0)q.arc(x+184,y-17,17,1.4,-2.6,true);q.stroke()}}
-   for(let i=0;i<12;i++){const s=(t*(.7+rnd(i*5))+rnd(i))%1,x=lerp(-40,v.w+40,s),y=v.top+v.h*(.2+rnd(i*9)*.6)+Math.sin(s*9+i)*40;q.globalAlpha=W;q.save();q.translate(x,y);q.rotate(t*5+i);q.fillStyle='#fff';el(q,0,0,12,6.5);q.fillStyle=['#8fd05a','#ffb84a','#5fae48'][i%3];el(q,0,0,9,4);q.restore()}q.globalAlpha=1}
+  if(W>.05&&!calm){q.lineCap='round';for(let i=0;i<8;i++){const s=(t*(1.1+rnd(i)*.8)+rnd(i*7))%1,x=lerp(-260,v.w+100,s),y=v.top+v.h*(.12+rnd(i*3)*.62)+Math.sin(s*8+i)*16;q.globalAlpha=W*.6*Math.sin(s*Math.PI);for(const[c,w]of[['#ffffff',5]]){q.strokeStyle=c;q.lineWidth=w;q.beginPath();q.moveTo(x,y);q.bezierCurveTo(x+60,y-14,x+120,y+14,x+180,y);if(i%3==0)q.arc(x+184,y-17,17,1.4,-2.6,true);q.stroke()}}
+   for(let i=0;i<7;i++){const s=(t*(.7+rnd(i*5))+rnd(i))%1,x=lerp(-40,v.w+40,s),y=v.top+v.h*(.2+rnd(i*9)*.6)+Math.sin(s*9+i)*40;q.globalAlpha=W;q.save();q.translate(x,y);q.rotate(t*5+i);q.fillStyle=['#8fd05a','#ffb84a','#5fae48'][i%3];el(q,0,0,9,4);q.restore()}q.globalAlpha=1}
   /* it's paper all the way through */
   {const c=grain();q.globalAlpha=.5;for(let x=0;x<v.w;x+=256)for(let y=v.top;y<v.top+v.h;y+=256)q.drawImage(c,x,y,256,256);q.globalAlpha=1}
 }
