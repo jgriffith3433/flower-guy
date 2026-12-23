@@ -31,7 +31,7 @@ You are a flower with legs. Somebody called the Director is recording a commenta
 | Plant yourself, once you have learned it | In the air, pull the left thumb straight down | In the air, down arrow, or S | In the air, stick down |
 | Pause | Button at the top right | Esc | Start |
 
-In Settings you can swap the thumbs, change how the Director talks, or turn on Perennial mode, where petals never fall off.
+In Settings you can turn the commentary off, keep it to the story, or hear everything the Director thinks. You can also swap the thumbs, or turn on Perennial mode, where petals never fall off.
 
 Tip: on a phone, use "Add to Home Screen" to play it full screen.
 

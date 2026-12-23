@@ -12,7 +12,7 @@ const Dir=(()=>{
     voice=voices.find(v=>v.name==save.set.voiceName);if(voice)return;for(const w of WISH){voice=voices.find(v=>w.test(v.name));if(voice)return}voice=voices.find(v=>/en.GB/i.test(v.lang))||voices.find(v=>/en.US/i.test(v.lang))||voices[0]||null;
   }
   if(synth){cast();synth.addEventListener?.('voiceschanged',cast)}
-  const aloud=()=>save.set.voice=='speak'&&voice&&failed<2;
+  const aloud=()=>save.set.talk&&save.set.voice=='speak'&&voice&&failed<2;
   /* long lines are broken at the ends of sentences so that each subtitle is easy to read */
   function split(s){const out=[];for(const[i,part]of s.split('|').entries()){if(!part.trim()){if(out.length)out[out.length-1].gap+=.7;continue}
     let l='';for(const m of part.trim().match(/[^.!?]+[.!?]*\s*/g)||[part]){if(l&&(l+m).length>(innerHeight>innerWidth?64:84)){out.push({s:l.trim(),gap:.06});l=m}else l+=m}out.push({s:l.trim(),gap:.42})}
@@ -24,7 +24,7 @@ const Dir=(()=>{
   function begin(o){cur=o;o.i=0;o.t=-.05;box.hidden=false;box.classList.toggle('low',o.p<2);txt.textContent='';save.stats.lines=(save.stats.lines||0)+1;if(save.stats.lines==120)award('listener')}
   function finish(){cur=null;quiet=0;if(ducked){ducked=false;Snd.duck(false)}}
   function say(s,o={}){
-    if(!s)return;if(save.set.voice=='none'&&!o.must)return;
+    if(!s||!save.set.talk&&(!o.must||o.extra))return;         // with the commentary off, only story scenes keep their words, and only as subtitles
     const n={...o,p:o.p??2,at:t,c:split(s)};
     if(cur){if(n.p>cur.p||(n.must&&cur.p<2)){silence();begin(n);return}
       if(n.p<2)return;
@@ -35,16 +35,21 @@ const Dir=(()=>{
   }
   function silence(){if(cur?.c[cur.i]?.spoken)try{synth.cancel()}catch{}cur=null}
   /* one line from the script of the scene that is playing */
-  function line(id,o={}){let s=LINES[Run.i]?.[id];if(typeof s=='function')s=s(o.n);say(s,{p:2,...o})}
+  function line(id,o={}){
+    const i=Run.i;let s=LINES[i]?.[id];if(!s)return;
+    if(save.set.talk<2&&!o.must&&!cine&&!lock&&i!=AUD){
+      const k=i+'.'+id,main=MAIN[i]?.includes(id)||i==0&&save.aud!=2&&TEACH.includes(id);
+      if(!save.set.talk||!main||save.heard[k]&&save.lv[i]?.done)return;save.heard[k]=1}
+    if(typeof s=='function')s=s(o.n);say(s,{p:2,...o})}
   function step(dt){
     if(!cur){quiet+=dt;while(q.length){const n=q.shift();if(n.must||t-n.at<7&&!(n.x!=null&&P&&Math.abs(P.x-n.x)>15*T)&&!(n.on&&!n.on())){begin(n);break}}if(!cur&&quiet>.5&&!box.hidden)box.hidden=true;return}
     const c=cur.c[cur.i];cur.t+=dt;if(cur.t<0)return;
-    if(!c.go){c.go=1;c.at=0;c.n=0;if(aloud())utter(c);else c.mute=1;if(!ducked&&save.set.voice!='off'){ducked=true;Snd.duck(true)}}
+    if(!c.go){c.go=1;c.at=0;c.n=0;if(aloud())utter(c);else c.mute=1;if(!ducked&&save.set.talk&&save.set.voice!='off'){ducked=true;Snd.duck(true)}}
     if(c.spoken&&!c.on&&cur.t>1.6){failed++;try{synth.cancel()}catch{}c.spoken=0;c.mute=1;cur.t=0}
     if(c.bad){c.bad=c.over=c.spoken=0;c.mute=1;cur.t=0}
     const want=c.cutoff?c.n:c.mute?cur.t*30:c.on?Math.max(c.at||0,(c.st??=cur.t,cur.t-c.st)*15.5):0;
     if(c.over&&!c.mute)c.n=c.s.length;
-    while(c.n<Math.min(want,c.s.length)){const ch=c.s[c.n++];if(c.mute&&save.set.voice!='off'&&save.set.voice!='none'&&c.n%3==0&&/[a-z]/i.test(ch))Snd.mumble(ch.toLowerCase(),1)}
+    while(c.n<Math.min(want,c.s.length)){const ch=c.s[c.n++];if(c.mute&&save.set.talk&&save.set.voice!='off'&&c.n%3==0&&/[a-z]/i.test(ch))Snd.mumble(ch.toLowerCase(),1)}
     let show=c.s.slice(0,Math.floor(c.n));if(c.cutoff&&!/[.!?]\s*$/.test(show))show=show.trimEnd()+'\u2014';if(txt.textContent!=show)txt.textContent=show;
     const done=c.cutoff?cur.t>c.cutoff:c.mute?c.n>=c.s.length&&cur.t>c.s.length/30+.62+c.s.length*.017:c.over||cur.t>c.s.length/8+4||c.on&&cur.t-(c.st??cur.t)>c.s.length/9+1.8;
     if(done){const g=c.gap;cur.i++;cur.t=-g;if(cur.i>=cur.c.length||c.cutoff)finish()}
@@ -66,10 +71,10 @@ const React={
   jumps:[],necks:[],turns:[],dir:0,neck:0,idle:0,saidIdle:0,play:0,far:0,once:{},
   /* the next unused line from a pool, if he isn't already talking */
   from(pool,data,o={}){
-    const a=POOL[pool],i=save.heard[pool]||0;if(!a||i>=a.length)return false;if(!Dir.free(o.gap??5)&&!(o.p>1))return false;if(o.chance&&Math.random()>o.chance)return false;
+    const a=POOL[pool],i=save.heard[pool]||0,lots=save.set.talk>1;if(!save.set.talk||!lots&&!VITAL.includes(pool)||!a||i>=a.length)return false;if(!Dir.free(o.gap??5)&&!(o.p>1))return false;if(o.chance&&Math.random()>o.chance)return false;
     save.heard[pool]=i+1;persist();const s=a[i];Dir.say(typeof s=='function'?s(data):s,{p:o.p||1});return i+1;
   },
-  count(k,n){const c=COUNTS[k],h=save.heard[k]??=0;for(const m in c)if(n>=+m&&h<+m){if(!Dir.free(4))return;save.heard[k]=+m;const s=c[m];Dir.say(typeof s=='function'?s():s,{p:1});return}},
+  count(k,n){const c=COUNTS[k],h=save.heard[k]??=0;for(const m in c)if(n>=+m&&h<+m){if(save.set.talk<2||!Dir.free(4))return;save.heard[k]=+m;const s=c[m];Dir.say(typeof s=='function'?s():s,{p:1});return}},
   line(id,wait=0){if(Run.said[id])return;Run.said[id]=1;setTimeout(()=>{if(mode=='play'&&Run)Dir.line(id)},wait*1000)},
   on(name,d){
     const i=Run?.i,S=save.stats;if(i==AUD&&mode=='play'&&name!='friend')return;       // in the audition he has a script
@@ -83,8 +88,8 @@ const React={
      case'hurt':if(P.pet==1&&this.from('onepetal',0,{gap:1.5}))break;this.from({beetle:'beetle',snail:'beetle',wasp:'wasp',thorn:'thorn',spider:'spider',mole:'mole',bag:'bag'}[d]||'',0,{gap:2.5});break;
      case'regrow':this.from('regrow',0,{chance:.6});break;
      case'gold':setTimeout(()=>React.from('gold',0,{gap:.8}),700);if(goldTotal()>=21)award('gold');checkPetals();break;
-     case'reel':award('nosy');Dir.say(REELSAY[i],{p:2,must:1});Run.said.left=1;if(reelTotal()>=7)award('archive');break;
-     case'spot':Dir.say(typeof SPOT[i]=='function'?SPOT[i]():SPOT[i],{p:2,must:1});if(spotTotal()>=7){award('fan');Dir.say(SPOTALL,{p:2,must:1})}break;
+     case'reel':award('nosy');Dir.say(REELSAY[i],{p:2,must:1,extra:1});Run.said.left=1;if(reelTotal()>=7)award('archive');break;
+     case'spot':Dir.say(typeof SPOT[i]=='function'?SPOT[i]():SPOT[i],{p:2,must:1,extra:1});if(spotTotal()>=7){award('fan');Dir.say(SPOTALL,{p:2,must:1,extra:1})}break;
      case'chain':this.from('chain',0,{gap:2});break;
      case'pitch':award('pitch');break;case'bowling':award('bowling');break;
      case'fling':if(d>=3)award('teeth');break;
@@ -126,7 +131,7 @@ const React={
     this.looked=t-pointer.look<.3?(this.looked||0)+dt:Math.max(0,(this.looked||0)-dt*.3);if(this.looked>2.2&&this.play>12&&this.from('look',0,{gap:4}))this.looked=-40;
     /* the person holding it */
     this.count('minutes',this.play/60);if(S.time>1800)award('overtime');
-    if(this.play>34&&!this.once.hour&&Dir.free(6)){this.once.hour=1;Dir.say(hourLine(),{p:1})}
+    if(save.set.talk>1&&this.play>34&&!this.once.hour&&Dir.free(6)){this.once.hour=1;Dir.say(hourLine(),{p:1})}
     if(this.play>80&&!this.once.li&&/linkedin|lnkd/i.test(document.referrer+navigator.userAgent)&&Dir.free(6)){this.once.li=1;this.from('linkedin',0,{gap:0})}
     if(others&&this.play>14&&Dir.free(4)){others=0;this.from('others',0,{gap:0,p:2})}
     if(power&&!power.charging&&power.level<.16&&this.play>20&&Dir.free(4))this.from('battery',Math.max(1,Math.round(power.level*100)),{gap:0});

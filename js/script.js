@@ -232,6 +232,12 @@ const LINES=[
  after2:'Same time tomorrow?'
 }];
 
+/* The story: what he says when the commentary is set to "Story only". It is what somebody needs to know, and what the tale can't do without.
+   Everything else in here is commentary, and is only heard by people who ask for all of it */
+const MAIN=['start move bee four gift2','start frank gift2','start harold gift2','start fall follow stand back gift2','start flip temp bosshint waiting door gift2','start four four2 colour gap eraser dawn','start follow ring s2 s4'].map(s=>s.split(' ')),TEACH=['leap','gap','stretch','bite'];
+/* the few reactions that explain something that just happened, or answer the player */
+const VITAL=['bridge','spare','sewn','news','daily','every','note','notforsale','allgrown'];
+
 /* what the people in the scenes say, in speech bubbles */
 const BUBBLES={
  frank:['She said, meet me at the pond.','Have you seen her?','Green. Damp. Perfect.','Would you give her this?'],frank2:['Any luck?'],

@@ -16,7 +16,7 @@ const src=fs.readFileSync(path.join(__dirname,'run.js'),'utf8');vm.runInThisCont
 const[i,sd]=process.env.ONE.split(',').map(Number);let r;
 try{r=vm.runInThisContext(`((i,sd)=>{
   let s=sd*7919+i*131+13;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,did=[];
-  PLAY.begin(i);DICE.set(sd*31+i);for(const k of MOVES)if(rnd()<.5)save.can[k]=1;for(const k in GROW)save.up[k]=Math.floor(rnd()*(GROW[k].max+1));P.pet=maxPet();Run.net=nets();
+  PLAY.begin(i);DICE.set(sd*31+i);for(const k of MOVES)if(rnd()<.5)save.can[k]=1;for(const k in GROW)save.up[k]=Math.floor(rnd()*(GROW[k].max+1));save.set.talk=Math.floor(rnd()*3);P.pet=maxPet();Run.net=nets();
   const G=PLAY.goal[i],t0=t;let next=t+2+rnd()*4,m=null,ms=0,held=0,bx=-1e9,bt=t,gone=0,signed=0;
   const things={
     hurt(){if(!lock&&!P.fell&&!P.cut){P.inv=0;hurt('wasp',P.x+(rnd()<.5?-9:9))}},

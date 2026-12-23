@@ -18,7 +18,7 @@ function*gift(k,x,y){
 }
 /* a postcard. He waits until his feet are on the ground, and then they read it together */
 function delivered(i){act(function*(){
-  yield ()=>P&&P.ground&&!clapper&&!P.fell&&!lock&&!cine&&mode=='play';film(1);P.happy=1;yield .35;const n=cardTotal();UI.postcard(i);yield ()=>!UI.giftOpen;yield .2;friend('iris');Dir.hush();Dir.say(CARDSAY[n-1],{p:2,must:1});yield hush;film(0);if(n==7)award('post');saveMark(1)})}
+  yield ()=>P&&P.ground&&!clapper&&!P.fell&&!lock&&!cine&&mode=='play';film(1);P.happy=1;yield .35;const n=cardTotal();UI.postcard(i);yield ()=>!UI.giftOpen;yield .2;friend('iris');Dir.hush();Dir.say(CARDSAY[n-1],{p:2,must:1,extra:1});yield hush;film(0);if(n==7)award('post');saveMark(1)})}
 const wander=(o,x,dt,v=90)=>{const d=x-o.x;if(Math.abs(d)<3)return true;o.x+=sgn(d)*Math.min(Math.abs(d),v*dt);o.f=sgn(d);return false};
 
 const STORY=[

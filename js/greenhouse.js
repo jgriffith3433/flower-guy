@@ -44,7 +44,7 @@ function drawShed(q,v){
 /* the counter */
 UI.shed=function(next){
   const{el,btn,open}=UI,first=!save.heard.shed;Shed.next=next;Shed.shown=1;
-  if(mode!='shed'){mode='shed';L=null;P=null;cine=lock=0;acts=[];Shed.k=null;Snd.track('title',.5,.6);Snd.place({birds:.05,wind:.02});if(first){save.heard.shed=1;persist();Dir.hush();Dir.say(SHED.first,{p:2,must:1})}else if(MOVES.every(k=>save.can[k])&&Object.keys(GROW).every(k=>!canGrow(k)))React.from('allgrown',0,{gap:0,p:2})}
+  if(mode!='shed'){mode='shed';L=null;P=null;cine=lock=0;acts=[];Shed.k=null;Snd.track('title',.5,.6);Snd.place({birds:.05,wind:.02});if(first){save.heard.shed=1;persist();Dir.hush();Dir.say(SHED.first,{p:2,must:1,extra:1})}else if(MOVES.every(k=>save.can[k])&&Object.keys(GROW).every(k=>!canGrow(k)))React.from('allgrown',0,{gap:0,p:2})}
   const grid=el('div.pots');
   for(const k of Object.keys(GROW)){
     const W=SHED[k],n=up(k),done=n>=GROW[k].max,shut=GROW[k].needs&&!save.can[GROW[k].needs],c=document.createElement('canvas');c.width=132;c.height=156;const q=c.getContext('2d');q.scale(2,2);q.translate(33,75);{const z=k!='net'&&done?.64:.92;q.scale(z,z)}drawPot(q,k,n);

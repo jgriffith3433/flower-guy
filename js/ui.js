@@ -151,8 +151,9 @@ const UI=(()=>{
     open('',card('Settings',goBack,el('div.scroll',{},el('div.set',{},
       slide('music','Music'),slide('sfx','Sounds'),
       navigator.audioSession?el('div.line',{},el('span',{},'Play on silent',el('small',{},'Lets you hear him when your phone is switched to silent')),seg('loud',[[0,'Off'],[1,'On']],()=>Snd.loud())):null,
-      el('div.line',{},el('span',{},'The Director',el('small',{},Dir.can?'How he does his commentary':'This browser has no voice, so he mumbles')),seg('voice',[...(Dir.can?[['speak','Out loud']]:[]),['mumble','Mumbled'],['off','Subtitles'],['none','Off']],v=>{Dir.hush();if(v!='none')Dir.say(v=='speak'?'Can you hear me? Good. That goes for both of us.':v=='mumble'?'I\u2019ll keep my voice down.':'I\u2019ll just write it down for you.',{p:2})})),
-      Dir.can&&S.voice=='speak'?el('div.line',{},el('span',{},'Recast the Director',el('small',{},'Try another of your device\u2019s voices')),btn('Next actor',()=>{const n=Dir.recast();Dir.hush();Dir.say(pick(['Hello. I\u2019m the new Director. I\u2019ve always been the Director.','I\u2019ve been replaced. By me.','This is my real voice. The other one was an impression.','Same cactus. New throat.']),{p:2,must:1});if(n)toast(n)})):null,
+      el('div.line',{},el('span',{},'Commentary',el('small',{},['Nobody talks. Story scenes keep their subtitles','He tells the story, and leaves you to play','He has opinions about everything you do'][S.talk]||'')),seg('talk',[[0,'Off'],[1,'Story only'],[2,'Everything']],v=>{Dir.hush();if(v)Dir.say(v>1?'Oh, good. Now, where was I?':'All right. I\u2019ll just tell the story.',{p:2})})),
+      S.talk?el('div.line',{},el('span',{},'His voice',el('small',{},Dir.can?'How he does his commentary':'This browser has no voice, so he mumbles')),seg('voice',[...(Dir.can?[['speak','Out loud']]:[]),['mumble','Mumbled'],['off','Subtitles']],v=>{Dir.hush();Dir.say(v=='speak'?'Can you hear me? Good. That goes for both of us.':v=='mumble'?'I\u2019ll keep my voice down.':'I\u2019ll just write it down for you.',{p:2})})):null,
+      S.talk&&Dir.can&&S.voice=='speak'?el('div.line',{},el('span',{},'Recast the Director',el('small',{},'Try another of your device\u2019s voices')),btn('Next actor',()=>{const n=Dir.recast();Dir.hush();Dir.say(pick(['Hello. I\u2019m the new Director. I\u2019ve always been the Director.','I\u2019ve been replaced. By me.','This is my real voice. The other one was an impression.','Same cactus. New throat.']),{p:2,must:1});if(n)toast(n)})):null,
       el('div.line',{},el('span',{},'Perennial mode',el('small',{},'His petals never fall off. Good for relaxing, or for small children.')),seg('perennial',[[0,'Off'],[1,'On']])),
       el('div.line',{},el('span',{},'Thumb controls',el('small',{},'Which side the stick is on')),seg('swap',[[0,'Stick left'],[1,'Stick right']],v=>document.body.classList.toggle('swap',!!v))),
       el('div.line',{},el('span',{},'Your last self',el('small',{},'Plays your best take next to you when you repeat a scene')),seg('echo',[[1,'On'],[0,'Off']])),
@@ -199,7 +200,7 @@ const UI=(()=>{
   }
 
   /* ---------- end of a scene ---------- */
-  function finish(){setTimeout(()=>{snapNow('end')},120);setTimeout(()=>{if(mode=='win')Dir.line('finish',{must:1})},500);setTimeout(()=>{if(mode=='win')results()},2500)}
+  function finish(){setTimeout(()=>{snapNow('end')},120);setTimeout(()=>{if(mode=='win')Dir.line('finish',{must:1,extra:1})},500);setTimeout(()=>{if(mode=='win')results()},2500)}
   function verdict(b){if(b>=.995)return'Every flower in the scene. Every single one.';if(!Run.cuts&&!Run.hits)return'One take, not a scratch. I didn\u2019t even sit down.';if(!Run.cuts)return'One take. We\u2019re ahead of schedule. We\u2019ve never been ahead of schedule.';if(Run.takes<4)return'Take '+Run.takes+'. That\u2019s the one we\u2019ll use.';return Run.takes+' takes. You know what they call that? Wanting to.'}
   /* numbers that count up to where they are going */
   function tally(node,from,to,ms,wait=0){if(calm||from==to)return;const t0=performance.now()+wait;let was=-1;node.textContent=from;(function go(){if(!node.isConnected)return;const k=cl((performance.now()-t0)/ms,0,1),n=Math.round(lerp(from,to,1-(1-k)**2));if(n!=was){node.textContent=n;if(was>=0&&k<1)Snd.fx.heart(Math.floor(k*12));was=n}if(k<1)requestAnimationFrame(go);else node.textContent=to})()}
@@ -226,7 +227,7 @@ const UI=(()=>{
       el('p',{},'No flowers were harmed. Several were startled.'),el('div',{},el('h2',{},'Thank you for looking.'),el('div.row',{style:'margin-top:20px'},btn('One more page',()=>Book.last(),'b.go')),el('div.row',{style:'margin-top:12px'},btn('Tell somebody',share),lastShot?btn('Photo',sharePhoto):null,btn('Back to the garden',()=>{slate(title,1)}))));
     open('credits',roll);let hold=0;pop.onwheel=pop.ontouchstart=pop.onpointerdown=()=>{hold=performance.now()+2600};const t0=performance.now();let last=t0;
     (function crawl(n){if(mode!='credits'){pop.onwheel=pop.ontouchstart=pop.onpointerdown=null;return}const d=Math.min(60,n-last||0);last=n;if(n>hold&&!calm)creep+=d*.052;else creep=pop.scrollTop;if(n>hold)pop.scrollTop=creep;requestAnimationFrame(crawl)})(t0);
-    setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1})}},calm?9000:42000);
+    setTimeout(()=>{if(mode=='credits'){Dir.say(LINES[6].after,{p:2});Dir.say(LINES[6].after2,{p:2,must:1,extra:1})}},calm?9000:42000);
   }
   /* their own name on it, the way they signed it */
   function signed(){const c=el('canvas.sig',{width:640,height:170,'aria-label':'Your signature'}),q=c.getContext('2d');signature(q,save.sig,0,0,640,170,7,'#dde288');return el('div.signed',{},el('p',{},'Starring'),c)}
