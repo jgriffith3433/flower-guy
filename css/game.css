@@ -21,8 +21,9 @@ body.paper #hud{color:var(--ink);text-shadow:0 0 5px #fff}
 #hud canvas{height:36px;width:auto;flex:none}
 #hud span{display:flex;align-items:center;gap:5px;white-space:nowrap;font-family:"Lilita One","Arial Rounded MT Bold","Arial Black",sans-serif;font-weight:900}
 #hud svg{display:block;flex:none}
-#take{margin-left:auto;font:700 14px "Courier Prime","Courier New",monospace!important;background:#1e1f2199;border-radius:9px;padding:4px 9px;gap:7px!important;text-shadow:none}
-#take::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff3b50;animation:rec 1.6s steps(2,jump-none) infinite}
+#take{margin-left:auto;font:700 14px "Courier Prime","Courier New",monospace!important;background:#1e1f2199;border-radius:9px;padding:4px 9px;gap:7px!important;text-shadow:none;animation:slate 5s both}
+@keyframes slate{0%{opacity:0}8%,76%{opacity:1}100%{opacity:0}}
+#take::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff3b50;animation:rec 1.6s steps(2,jump-none) 3}
 @keyframes rec{from{opacity:1}to{opacity:.15}}
 #pz{pointer-events:auto;width:48px;height:48px;border-radius:15px;background:#1e1f21b0;display:grid;place-items:center;flex:none}
 #saved{position:fixed;top:calc(62px + var(--t));right:calc(14px + var(--r));display:flex;align-items:center;gap:7px;background:#1e1f21b8;border-radius:12px;padding:5px 12px 5px 8px;font-size:14px;animation:saved 1.9s both;pointer-events:none}
@@ -234,7 +235,9 @@ body.book #cap{background:#1e1f21e8}@media(orientation:portrait){body.book #cap{
 /* the very smallest phones */
 @media(max-height:345px) and (orientation:landscape){#pop.title .menu{width:79%}.menu .row .b{padding:0 8px;font-size:13.5px;min-height:44px}.logo{width:min(94%,calc((100vh - 232px)*3.85))}.done{padding:8px 16px}.done h2{font-size:24px}.done .say{margin:0 0 3px;font-size:14px}.stats{margin-bottom:3px}.done .row{margin-top:5px}.done .tip{margin-top:3px;font-size:13px}.b.go{min-height:46px}.deed{padding:6px 18px 8px;font-size:13px}.sigbox canvas{height:min(78px,20vh)}.sigbox{margin-bottom:5px}.deed ol{margin-bottom:3px}.deed .b{min-height:44px}}
 @media(max-width:340px){.deed{padding:12px 16px 14px;font-size:14px}.deed h2{font-size:21px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#saved{animation-duration:1.9s!important}#toast div{animation-duration:3.4s!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#saved{animation-duration:1.9s!important}#toast div{animation-duration:3.4s!important}#take{animation-duration:5s!important}}
+/* held sideways: news goes to the corner, not over his head */
+@media(orientation:landscape) and (max-height:520px){#toast{left:calc(14px + var(--l));transform:none;justify-items:start;top:calc(50px + var(--t));width:auto;max-width:44vw}#toast div{padding:4px 12px;border-width:2px;border-radius:13px;text-align:left}#toast b{font-size:16px}#toast small{font-size:11px}}
 /* sewn, like everything else */
 .sheet{outline:2.5px dashed #ffffff4a;outline-offset:-11px}
 .b.go{background-image:linear-gradient(#ffffff2e,#ffffff00 46%);box-shadow:0 0 0 3px #fff,0 5px 0 3px #00000040}

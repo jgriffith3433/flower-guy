@@ -160,7 +160,7 @@ const soil=(li,v)=>spr('w'+li+'soil'+v,T,T,q=>{const k=LOOK[li];
   if(li==7){ /* the front of a theatre stage */
     q.fillStyle='#26131a';q.fillRect(0,0,T,T);for(let i=0;i<3;i++){q.fillStyle=['#2f1820','#2a151c','#331b23'][(i+v)%3];q.fillRect(i*16+1,0,14.4,T);q.fillStyle='#ffffff0a';q.fillRect(i*16+1,0,1.6,T)}q.fillStyle='#00000040';el(q,9+v%3*14,8+v%5*7,2,5);return}
   if(li==4){ /* the studio floor is a stage: planks held up by a timber frame */
-    q.fillStyle='#1c1b1e';q.fillRect(0,0,T,T);q.fillStyle='#2d2724';q.fillRect(0,0,6,T);q.fillRect(0,0,T,5);q.save();q.translate(6,5);q.rotate(.78);q.fillStyle='#262120';q.fillRect(0,-3,62,6);q.restore();q.fillStyle='#ffffff08';q.fillRect(0,0,T,1.5);return}
+    q.fillStyle='#1c1b1e';q.fillRect(0,0,T,T);q.fillStyle='#24201f';q.fillRect(0,0,5,T);q.fillRect(0,0,T,4);return}
   /* brown paper, and whatever was in the sewing box */
   q.fillStyle=k.dirt;q.fillRect(0,0,T,T);q.lineCap='round';for(let i=v%2;i<1;i++){const x=rnd(v*31+i)*44,y=4+rnd(v*7+i*3)*40;line(q,v%4?k.dirt2+'70':'#00000010',1.5,x,y,x+4+rnd(i+v)*9,y+(rnd(i*5+v)-.5)*3)}
   if(v==1){q.fillStyle=mix(k.dirt,k.stone,.22);el(q,27,29,8,5.5,.3)}

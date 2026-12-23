@@ -76,7 +76,7 @@ function drawScene(v){
   STORYART[i]?.front?.(q,v,seen);if(L.sleepy)drawSleepy(q);
   /* nobody knows that there is a room there, until they are in it */
   for(const r of L.rooms)if(r.cover>0&&(r.x+r.n)*T>x0&&r.x*T<x1){q.globalAlpha=r.cover;const inn=(x,y)=>x>=r.x&&x<r.x+r.n&&y>=r.y&&y<r.y+r.m,full=(x,y)=>inn(x,y)||(L.col[x]?.[y]==1);
-    for(let x=r.x-1;x<=r.x+r.n;x++)for(let y=r.y-1;y<=r.y+r.m;y++){if(y<0||!full(x,y))continue;const X=x*T,Y=(ROWS-1-y)*T,d=inn(x,y)||full(x,y+1)?full(x,y+1)&&full(x,y+2)&&!full(x,y+3)?.14:.22:0;if(!d)continue;q.drawImage(soil(i,(x*7+y*3)%11),X,Y,T+.6,T+.6);q.fillStyle='rgba(0,0,0,'+d+')';q.fillRect(X,Y,T+.6,T+.6);for(const s of[-1,1])if(!full(x+s,y)){q.fillStyle=s<0?'#ffffff1c':'#00000026';q.fillRect(s<0?X:X+T-6,Y,6,T+.6)}}q.globalAlpha=1}
+    for(let x=r.x-1;x<=r.x+r.n;x++)for(let y=r.y-1;y<=r.y+r.m;y++){if(y<0||!full(x,y))continue;const X=x*T,Y=(ROWS-1-y)*T,d=inn(x,y)||full(x,y+1)?full(x,y+1)&&full(x,y+2)&&!full(x,y+3)?.14:.22:0;if(!d)continue;q.drawImage(soil(i,(x*7+y*3)%11),X,Y,T+.6,T+.6);if(i==3){q.fillStyle='rgba(0,0,0,'+d+')';q.fillRect(X,Y,T+.6,T+.6)}else if(y<4)q.drawImage(shade(DEEP[3-y],DEEP[4-y]),X,Y,T+.6,T+.6);for(const s of[-1,1])if(!full(x+s,y)){q.fillStyle=s<0?'#ffffff1c':'#00000026';q.fillRect(s<0?X:X+T-6,Y,6,T+.6)}}q.globalAlpha=1}
   if(L.help)pencil(q,L.help.x,L.help.y+Math.sin(t*46)*6,.5);
   for(const b of bits){q.globalAlpha=Math.min(1,b.l*3);q.fillStyle=b.c;q.save();q.translate(b.x,b.y);if(b.k==1){q.scale(b.r/16,b.r/16);q.fill(heartP)}else if(b.k==2)el(q,0,0,b.r*.45,b.r*.6);else if(b.k==5)spark(q,0,0,b.r*(.6+.4*Math.sin(b.l*22)),b.c);else if(b.k==4){/* a scrap of paper */q.rotate(b.a+b.l*5);q.scale(1,Math.cos(b.l*11+b.a));q.fillRect(-b.r*.6,-b.r*.4,b.r*1.2,b.r*.8)}else if(b.k==3){/* a petal, in no hurry */q.translate(Math.sin(b.l*4+b.a)*16,0);q.rotate(Math.sin(b.l*3.2+b.a)*1.1+b.a*.3);q.scale(.17*b.r,.17*b.r*(.55+.45*Math.abs(Math.cos(b.l*3+b.a))));q.drawImage(petalSpr(save.fit,'#fff',b.c),-130,-150,260,270)}else{q.rotate(b.a+b.l*6);el(q,0,0,b.r*.7,b.r*.38)}q.restore()}q.globalAlpha=1;
   q.restore();
@@ -106,12 +106,14 @@ const HAZE=[mist('#fff3c8',4,12,'5c'),mist('#c4d8cc',2,11,'80'),mist('#ffb27a',4
 
 /* ---------- the ground ---------- */
 const DEEP=[0,.05,.1,.15,.19,.24,.29,.34,.39,.44,.49,.54,.58,.6];
+/* how deep a piece of ground is. The same all along the garden, so that no step has a corner of a different brown. Underground it goes by the ceiling */
+const depth=(i,c,y)=>i==3?c[y+1]!=1?0:c[y+2]!=1?1:c[y+3]!=1?2:3:3-y;
 function drawTiles(q,v,i){
   const crafty=i!=4&&i!=7&&!L.paper,he=crafty?mix(LOOK[i].dirt,'#ffffff',.26):'';
   /* the back wall of a hidden room */
   for(const r of L.rooms){if(r.x*T>cam.x+v.w||(r.x+r.n)*T<cam.x)continue;const fill=(x,y)=>{const X=x*T,Y=(ROWS-1-y)*T;q.drawImage(soil(i,((x*5+y*7)%11+11)%11),X,Y,T+.6,T+.6)};for(let x=r.x;x<r.x+r.n;x++)for(let y=r.y;y<r.y+r.m;y++)fill(x,y);if(r.up!=null)for(const x of[r.up,r.up+1])for(let y=r.y+r.m;y<r.top;y++)fill(x,y);
     q.fillStyle='rgba(12,6,10,.62)';q.fillRect(r.x*T,(ROWS-r.y-r.m)*T,r.n*T+.6,r.m*T);if(r.up!=null)q.fillRect(r.up*T,(ROWS-r.top)*T,2*T+.6,(r.top-r.y-r.m)*T);const c=L.card;if(c&&!c.got&&c.x>r.x*T&&c.x<(r.x+r.n)*T)stamp(q,glow('#fff0c0',150),c.x,c.y,1.1)}
-  const a=Math.max(0,Math.floor(cam.x/T)-1),b=Math.min(L.x-1,Math.ceil((cam.x+v.w)/T)+1),lo=Math.max(0,ROWS-2-Math.floor((cam.y+v.top+v.h)/T)),hi=ROWS-Math.floor((cam.y+v.top)/T),bot=cam.y+v.top+v.h+40,tops=[],drips=[],cuts=[],dusk=new Map(),dim=(Y,k,X)=>{let r=dusk.get(Y);if(!r)dusk.set(Y,r=[]);const w=r[r.length-1];if(w&&w.k==k&&Math.abs(w.x+w.w-X)<1)w.w+=T;else r.push({k,x:X,w:T})};
+  const a=Math.max(0,Math.floor(cam.x/T)-1),b=Math.min(L.x-1,Math.ceil((cam.x+v.w)/T)+1),lo=Math.max(0,ROWS-2-Math.floor((cam.y+v.top+v.h)/T)),hi=ROWS-Math.floor((cam.y+v.top)/T),bot=cam.y+v.top+v.h+40,tops=[],drips=[],cuts=[],dusk=new Map(),dim=(Y,k,X)=>{if(k<0)return;let r=dusk.get(Y);if(!r)dusk.set(Y,r=[]);const w=r[r.length-1];if(w&&w.k==k&&Math.abs(w.x+w.w-X)<1)w.w+=T;else r.push({k,x:X,w:T})};
   for(let x=a;x<=b;x++){const c=L.col[x];if(!c||!c.length)continue;const m=Math.min(c.length-1,hi);
     for(let y=m;y>=lo;y--){const k=c[y];if(!k)continue;const X=x*T,Y=(ROWS-1-y)*T;
       if(k==1){
@@ -119,7 +121,7 @@ function drawTiles(q,v,i){
           /* tall screens can see further down */
           for(let n=1,Y2=Y+T;Y2<bot-40;n++,Y2+=T){if(!L.paper)q.drawImage(soil(i,((x*7-n*3)%11+11)%11),X,Y2,T+.6,T+.6);dim(Y2,Math.min(12,n+3),X);if(crafty)for(const s of[-1,1])if(!L.col[x+s]?.[0])cuts.push([he,s<0?X-1:X+T-2,Y2,3,T+.6])}}
         q.drawImage(soil(i,(x*7+y*3)%11),X,Y,T+.6,T+.6);
-        dim(Y,c[y+1]!=1?0:c[y+2]!=1?1:c[y+3]!=1?2:3,X);
+        dim(Y,depth(i,c,y),X);
         if(crafty){/* cut edges */if(y>0&&!c[y-1]&&i!==3)cuts.push([he,X-1,Y+T-2,T+2,3]);for(const s of[-1,1])if(cell(x+s,ROWS-1-y)!=1)cuts.push([he,s<0?X-1:X+T-2,Y,3,T+.6])}
         else for(const s of[-1,1])if(cell(x+s,ROWS-1-y)!=1)cuts.push([s<0?'#ffffff14':'#00000026',s<0?X:X+T-6,Y,6,T+.6]);
         if(c[y+1]!=1)tops.push([x,X,Y]);if(i==3&&y>0&&!c[y-1])drips.push([x,X,Y+T]);
