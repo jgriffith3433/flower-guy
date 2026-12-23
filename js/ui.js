@@ -75,11 +75,16 @@ const UI=(()=>{
   }
   function title(){
     mode='title';cine=lock=0;acts=[];Aud.clear();Dir.hush();ready(titleI=titlePlace());Snd.track('title',.35);Snd.place(SCENES[titleI].amb);const c=save.cur,pc=complete();if(pc>=100){award('every');React.from('every',0,{gap:0,p:2})}
-    open('title',el('div.menu',{},el('h1',{html:logoSVG(!greeted)}),el('div.sub.type',{},'The Director\u2019s Cut'+(save.open>1?' \u00b7 '+pc+'%':'')),(gifts=>el('div.row.gifts',{},gifts.length?gifts:noteOf()))([daily(),save.news>0&&save.news<4?btn('What\u2019s new',news,'daily new'):null].filter(Boolean)),
+    open('title',el('div.menu',{},el('h1',{html:logoSVG(!greeted)}),save.open>1?el('button.sub.type',{'aria-label':pc+' percent. What is left?',onclick:()=>{Snd.fx.ui();rest()}},'The Director\u2019s Cut \u00b7 '+pc+'%'):el('div.sub.type',{},'The Director\u2019s Cut'),(gifts=>el('div.row.gifts',{},gifts.length?gifts:noteOf()))([daily(),save.news>0&&save.news<4?btn('What\u2019s new',news,'daily new'):null].filter(Boolean)),
       btn(c?'Carry on: scene '+(c.i+1):save.done?'Play again':save.open>1?'Scene '+Math.min(7,save.open):'Play',()=>c?go(c.i,c):save.done?scenes():!save.aud&&save.open<2?go(AUD):start(Math.min(7,save.open)-1),'b.go'),
       el('div.row',{},btn('Scenes',scenes),save.open>1||save.purse>24?shedBtn(null):null,btn('Scrapbook',()=>book()),btn('Settings',()=>settings(title)))));
     if(!greeted){greeted=1;setTimeout(()=>mode=='title'&&Snd.fx.bloom(),640);if(save.news<4){if(save.news)save.news++;else setTimeout(()=>mode=='title'&&pop.className=='title'&&news(),1900)}
       if(save.news&&save.stats.last&&save.stats.visits>1)setTimeout(()=>mode=='title'&&Dir.say(backLine(Date.now()-lastSeen),{p:2}),900)}
+  }
+  /* everything there is, how much of it he has done, and the way to the rest */
+  function rest(){
+    const pc=complete(),to={scenes,shed:()=>UI.shed(null),reels:()=>book('scenes')};
+    open('',card('What\u2019s left',title,el('div.scroll',{},el('div.whole',{},el('b',{},pc+'%'),el('p',{},REST[pc>=100?REST.length-1:Math.min(REST.length-2,Math.floor(pc/20))])),el('div.grid.wide',{},allOf().map(([n,a,b,,go,next])=>el('button.it.left'+(a>=b?'.full':''),{onclick:()=>{Snd.fx.ui();(to[go]||(()=>book(go)))()}},el('div',{},el('h3',{},n),el('p',{},a>=b?'All of them':next||'\u00a0')),el('b',{},a+' of '+b),el('div.bar',{},el('i',{style:'width:'+Math.min(100,a/b*100)+'%'}))))))));
   }
   /* a sticky note, from him */
   function noteOf(){const n=noteNow();if(!n)return null;const[need,what]=NOTES[n.k];return el('p.note'+(n.done?'.ok':''),{},el('small',{},'Today\u2019s note'),el('b',{},what),need>1&&!n.done?el('i',{},noteGot()+' of '+need):n.done?el('i',{},'Done'):el('i',{},'+'+NOTEPAY+' hearts'))}

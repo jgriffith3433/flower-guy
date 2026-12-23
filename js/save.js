@@ -39,11 +39,22 @@ const spotTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.spot?1:0),0);
 const cardTotal=()=>Object.values(save.lv).reduce((n,l)=>n+(l.card?1:0),0);
 /* a postcard he walked past, and could reach now */
 const cardNear=i=>!!save.lv[i]?.done&&!save.lv[i].card&&!!save.can[CARDFOR[i]];
-/* how much of all there is, from 0 to 100 */
-function complete(){
-  const n=(o,k)=>Object.keys(o).filter(x=>k[x]!=null).length,parts=[[Object.values(save.lv).filter(v=>v.done).length,7,30],[goldTotal(),21,14],[reelTotal(),7,7],[spotTotal(),7,7],[cardTotal(),7,10],[n(save.can,GIFTS),6,6],[Object.keys(GROW).reduce((a,k)=>a+up(k),0),Object.values(GROW).reduce((a,g)=>a+g.max,0),10],[n(save.friends,FRIENDS),Object.keys(FRIENDS).length,6],[n(save.flowers,FLOWERS),Object.keys(FLOWERS).length,4],[n(save.awards,AWARDS)-(save.awards.every?1:0),Object.keys(AWARDS).length-1,6]];
-  let got=0,all=0;for(const[a,b,w]of parts){got+=Math.min(1,a/b)*w;all+=w}return got>=all-1e-6?100:Math.min(99,Math.floor(got/all*100));
+/* everything there is to do: [name, how many so far, how many there are, how much it counts, where it lives, where the next one is] */
+function allOf(){
+  const n=(o,k)=>Object.keys(o).filter(x=>k[x]!=null).length,sum=(o,f)=>Object.keys(o).reduce((a,k)=>a+f(k),0),next=f=>{const i=[0,1,2,3,4,5,6].find(i=>f(save.lv[i]||{},i));return i==null?'':'Next: scene '+(i+1)};
+  return[['Scenes',Object.values(save.lv).filter(v=>v.done).length,7,30,'scenes',next(v=>!v.done)],
+    ['Golden hearts',goldTotal(),21,14,'scenes',next(v=>!v.gold||!v.gold.every(Boolean))],
+    ['Lost postcards',cardTotal(),7,10,'post',next((v,i)=>cardNear(i))||(cardTotal()<7?'You\u2019ll need another move first':'')],
+    ['Deleted scenes',reelTotal(),7,7,'reels',next(v=>!v.reel)],
+    ['The Director, hiding',spotTotal(),7,7,'scenes',next(v=>!v.spot)],
+    ['Moves',n(save.can,GIFTS),6,6,'moves','A friend teaches him one after each scene'],
+    ['The greenhouse',sum(GROW,up),sum(GROW,k=>GROW[k].max),10,'shed',Object.keys(GROW).some(canBuy)?'You can afford something':''],
+    ['Friends',n(save.friends,FRIENDS),Object.keys(FRIENDS).length,6,'friends','They turn up when they turn up'],
+    ['Kinds of flower',n(save.flowers,FLOWERS),Object.keys(FLOWERS).length,4,'flowers','They open when he walks past'],
+    ['Awards',n(save.awards,AWARDS)-(save.awards.every?1:0),Object.keys(AWARDS).length-1,6,'awards','Some of them are silly']];
 }
+/* how much of all there is, from 0 to 100 */
+function complete(){let got=0,all=0;for(const[,a,b,w]of allOf()){got+=Math.min(1,a/b)*w;all+=w}return got>=all-1e-6?100:Math.min(99,Math.floor(got/all*100))}
 /* a few hearts for coming back on another day. More of them for coming back often */
 const today=(d=0)=>{const x=new Date(Date.now()-d*864e5);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
 const dailyDue=()=>save.open>1&&save.day!=today()?Math.min(40,15+5*(save.day==today(1)?save.streak||0:0)):0;

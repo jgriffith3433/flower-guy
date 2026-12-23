@@ -434,6 +434,9 @@ function backLine(ms){
  return plural(d,'day')+'. He counted. I told him you were busy.';
 }
 
+/* what he thinks of how far you've got, from hardly started to everything */
+const REST=['You\u2019ve seen the front garden. There\u2019s a back garden.','You\u2019re getting mud on your shoes. That\u2019s how I know it\u2019s going well.','That\u2019s about half. People usually stop at half. Look at you.','There isn\u2019t much of this left that you haven\u2019t trodden on.','You\u2019ve nearly got all of it. I\u2019m a bit worried about what we\u2019ll do afterwards.','That\u2019s all of it. I checked twice.'];
+
 /* ---------- one small note a day, out of things the game counts anyway: how many, and what to do ---------- */
 const NOTES={
  blooms:[40,'Open 40 flowers'],
