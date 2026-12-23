@@ -46,6 +46,7 @@ const TALE=[
  finish:'And that was the first one back.'
 },
 { /* 2. the pond */
+ lens:by('It rained so hard that it got all over the glass.|You could wipe it off, if you like. With your finger.','It rained so hard that it got all over the glass.|You could wipe it off, if you like. With the mouse.'),
  start:'It was raining at the pond. Flowers like that sort of thing.',
  frank:'This was Franklin. He was waiting for somebody.|He\u2019d been waiting for about a year.',
  letter:'So now there was a letter to deliver.',
@@ -129,6 +130,10 @@ const TALE=[
  caught:'Got him.||I wasn\u2019t going to let that happen. I\u2019ve got rather fond of him.',
  dawn:'And it got light.',
  fourup:'Four?||There she was.',
+ page:'There was one page left.|Somebody had drawn all over it, and never got round to the colors.',
+ plane:'So he folded it up, and he flew it.',
+ planeall:'It was the best page in the whole story.|He hadn\u2019t even stayed inside the lines.',
+ planesome:'He missed a few.|That\u2019s all right. Some things look nice in pencil.',
  finish:'So that one\u2019s finished, too.'
 },
 { /* 7. the mirror */

@@ -42,7 +42,7 @@ const Dir=(()=>{
   function silence(){if(cur?.c[cur.i]?.spoken)try{synth.cancel()}catch{}cur?.clip?.stop();cur=null}
   /* one line from the script of the scene that is playing */
   function line(id,o={}){
-    const i=Run.i;let s=(save.set.talk<2&&TALE[i]?.[id])||LINES[i]?.[id];if(!s)return;
+    const i=Run.i;let s=(save.set.talk<2&&TALE[i]?.[id])||LINES[i]?.[id]||TALE[i]?.[id];if(!s)return;
     if(save.set.talk<2&&!o.must&&(o.cue||!cine&&!lock)&&i!=AUD){
       const k=i+'.'+id,main=MAIN[i]?.includes(id)||i==0&&save.aud!=2&&TEACH.includes(id);
       if(!save.set.talk||!main||save.heard[k]&&save.lv[i]?.done)return;save.heard[k]=1}

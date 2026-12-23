@@ -59,7 +59,7 @@ function build(i){
     ink(dx,top,n,trig,o={}){L.inks.push({x:L.s+dx,y:top-1,n,at:trig==null?null:X(trig),i:0,...o})},   // drawn while you watch
     goal(dx){L.goal=X(dx+1);L.goalY=Y(L.h)}
   };
-  Object.assign(b,elsewhere(b,L,plat,X,Y),dreaming(b,L,plat,X,Y),toys(b,L,plat,X,Y));
+  Object.assign(b,elsewhere(b,L,plat,X,Y),dreaming(b,L,plat,X,Y),toys(b,L,plat,X,Y),lastPage(b,L,plat,X,Y));
   PLAN[i](b,L);
   L.w=L.x*T;
   /* plant the garden: buds wherever there is open soil */
@@ -237,7 +237,9 @@ b=>{
  b.g(9,5);b.t(5);b.h(3,8,5,.6);b.g(5,7);b.gap(7);b.ink(2,8,3,-4,{v:10});b.g(7,6);b.b(4,6,1,2);b.gap(5);b.h(0,8,5,1);b.g(8,5);b.k(5.5,10.6);
  b.g(14,3);b.on(5,()=>STORY[5].safe());
  b.gap(21);b.on(-5,()=>STORY[5].leap());L.leap=[L.s*T,(L.s+23)*T,b.Y(4)];
- b.g(36,4);b.c(5);b.on(10,()=>STORY[5].dawn());b.h(8,4,8);b.npc('gary',24,{f:1,end:1,sketch:1});b.say(21,'garyend');b.goal(29);
+ b.g(28,4);b.c(5);b.on(10,()=>STORY[5].dawn());b.h(8,4,8);b.prop('lastpage',21.6,{id:'lastpage'});b.on(18.6,()=>STORY[5].fold());
+ b.page(102,[9,7.8,'sun'],[17,4.4,'house'],[25,8.2,'whale'],[33,5,'rocket'],[41,8.4,'fish'],[49,4.2,'rainbow',1.5],[57,7.8,'teapot'],[65,4.6,'boat'],[73,8.2,'cat'],[81,4.6,'jelly'],[89,7.8,'clock'],[96,4.8,'moon']);
+ b.g(27,4);b.c(6);b.npc('gary',15,{f:1,end:1,sketch:1});b.say(12,'garyend');b.goal(20);
 },
 /* ================= 7. THE MIRROR: trust the reflection ================= */
 (b,L)=>{

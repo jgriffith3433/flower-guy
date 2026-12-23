@@ -189,6 +189,16 @@
    "text": "And that was the first one back."
   },
   {
+   "id": "2.lens.1",
+   "text": "It rained so hard that it got all over the glass.",
+   "after": "You could wipe it off, if you like. With your finger."
+  },
+  {
+   "id": "2.lens.2",
+   "text": "You could wipe it off, if you like. With your finger.",
+   "before": "It rained so hard that it got all over the glass."
+  },
+  {
    "id": "2.start",
    "text": "It was raining at the pond. Flowers like that sort of thing."
   },
@@ -655,6 +665,40 @@
    "id": "6.fourup.2",
    "text": "There she was.",
    "before": "Four?"
+  },
+  {
+   "id": "6.page.1",
+   "text": "There was one page left.",
+   "after": "Somebody had drawn all over it, and never got round to the colors."
+  },
+  {
+   "id": "6.page.2",
+   "text": "Somebody had drawn all over it, and never got round to the colors.",
+   "before": "There was one page left."
+  },
+  {
+   "id": "6.plane",
+   "text": "So he folded it up, and he flew it."
+  },
+  {
+   "id": "6.planeall.1",
+   "text": "It was the best page in the whole story.",
+   "after": "He hadn’t even stayed inside the lines."
+  },
+  {
+   "id": "6.planeall.2",
+   "text": "He hadn’t even stayed inside the lines.",
+   "before": "It was the best page in the whole story."
+  },
+  {
+   "id": "6.planesome.1",
+   "text": "He missed a few.",
+   "after": "That’s all right. Some things look nice in pencil."
+  },
+  {
+   "id": "6.planesome.2",
+   "text": "That’s all right. Some things look nice in pencil.",
+   "before": "He missed a few."
   },
   {
    "id": "6.finish",
@@ -1171,6 +1215,11 @@
   {
    "id": "1.stretch",
    "text": "And when he can’t reach something, he stretches. Hold the up arrow."
+  },
+  {
+   "id": "2.lens.2",
+   "text": "You could wipe it off, if you like. With the mouse.",
+   "before": "It rained so hard that it got all over the glass."
   },
   {
    "id": "spot.0.1",

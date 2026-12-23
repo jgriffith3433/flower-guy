@@ -51,7 +51,7 @@ function drawScene(v){
   for(const m of L.plats)if(m.x+m.w>x0-120&&m.x<x1+120&&!(m.pot&&m.off))drawPlat(q,m,i);
   for(const w of L.waves)if(seen(w.x,400)){const k=w.t/.7;q.globalAlpha=(1-k)*.8;q.strokeStyle='#fff3a8';q.lineWidth=5*(1-k)+1;q.beginPath();q.ellipse(w.x,w.y-3,40+k*300,6+k*20,0,Math.PI,TAU);q.stroke();q.globalAlpha=1}
   if(L.dream>.02){q.restore();drawDream(q,v);q.save();q.translate(sx,sy)}drawRipples(q);
-  if(L.paper){q.restore();drawPaper(q,v);q.save();q.translate(sx,sy);inkLines(q,v)}
+  if(L.paper&&!Zn){q.restore();drawPaper(q,v);q.save();q.translate(sx,sy);inkLines(q,v)}
   for(const h of L.hooks)if(seen(h.x))drawHook(q,h,i);
   for(const b of L.ladies)if(seen(b.x))ladybug(q,b);for(const b of L.flies)if(seen(b.x))butterfly(q,b);
   for(const h of L.hearts)if(!h.got&&seen(h.x)){const b=calm?0:Math.sin(t*3.5+h.x*.02);heart(q,h.x,h.y+b*4,.95+b*.05,RED)}
@@ -255,7 +255,7 @@ function drawWheel(q,v){
 }
 function pose(){const D=P.dance;return{...P,ring:wearing(),pose:P.fallD?{rot:Math.sin(t*.9)*.55,arms:[-2+Math.sin(t*8)*.3,-1.1+Math.cos(t*8)*.3],legs:[[-13+Math.sin(t*5)*4,-3],[17+Math.cos(t*5)*4,-8]],n:6}:D?POSE[D.k](Math.min(1,D.t/DANCET),Math.min(1,D.t/DANCET)*BEATS):Portal.on?Portal.w<.62?POSE.orange(Portal.w/.62,Portal.w/.62*2):POSE.white(cl((Portal.w-.62)/.8,0,1),0):null,ground:P.ground||D?1:0,out:L?.paper?'#3b4149':'#fff',near:0,fit:save.fit}}
 function drawHero(q){
-  if(P.fell||P.cut)return;
+  if(P.fell||P.cut)return;if(L.plane){drawPlane(q);return}
   if(P.inv>0&&P.inv<1.4&&P.ouch<=0&&!P.dance&&!(P.fever>0)&&mode=='play'&&!lock&&Math.floor(t*14)%2)return;
   const p=pose(),idle=P.still;p.bite=!!P.hook||P.hookT>.2;
   for(const h of L.hearts)if(!h.got&&Math.abs(h.x-P.x-P.face*60)<60&&Math.abs(h.y-(P.y-P.h-P.n))<60)p.happy=1;
@@ -327,7 +327,7 @@ function bubble(q,x,y,s,age,k=1){
   q.save();q.translate(x,y);q.scale(flipped()?-o:o,o);q.fillStyle='#ffffff';q.strokeStyle=INK;q.lineWidth=3;rrect(q,-w/2,-h,w,h,14);q.fill();q.stroke();q.beginPath();q.moveTo(-9,-2);q.lineTo(0,14);q.lineTo(9,-2);q.fill();q.beginPath();q.moveTo(-10,0);q.lineTo(0,14);q.lineTo(10,0);q.stroke();q.fillStyle='#fff';q.fillRect(-8,-4,16,5);
   q.fillStyle=INK;let n=Math.floor(age*34);lines.forEach((l,i)=>{if(n>0)q.fillText(l.slice(0,n),0,-h+size*1.05+9+i*size*1.22);n-=l.length});q.restore();
 }
-const HINT={walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell'],boost:['Jump, then tap jump again','Jump, then Space again'],plant:['Jump, then pull the stick down','Jump, then \u2193'],sun:['Run, and don\u2019t stop','Run, and don\u2019t stop'],fluff:['Hold jump all the way across','Hold Space all the way across'],rain:['Bounce on the raindrops','Bounce on the raindrops'],hop:['Tap jump, again and again','Space, again and again'],dance:['Hold Dance, slide to a petal, let go','Hold E, press \u2191, let go'],grip:['Lean on the wall, tap jump to climb','Lean on the wall, Space to climb']};
+const HINT={plane:['Hold Jump to climb','Hold Space to climb'],dive:['Let go to dive','Let go to dive'],walk:['Left thumb: lean to walk','\u2190  \u2192  to walk'],jump:['Right thumb: tap to jump','Space to jump'],float:['Keep holding to float','Hold Space to float'],stretch:['Left thumb: push up to stretch','Hold \u2191 to stretch'],bite:['Stretch into the bell','Hold \u2191 at the bell'],boost:['Jump, then tap jump again','Jump, then Space again'],plant:['Jump, then pull the stick down','Jump, then \u2193'],sun:['Run, and don\u2019t stop','Run, and don\u2019t stop'],fluff:['Hold jump all the way across','Hold Space all the way across'],rain:['Bounce on the raindrops','Bounce on the raindrops'],hop:['Tap jump, again and again','Space, again and again'],dance:['Hold Dance, slide to a petal, let go','Hold E, press \u2191, let go'],grip:['Lean on the wall, tap jump to climb','Lean on the wall, Space to climb']};
 function drawHint(q,h){if(save.aud==2&&BASICS[h.k])return;const s=HINT[h.k][touchy()?0:1],d=Math.abs(h.x-P.x);q.save();q.globalAlpha=cl(1.6-d/330,0,1);q.font='800 19px '+BODY;q.textAlign='center';const w=q.measureText(s).width+26,x=cl(h.x,cam.x+w/2+8,cam.x+sceneV.w-w/2-8),y=h.y+(calm?0:Math.sin(t*2)*3);q.fillStyle='#1e1f21c8';rrect(q,x-w/2,y-24,w,34,17);q.fill();q.strokeStyle='#ffffff90';q.lineWidth=2;q.stroke();q.fillStyle='#fff';q.translate(x,0);if(flipped())q.scale(-1,1);q.fillText(s,0,y);q.restore()}
 
 /* ---------- the Director, in the background, where he thinks nobody can see ---------- */
