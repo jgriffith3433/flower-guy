@@ -81,7 +81,7 @@ const lift=e=>{
 };
 addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
 for(const x of['contextmenu','dblclick','gesturestart'])addEventListener(x,e=>e.preventDefault());
-addEventListener('touchmove',e=>{if(!e.target.closest?.('.scroll,.done,.tabs,#pop.credits,input'))e.preventDefault()},{passive:false});
+addEventListener('touchmove',e=>{if(!e.target.closest?.('.scroll,.pots,.done,.tabs,.contract,#pop.credits,input'))e.preventDefault()},{passive:false});
 
 /* touching things that aren't buttons */
 function poke(x,y,free){

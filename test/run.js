@@ -80,6 +80,11 @@ lap(3);
  const miss=[];for(let x=440;x<844;x+=36)for(let y=70;y<390;y+=32){ev('pointerdown',2,x,y);const k=st().k;if(!k.jump&&!k.up)miss.push([x,y]);ev('pointerup',2,x,y)}check(!miss.length,'no dead spots on the jump side',JSON.stringify(miss.slice(0,4)));
  go(80);run('P.x=6*T;P.y=(ROWS-2)*T;P.vy=0');go(8);ev('pointerdown',2,774,322);go(12);const a=st();check(!a.g&&a.vx>150,'runs and jumps at the same time');ev('pointermove',2,774,262);go(8);check(st().k.up==1,'sliding up from Jump stretches');ev('pointerup',2,774,262);ev('pointerup',1,185,280);go(60);
  ev('pointerdown',1,150,290);ev('pointermove',1,150,246);go(20);check(st().n>60,'pushing the stick up stretches');ev('pointerup',1,150,246);const z=st();check(!Object.values(z.k).some(Boolean)&&!z.axis,'letting go lets go');
+ /* the moves his friends give him, done with thumbs */
+ run('letGo();save.can={boost:1,plant:1};Four.wake(P.x-40,P.y-90);Four.b.rest=0;P.x=14*T;P.y=(ROWS-2)*T;P.vy=0;P.ground=1');go(20);ev('pointerdown',2,774,322);go(9);ev('pointerup',2,774,322);go(9);ev('pointerdown',2,770,318);go(2);check(js('P.boosted')==1&&js('P.vy')<-500,'a second tap in the air is a push from Four',js('[P.boosted,P.vy,!!Four.b,P.air]'));ev('pointerup',2,770,318);go(12);
+ ev('pointerdown',1,150,280);ev('pointermove',1,152,318);go(3);check(js('P.plant')>0,'pulling the stick straight down plants him',js('[P.plant,keys.down,P.ground]'));go(40);check(js('P.ground')&&!js('P.plant'),'and he lands');ev('pointerup',1,152,318);
+ run('letGo();P.vy=0');go(10);ev('pointerdown',2,774,300);go(8);ev('pointermove',2,776,352);go(3);check(js('P.plant')>0,'so does sliding down from Jump',js('[P.plant,keys.down,P.ground,P.vy]'));ev('pointerup',2,776,352);go(60);
+ ev('pointerdown',1,150,280);ev('pointermove',1,188,300);go(6);check(!js('keys.down'),'leaning forwards and a bit down is still only walking');ev('pointerup',1,188,300);go(4);run('letGo();save.can={}');
  fire('keydown',{key:'ArrowRight'});go(20);check(st().vx>200,'arrow keys walk',JSON.stringify([st(),js('[mode,UI.shown,lock,cine]')]));fire('keyup',{key:'ArrowRight'});
  run('save.done=1;save.set.mirror=1');fire('keydown',{key:'ArrowLeft'});go(20);check(st().vx>150,'in the mirror cut, left is forwards');fire('keyup',{key:'ArrowLeft'});run('save.done=0;save.set.mirror=0;document.body.classList.remove("touch")')}
 
