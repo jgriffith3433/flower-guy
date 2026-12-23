@@ -27,10 +27,10 @@ const UI=(()=>{
     const wear=wearing(),k=[Run.i,wear.join('.'),Run.hearts,chainX(),Run.gold,Run.reel,Run.takes,save.fit].join();if(k==seenHud)return;seenHud=k;danceButton(wear);
     const c=$('pet').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,400,76);const N=wear.length,gap=Math.min(45,250/N),wd=Math.round(8+(N-1)*gap+46);if($('pet').width!=wd)$('pet').width=wd;for(let i=0;i<N;i++){c.save();c.translate(27+i*gap,72);c.scale(.2,.27);c.globalAlpha=wear[i]?1:.26;c.drawImage(petalSpr(save.fit,'#fff',wear[i]||hueAt(i)),-130,-258,260,270);c.restore()}
     $('cnt').innerHTML=HEARTSVG(RED,25)+Run.hearts+(chainX()>1?'<em>x'+chainX()+'</em>':'');$('gold').innerHTML=Run.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f2199',19)).join('')+(Run.reel?REELSVG(1,20):'');
-    slate('SC '+(Run.i+1)+'  TK '+Run.takes);
+    sayTake('SC '+(Run.i+1)+'  TK '+Run.takes);
   }
   /* which scene and which take: said once, and then out of the way */
-  function slate(s){const e=$('take');if(e.textContent==s)return;e.textContent=s;e.style.animation='none';void e.offsetWidth;e.style.animation=''}
+  function sayTake(s){const e=$('take');if(e.textContent==s)return;e.textContent=s;e.style.animation='none';void e.offsetWidth;e.style.animation=''}
   /* the Dance button is his own head, with the petals that he has left */
   function danceButton(w){const c=$('adc').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,168,168);c.translate(84,84);c.scale(.19,.19);c.translate(-355,-505);face(c,{ring:w,spin:0,lw:15,eye:1.4,fit:save.fit,out:'#fff',happy:1});document.body.classList.toggle('lone',w.filter(Boolean).length<2)}
   /* ---------- a new move: what it is, and a small film of how it's done ---------- */
@@ -112,7 +112,7 @@ const UI=(()=>{
     React.from('news',0,{gap:0,p:2});
   }
   /* make sure the scenery for a place exists, and put the others away */
-  function ready(i){for(let k=0;k<PLACE.length;k++)if(k!=i)dropScene(k);if(!cache.get('bg'+i+'front0'))for(const j of sceneJobs(i))j()}
+  function ready(i){for(let k=0;k<PLACE.length;k++)if(k!=i)dropScene(k);if(!cache.get('bg'+i+'painted'))for(const j of sceneJobs(i))j()}
 
   /* ---------- scene select ---------- */
   function finds(v,i){return el('div.finds',{html:v.gold.map(g=>HEARTSVG(g?GOLD:'#1e1f21',18)).join('')+REELSVG(v.reel,19)+CACTUS(v.spot,21)+ENVELOPE(v.card)})}

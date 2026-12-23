@@ -4,7 +4,7 @@
 /* ================= going to a scene ================= */
 function go(i,cur){
   if(!['play','win','results','pause'].includes(mode))L=null;UI.close();UI.reset();Dir.hush();Snd.track(null,0,.7);Snd.place({});acts=[];mode='card';if(!cur&&save.cur?.i==i)save.cur=null;
-  const jobs=[()=>{for(let k=0;k<PLACE.length;k++)if(k!=i)dropScene(k)},...(cache.get('bg'+i+'front0')?[]:sceneJobs(i)),()=>loadScene(i,cur)];
+  const jobs=[()=>{for(let k=0;k<PLACE.length;k++)if(k!=i)dropScene(k)},...(cache.get('bg'+i+'painted')?[]:sceneJobs(i)),()=>loadScene(i,cur)];
   Dir.ready(i);Snd.music(i==4?'morning':SCENES[i].track);card={i,age:0,done:0,n:0,jobs,take:cur?.takes||(lvs(i).done||lvs(i).takes?lvs(i).takes+2:1)};if(!cur)card.fresh=card.take;
 }
 function stepCard(dt){

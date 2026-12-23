@@ -213,7 +213,7 @@ const PLACE=[
 /* what hangs in front of the camera is in the shade: a dark shape that frames the picture */
 const NEAR=['#1f4a30','#16352b','#4a2320','#120b10','#0c0d10','#dfe6ee','#0b1232'];
 /* paint everything a scene needs; returns small jobs so a loading picture can keep moving */
-const sceneJobs=i=>[...PLACE[i].jobs(),...Object.values(ELSE).filter(z=>z.i==i).flatMap(z=>z.jobs()),...PLACE[i].front.map((f,k)=>()=>soft('bg'+i+'front'+k,f[2],f[3],q=>{f[4](q,f[2],f[3]);q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.74;q.fillStyle=NEAR[i];q.fillRect(0,0,9999,9999);q.globalCompositeOperation='source-over';q.globalAlpha=1},7,.3,f[0]))];
+const sceneJobs=i=>[...PLACE[i].jobs(),...Object.values(ELSE).filter(z=>z.i==i).flatMap(z=>z.jobs()),...PLACE[i].front.map((f,k)=>()=>soft('bg'+i+'front'+k,f[2],f[3],q=>{f[4](q,f[2],f[3]);q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=.74;q.fillStyle=NEAR[i];q.fillRect(0,0,9999,9999);q.globalCompositeOperation='source-over';q.globalAlpha=1},7,.3,f[0])),()=>spr('bg'+i+'painted',2,2,()=>{},1)];
 function dropScene(i){forget('bg'+i);forget('w'+i)}
 /* the out-of-focus things nearest the camera */
 function drawFront(q,i,hush=1){
