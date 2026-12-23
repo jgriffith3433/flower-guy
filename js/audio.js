@@ -269,7 +269,7 @@ const Snd=(()=>{
     if(!on())return null;const o={t0:null,over:0,bad:0,at:()=>o.t0==null?-1:ac.currentTime-o.t0,stop(fade=.05){if(o.dead)return;o.dead=o.over=1;if(o.g){o.g.gain.setTargetAtTime(0,now(),fade/3);const s=o.s;setTimeout(()=>{try{s.stop();o.g.disconnect()}catch{}},fade*1000+80)}}};
     fetchClip(f).then(b=>{if(o.dead)return;if(!b){o.bad=1;return}const s=o.s=ac.createBufferSource(),g=o.g=ac.createGain();s.buffer=b;g.gain.value=1.25;s.connect(g);g.connect(vox);const e=ac.createGain();e.gain.value=.07;g.connect(e);e.connect(rev);s.onended=()=>{o.over=1};o.t0=ac.currentTime+.02;s.start(o.t0)});return o;
   }
-  const readAhead=fs=>{if(!ac)return;for(const f in clips)if(!fs.includes(f))delete clips[f];/* the last scene's */fs.reduce((p,f)=>p.then(()=>bring(f)),Promise.resolve())};
+  let wave=0;const readAhead=fs=>{const w=++wave,q=[...fs];for(const f in clips)if(!fs.includes(f))delete clips[f];/* the last scene's */const next=()=>w==wave&&q.length?bring(q.shift()).then(next):0;for(let k=0;k<3;k++)next()};
   function volume(k,v){vol[k]=v;if(!ac)return;const g={music:mus,sfx,vox}[k];g?.gain.setTargetAtTime(v,now(),.04);if(k=='sfx')amb.gain.setTargetAtTime(v,now(),.04)}
   return{jobs,start,track,grow,tick,place,ambient,mumble,talk,readAhead,volume,fx:F,play,hit,
     duck(d){if(ac)duckG.gain.setTargetAtTime(d?.34:1,now(),d?.12:.5)},

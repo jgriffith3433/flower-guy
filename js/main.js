@@ -5,12 +5,12 @@
 function go(i,cur){
   if(!['play','win','results','pause'].includes(mode))L=null;UI.close();UI.reset();Dir.hush();Snd.track(null,0,.7);Snd.place({});acts=[];mode='card';if(!cur&&save.cur?.i==i)save.cur=null;
   const jobs=[()=>{for(let k=0;k<PLACE.length;k++)if(k!=i)dropScene(k)},...(cache.get('bg'+i+'front0')?[]:sceneJobs(i)),()=>loadScene(i,cur)];
-  card={i,age:0,done:0,n:0,jobs,take:cur?.takes||(lvs(i).done||lvs(i).takes?lvs(i).takes+2:1)};if(!cur)card.fresh=card.take;
+  Dir.ready(i);card={i,age:0,done:0,n:0,jobs,take:cur?.takes||(lvs(i).done||lvs(i).takes?lvs(i).takes+2:1)};if(!cur)card.fresh=card.take;
 }
 function stepCard(dt){
   const c=card;if(c.out!=null){if(t-c.out>.5)card=null;return}
   c.age+=dt;if(c.age<.4)return;const till=performance.now()+12;while(c.n<c.jobs.length&&performance.now()<till)c.jobs[c.n++]();c.done+=(c.n/c.jobs.length-c.done)*.3;
-  if(c.n>=c.jobs.length&&c.age>1.9){Snd.fx.slate();c.out=t;c.done=1;mode='play';if(c.fresh)Run.takes=1;letGo();Dir.ready(c.i);React.saidIdle=0;if(!Snd.name)Snd.track(SCENES[c.i].track,.12,.1);Snd.place(SCENES[c.i].amb);if(!save.cur)saveMark(1)}
+  if(c.n>=c.jobs.length&&c.age>1.9){Snd.fx.slate();c.out=t;c.done=1;mode='play';if(c.fresh)Run.takes=1;letGo();React.saidIdle=0;if(!Snd.name)Snd.track(SCENES[c.i].track,.12,.1);Snd.place(SCENES[c.i].amb);if(!save.cur)saveMark(1)}
 }
 
 /* ================= listening ================= */
@@ -143,7 +143,7 @@ for(const x of['touchend','click'])addEventListener(x,wakeUp,{capture:true,passi
 /* a thumb that lands on the very edge of the screen should steer, not turn the page back */
 addEventListener('touchstart',e=>{if(mode=='play'&&e.cancelable&&!e.target.closest?.('button,input,#pop'))e.preventDefault()},{passive:false});
 
-function tapSeed(){if(seed.n>=4){Dir.skip();return}if(!seed.ask)return;seed.n++;seed.tap=t;Snd.fx.heart(seed.n*2);Snd.fx.drip()}
+function tapSeed(){if(seed.n>=4){Dir.skip();return}if(!seed.ask)return;seed.n++;seed.wait=null;seed.tap=t;Snd.fx.heart(seed.n*2);Snd.fx.drip()}
 
 /* ================= the clock ================= */
 let last=0,acc=0,slowT=0,ticks=0;

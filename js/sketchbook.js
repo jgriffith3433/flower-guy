@@ -193,7 +193,7 @@ const Book={
   const u=.5+.5*Math.sin(t*17);this.tip=[X+16-120*u,y+h*u];if(mode=='book')Snd.fx.scratch();
  },
  play(i,next){
-  const pg=PAGES[i],B=this;UI.close();UI.reset();Aud.clear();mode='book';L=null;P=null;cine=lock=0;acts=[];Dir.hush();Object.assign(B,{i,at:[],in:t,out:null,next,still:0});
+  const pg=PAGES[i],B=this;UI.close();UI.reset();Aud.clear();mode='book';L=null;P=null;cine=lock=0;acts=[];Dir.hush();Dir.ready(i<6?i+1:6,pg.say);Object.assign(B,{i,at:[],in:t,out:null,next,still:0});
   Snd.track(pg.track=='none'?null:pg.track||'book',.3,.8);Snd.place({});Snd.fx.paper();B.skip?.remove();B.skip=UI.btn('Skip',()=>B.end(),'b skip');document.body.append(B.skip);document.body.classList.add('book');
   act(function*(){yield 1;for(let n=0;n<pg.say.length;n++){B.at[n]=t;pg.on?.[n]?.();yield pg.lead?.[n]??.45;Dir.say(words(pg.say[n]),{p:2,must:1});yield hush;yield pg.hold?.[n]??.6}yield .7;B.end()});
  },

@@ -223,7 +223,7 @@ const UI=(()=>{
   function results(){
     if(mode=='results')return;Dir.hush();later.splice(0).forEach((a,i)=>setTimeout(()=>toast(...a),1500+i*650));
     save.stats.wraps=(save.stats.wraps||0)+1;if(!Run.hits&&!Run.cuts)save.stats.whole=(save.stats.whole||0)+1;
-    quote=verdict(L.decor.length?Run.blooms/L.decor.length:1);const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';
+    quote=verdict(L.decor.length?Run.blooms/L.decor.length:1);const i=Run.i,b=L.decor.length?Math.min(1,Run.blooms/L.decor.length):1,v=lvs(i),sh=(save.shots[i]||[]).find(x=>x.k=='end'),stat=(n,s)=>el('div',{},el('b',{},n),el('small',{},s));mode='results';from='title';Dir.ready(Math.min(6,i+1),PAGES[i]?.say||[],Object.values(BETWEEN));
     open('',el('div.card',{style:'width:min(100%,780px)'},el('div.done',{},el('div.pola',{},sh?el('img',{src:sh.u,alt:'The moment the scene ended'}):null,'Scene '+(i+1)+', take '+Run.takes),
       el('div',{},el('h2',{},save.set.talk<2?SCENES[i].name:'Cut. Print it.'),el('p.say',{},save.set.talk<2&&TALE[i]?.finish||verdict(b)),el('div.stats',{},stat(Run.hearts,Run.newBest?'hearts, a best':'hearts'),stat(Math.round(b*100)+'%','in bloom'),stat(clock(Run.time),'on film'),stat(Run.takes,Run.takes==1?'take':'takes')),el('div.finds',{},finds(v,i),el('span.purse',{html:HEARTSVG(RED,18)+'<i>'+save.purse+'</i> to spend'})),
         (()=>{const n=CARDFOR.map((m,i)=>i).filter(cardNear);return n.length?el('p.tip',{html:ENVELOPE(1,20)+'A postcard is within reach in scene '+(n[0]+1)}):null})(),

@@ -4,8 +4,10 @@
 const BLOOM=['pink','pink','yellow','blue','orange','white','red','violet'];
 const seed={n:0,k:0,tap:-9,open:0,look:0,ring:[...BLOOM],loose:[],wind:0,feet:0,x:0,step:0};
 function prologue(){
-  mode='prologue';Snd.track('title',.05);Object.assign(seed,{n:0,k:0,tap:-9,open:0,look:0,ask:0,ring:[...BLOOM],loose:[],wind:0,feet:0,x:0,step:0,walk:0,sad:0,peek:0});
-  const by=id=>{const s=PROLOGUE[id];Dir.say(typeof s=='function'?s():s,{p:2,must:1})},tap=n=>()=>seed.n>=n;
+  mode='prologue';Dir.ready(0,Object.values(PROLOGUE));Snd.track('title',.05);Object.assign(seed,{n:0,k:0,tap:-9,open:0,look:0,ask:0,ring:[...BLOOM],loose:[],wind:0,feet:0,x:0,step:0,walk:0,sad:0,peek:0,wait:null});
+  const by=id=>{const s=PROLOGUE[id];Dir.say(typeof s=='function'?s():s,{p:2,must:1})},
+    /* he waits for a tap. If nobody does it, a finger shows where, and after a while it happens by itself */
+    tap=n=>()=>{if(seed.n>=n){seed.wait=null;return true}if(Dir.busy)seed.wait=t;else if(t-(seed.wait??=t)>12)tapSeed();return seed.n>=n};
   act(function*(){
     yield .9;by('a');yield hush;yield .35;by('b');yield hush;by('c');seed.ask=1;yield tap(1);yield .5;by('d');yield hush;by('e');yield tap(2);yield .5;by('f');yield tap(3);yield .4;by('g');yield tap(4);yield ()=>seed.k>3.1;
     Snd.fx.power();for(let k=0;k<1;k+=1/60){seed.open=k;yield 1/50}seed.open=1;seed.openAt=t;Snd.fx.gold();Snd.grow(.6);yield .9;by('h');yield hush;yield .9;seed.look=1;by('i');yield hush;yield 1.5;by('j');yield hush;yield .9;
@@ -21,6 +23,8 @@ function prologue(){
 }
 
 /* ================= the picture ================= */
+/* a paper hand. The tip of its finger is at 0, 0 */
+const HANDP=new Path2D('M-12 12C-12 -4 12 -4 12 12L12 50C18 44 30 46 32 54C38 50 48 52 50 60C58 56 68 62 67 72L64 104C62 124 50 134 32 134L14 134C0 134 -8 128 -16 116L-38 84C-44 74 -32 64 -24 72L-12 84Z');
 const grain=()=>spr('papergrain',256,256,q=>{const im=q.getImageData(0,0,256,256),d=im.data;for(let i=0;i<d.length;i+=4){const n=rnd(i*.37)*255;d[i]=d[i+1]=d[i+2]=n>127?255:0;d[i+3]=Math.abs(n-127)*.17}q.putImageData(im,0,0)},1);
 /* a hill, torn out of paper: a white edge, and a row of stitches */
 function paperHill(q,v,y,f,c1,c2,seed_){
@@ -61,6 +65,8 @@ function drawPrologue(q,v){
    if(seed.feet<1){const p=new Path2D('M-50 24C-38 -2 38 -2 50 24C34 52 -34 52 -50 24Z');q.save();q.scale(2.3,2.3);guy(q,{x:-2,y:6-up*.3,vx:0,vy:0,face:1,sq:j*.2,step:0,n:0,ring:seed.ring,spin:0,ground:1,ouch:0,happy:0,wow:1,fly:0,fit:'rose',out:'#fff',h:88,lx:.1,ly:1.2,pose:{legs:[[-7,3],[22,-13+Math.sin(t*14)*3]],rot:.05,arms:[-.35,-.35]}});q.restore();snip(q,p,'#8a5c3a',7)}
    else{q.save();q.scale(2.3,2.3);guy(q,{x:-2,y:-up,vx:seed.walk?250:0,vy:0,face:1,sq:j*.25,step:seed.step,n:0,ring:seed.ring,spin:0,ground:seed.walk||up<1?1:0,ouch:0,happy:1,fly:0,fit:'rose',out:'#fff',h:88,lx:seed.peek?.1:.5,ly:seed.peek?1.2:0,pose:seed.walk?null:{legs:[[-9+Math.sin(t*12)*3,-4],[11-Math.sin(t*12)*3,-4]],arms:[-.45+Math.sin(t*12)*.35,-.45-Math.sin(t*12)*.35]}});q.restore()}
    if(a<.7)for(let i=0;i<12;i++){const g=a*(1+rnd(i)),X=(rnd(i*3)-.5)*230*g,Y=-190*g*rnd(i*7)+420*g*g*.7;q.globalAlpha=1-a/.7;q.fillStyle=i%2?'#8a5c3a':'#5f3d2a';el(q,X,Y+8,5+rnd(i)*5,4+rnd(i*2)*4)}q.globalAlpha=1}
+  {const w=seed.ask&&seed.n<4&&seed.wait!=null?cl((t-seed.wait-1.1)*2.5,0,1):0;if(w>0){const b=calm?.4:Math.abs(Math.sin(t*2.7)),y=30;q.save();q.globalAlpha=w;for(let i=0;i<2;i++){const m=calm?.5:(t*.86+i*.5)%1;q.globalAlpha=w*(1-m)*.9;q.strokeStyle='#fff';q.lineWidth=4;q.beginPath();q.arc(0,y,22+m*52,0,TAU);q.stroke()}
+   q.globalAlpha=w;q.translate(12,y+20+b*20);q.rotate(-.16);q.scale(.86,.86);snip(q,HANDP,lin(q,0,130,'#eef0a8',LEM),9);q.strokeStyle='#a3ad54';q.lineWidth=3.4;q.lineCap='round';for(const[x,a,c]of[[12,54,78],[32,58,78],[50,64,82]]){q.beginPath();q.moveTo(x,a);q.lineTo(x,c);q.stroke()}q.restore();q.globalAlpha=w;lettering(q,touchy()?'Tap':'Click',-74,y+92,30,'#fff');q.globalAlpha=1}}
   if(t-seed.tap<.7){const m=(t-seed.tap)/.7;q.globalAlpha=1-m;q.strokeStyle='#fff';q.lineWidth=4;q.beginPath();q.arc(0,seed.open?-170:30,24+m*70,0,TAU);q.stroke();q.globalAlpha=1}
   /* there they go */
   for(const l of seed.loose){const a=t-l.t,th=placeOf(l.i,8);if(a>2.6)continue;const X=Math.sin(th)*58+a*a*300+a*150,Y=-174-Math.cos(th)*58-a*a*40-Math.sin(a*4+l.i)*30;q.save();q.translate(X,Y);q.rotate(th+a*(2+l.i%3)+Math.sin(a*5)*.6);q.scale(.46,.46*(.6+.4*Math.abs(Math.cos(a*4+l.i))));q.drawImage(petalSpr('rose','#fff',l.h),-130,-150,260,270);q.restore()}

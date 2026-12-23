@@ -14,7 +14,8 @@ const Dir=(()=>{
   if(synth){cast();synth.addEventListener?.('voiceschanged',cast)}
   /* his real voice, where there's a recording of it (see tools/voice.js). Once he has one, the browser's voice is never used again */
   let real=null;const speaks=()=>save.set.talk&&save.set.voice=='speak'&&real;
-  fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j?.lines&&Object.keys(j.lines).length){real=j.lines;if(!save.set.cast){save.set.cast=1;if(save.set.voice=='mumble')save.set.voice='speak'}}}).catch(()=>{});
+  fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j?.lines&&Object.keys(j.lines).length){real=j.lines;if(!save.set.cast){save.set.cast=1;if(save.set.voice=='mumble')save.set.voice='speak'}
+    /* while the loading picture is still up */if(!save.intro)api.ready(0,Object.values(PROLOGUE));else api.ready(save.cur?.i??Math.min(6,(save.open||1)-1),Object.values(BETWEEN))}}).catch(()=>{});
   /* how much of the text he has got through: w is where each word starts, and when */
   const reach=(r,part,at)=>{const w=r.w;let i=0;while(i+2<w.length&&w[i+3]<=at+.04)i+=2;const a=w[i]||0,b=w[i+2]??part.length,t0=w[i+1]||0,t1=w[i+3]??r.d;return at<t0?a:a+(b-a)*cl((at-t0)/Math.max(.08,t1-t0),0,1)};
   const aloud=()=>save.set.talk&&save.set.voice=='speak'&&voice&&failed<2&&!real;
@@ -64,6 +65,9 @@ const Dir=(()=>{
     const done=c.cutoff?cur.t>c.cutoff:c.mute?c.n>=c.s.length&&cur.t>c.s.length/30+.62+c.s.length*.017:c.over||cur.t>c.s.length/8+4||c.on&&cur.t-(c.st??cur.t)>c.s.length/9+1.8;
     if(done){const g=c.gap;cur.i++;cur.t=-g;if(cur.i>=cur.c.length||c.cutoff)finish()}
   }
+  /* his recordings, fetched before they're needed: more is whatever comes first, such as a page of the sketchbook */
+  const said=i=>[...new Set([...(MAIN[i]||[]),...Object.keys(TALE[i]||{}),...(i==AUD?Object.keys(LINES[AUD]):[])])].map(id=>(save.set.talk<2&&TALE[i]?.[id])||LINES[i]?.[id]||TALE[i]?.[id]);
+  const filesOf=ss=>{const fs=[];for(let s of ss){if(typeof s=='function')try{s=s()}catch{continue}for(const p of(s||'').split('|')){const r=real?.[p.trim()];if(r)fs.push(r.f)}}return[...new Set(fs)]};
   const api={say,line,step,
     quiet:()=>!cur&&!q.length,free:s=>!cur&&!q.length&&quiet>s,
     skip(){if(!cur)return;const c=cur.c[cur.i];if(c?.spoken)try{synth.cancel()}catch{}if(cur.clip){cur.clip.stop();cur.clip=null;while(cur.i<cur.c.length-1&&cur.c[cur.i+1].part==c.part)cur.i++}cur.i++;cur.t=-.08;if(cur.i>=cur.c.length)finish()},
@@ -73,7 +77,7 @@ const Dir=(()=>{
     wake(){/* phones only let a page speak after it has spoken once during a tap */if(!synth)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch{}cast()},
     recast(){if(!voices.length)return null;const i=(voices.indexOf(voice)+1)%voices.length;voice=voices[i];save.set.voiceName=voice.name;failed=0;persist();return voice.name.replace(/\s*\(.*|Microsoft |Google | Online.*/g,'').trim()},
     /* get the recordings for this scene ready before they're needed */
-    ready(i){if(!speaks())return;const fs=[];for(const id of new Set([...(MAIN[i]||[]),...Object.keys(TALE[i]||{})])){let s=(save.set.talk<2&&TALE[i]?.[id])||LINES[i]?.[id];if(typeof s=='function')try{s=s()}catch{continue}for(const p of(s||'').split('|')){const r=real[p.trim()];if(r)fs.push(r.f)}}Snd.readAhead(fs)},
+    ready(i,...more){if(speaks())Snd.readAhead(filesOf([...more.flat(),...said(i)]))},
     get at(){return cur?cur.i:99},get real(){return !!real},get can(){return !!voices.length||!!real},get busy(){return !!cur}};
   return api;
 })();

@@ -10,7 +10,7 @@
 
 *Once upon a time, there was a flower with a petal for every color there is. Then came the wind. It took all of his colors, and it left him two petals. Most flowers would have stayed exactly where they were. But he had feet.*
 
-So he goes to get them back, and you go with him.
+So he goes to get them back, and you go with him. An old, dry cactus tells the story out loud while you play. Turn the sound up.
 
 - **Seven chapters, and each one plays differently**: a meadow, a pond in the rain, the cliffs where the wind lives, a hole in the ground, the back of the story, a page that nobody finished, and a lake at midnight.
 - **Petals are dances.** You start with two. Every friend gives one back, in a new color, and every color is a different dance with a different kind of magic. Dancing uses up the petal. Hearts grow it back.
@@ -65,9 +65,9 @@ Plain HTML, CSS and JavaScript. There are no libraries and no build step, and al
 
 ### His voice
 
-The storyteller's voice is made by [ElevenLabs](https://elevenlabs.io), from a description of a very old, very dry cactus. GitHub does it by itself, in `.github/workflows/voice.yml`, whenever a line changes. It needs one repository secret called `ELEVENLABS_API_KEY`. Without it he mumbles, which is also fine.
+The storyteller's voice doesn't exist anywhere else. [ElevenLabs](https://elevenlabs.io) made it up from a description of a very old, very dry cactus. All 358 of his lines are in `voice/`, with the time that every word starts, so that the subtitles can follow him.
 
-`node tools/lines.js` collects everything he says into `voice/lines.json`, and `tools/voice.js` speaks the lines that are new. The recordings go into `voice/`, with the time that each word starts, so that the subtitles can follow him. The key is never written anywhere.
+When a line changes, run `node tools/lines.js` and push. GitHub notices, has him say the new line, and puts it in the game (`.github/workflows/voice.yml`). That needs one repository secret called `ELEVENLABS_API_KEY`, which is never written anywhere. A line without a recording is mumbled.
 
 ### Testing
 
