@@ -44,7 +44,7 @@ function loadScene(i,cur){
     L.golds.forEach((g,k)=>{if(Run.gold[k])g.got=1});if(L.reel&&Run.reel)L.reel.got=1;
     (cur.q||[]).forEach(([x,y])=>{if(!L.col[x])return;L.col[x][y]=2;(L.used[x]??={})[y]=1})}
   Run.net=nets();L.nets=[];L.waves=[];L.loose=[];L.hoops=[];L.frozen=0;L.late=!!cur;L.odd=[];L.ripples=[];L.dream=0;Wheel.close();Portal.leave();Run.time=Run.time||0;Echo.load(i,!!cur);L.flags.forEach((f,k)=>{if(k<Run.mark)f.on=1});
-  const m=markAt();P=newPlayer(m[0],m[1]);trail.length=0;acts=[];lock=cine=0;stop=0;bits=[];pops=[];shake=flash=0;axis=0;for(const k in keys)keys[k]=0;
+  const m=markAt();P=newPlayer(m[0],m[1]);if(cur&&!cur.said)for(const c of L.cues)if(c.id&&c.x<P.x-T/2)Run.said[c.id]=1;/* dropped in halfway */trail.length=0;acts=[];lock=cine=0;stop=0;bits=[];pops=[];shake=flash=0;axis=0;for(const k in keys)keys[k]=0;
   Four.reset();STORY[i]?.begin?.(!!cur);
   cam.x=0;cam.y=0;cam.base=P.y;camera(9);
   /* what somebody's wings did last time is still up there */

@@ -4,9 +4,9 @@
 
 ### ▶ [Play Flower Guy](https://jgriffith3433.github.io/flower-guy/)
 
-[![Flower Guy, with a petal in every color, in front of a meadow, a purple sky, a jungle of grass, a kite at sunset, a dream with a piano in it, a film studio and a lake at midnight.](images/preview.png)](https://jgriffith3433.github.io/flower-guy/)
+[![Flower Guy, with a petal in every color, in front of a meadow, a purple sky, a jungle of grass, a kite at sunset, a dream with a piano in it, a page of pencil drawings and a lake at midnight.](images/preview.png)](https://jgriffith3433.github.io/flower-guy/)
 
-![A few seconds of the game: the wind takes his petals, he borrows some wings, he shrinks to the size of a ladybird, he climbs the rain, he rides a kite, he falls through somebody's dream, and he dives into a heart.](images/gameplay.gif)
+![A few seconds of the game: the wind takes his petals, he borrows some wings, he shrinks to the size of a ladybird, he climbs the rain, he rides a kite, he falls through somebody's dream, he dances for roses, he flies a paper plane past a pencil whale that turns blue, he wakes up some stars, and he dives into a heart.](images/gameplay.gif)
 
 *Once upon a time, there was a flower with a petal for every color there is. Then came the wind. It took all of his colors, and it left him two petals. Most flowers would have stayed exactly where they were. But he had feet.*
 
