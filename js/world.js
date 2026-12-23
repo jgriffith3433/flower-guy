@@ -159,7 +159,9 @@ function stepPlayer(dt){
   if(jbuf>0){
     if(P.ground||P.coy>0||P.swim){
       const big=P.planted>0&&!P.swim;                       // straight out of planting himself: up like a frog
-      jbuf=0;if(!SIM)save.stats.jumps++;if(big){Snd.fx.croak();puff(P.x,P.y,GOLD,8,200)}else Snd.fx.jump();puff(P.x,P.y,'#ffffff',4,90);jump(P.swim?760:big?1190:jumpV());P.swim=0;if(big){P.boost=1;P.planted=0}
+      /* in the water, and up against something that he can't hop over: the third time, there's a push from below. She isn't always hungry */
+      const lift=P.swim&&d&&(P.dips=(P.dips||0)+1)>2&&solid(Math.floor((P.x+sgn(d)*(P.w/2+14))/T),Math.floor((L.water-T*1.9)/T));
+      jbuf=0;if(!SIM)save.stats.jumps++;if(big){Snd.fx.croak();puff(P.x,P.y,GOLD,8,200)}else Snd.fx.jump();puff(P.x,P.y,'#ffffff',4,90);jump(lift?1260:P.swim?760:big?1190:jumpV());P.swim=0;if(big){P.boost=1;P.planted=0}if(lift){P.boost=1;P.dips=0;if(!SIM){L.carol={x:P.x,t:0,who:1};splash(P.x);friend('carol');P.happy=.8}}
       if(L.flips){L.side^=1;Run.flips++;Snd.fx.flip()}L.yes=1;ev('jump');
     }else if(P.wallT>0){
       jbuf=0;if(!SIM)save.stats.jumps++;jump(820);P.boost=1;P.vx=-P.wallS*230;P.drift=.12;P.wallT=0;P.wall=0;Snd.fx.jump();puff(P.x+P.wallS*16,P.y-20,'#8fd05a',6,120);ev('jump');ev('climb');
@@ -236,7 +238,7 @@ function hanging(dt,d){
   }
 }
 function water(dt,vy){
-  if(!L.water)return;
+  if(!L.water)return;if(P.ground)P.dips=0;
   if(!P.swim&&P.y>L.water+20&&!P.ground&&P.vy>=0){if(L.mirror){splash(P.x);if(!STORY[Run.i].portal?.())fell();return}P.swim=1;P.swimT=0;P.vy*=.25;P.fly=0;P.plant=0;P.boosted=0;splash(P.x);ev('swim')}
   if(P.swim){P.swimT+=dt;if(P.ground){P.swim=0}else if(P.swimT>1.9){/* Carol */
     P.swim=0;P.inv=0;const c={x:P.x,t:0,who:1};L.carol=c;splash(P.x);jump(1120);P.boost=1;P.vx=0;P.ouch=.5;P.inv=1.2;P.vx=cl((P.sx-P.x)*.9,-420,420);
